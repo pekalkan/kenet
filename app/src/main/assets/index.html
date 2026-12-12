@@ -299,7 +299,7 @@ const AE={ctx:null,cur:null,step:0,next:0,start:0,int:1,zoneOn:false,
  init(){ if(this.ctx) return; const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
   // 'balanced' gives phones a bigger audio buffer: no crackle under load, latency still fine for a puzzle game
   let c; try{ c=new C({latencyHint:'balanced'}); }catch(e){ c=new C(); } this.ctx=c;
-  this.master=c.createGain(); this.master.gain.value=.8;
+  this.master=c.createGain(); this.master.gain.value=.6;
   const cp=this.comp=c.createDynamicsCompressor(); cp.threshold.value=-14; cp.knee.value=10; cp.ratio.value=3; cp.attack.value=.005; cp.release.value=.22;
   this.master.connect(cp); cp.connect(c.destination);
   // warm reverb: darkening, decorrelated stereo tail
