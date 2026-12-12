@@ -30,10 +30,14 @@
 - **Generated music:** every stage has its own soundtrack, created live while you play. No audio files needed.
 - **Zone:** clearing lines fills the Zone meter. Use it to stop time and clear many lines at once.
 - **Your own playlist:** add your songs when building the APK and the game plays them instead.
-- **Journey and Endless modes.**
+- **T-Spins:** rotate the T piece into a tight slot for a big bonus. Back-to-back Quads and T-Spins score ×1.5.
+- **Journey and Endless modes.** Your best rank (S/A/B/C) is shown on each stage.
+- **Records:** endless best, total lines, play time, Quads, T-Spins, longest combo and biggest Zone.
+- **Three-piece preview** of what comes next.
 - **Gamepad support:** works with Xbox-style controllers.
 - **Turkish and English**, switchable from the title screen.
-- **Works offline.** No ads, no accounts, no tracking.
+- **Works offline.** Fonts are bundled, the app asks for no internet permission. No ads, no accounts, no tracking.
+- **Vibration** can be turned off from the title screen.
 
 ### Controls
 
@@ -96,10 +100,14 @@ Kenet is a non-commercial hobby project, made for fun and shared for free. It is
 - **Oyunun kendi müziği:** her aşamanın müziği sen oynarken anlık olarak üretiliyor. Ses dosyasına gerek yok.
 - **Zone:** satır sildikçe Zone dolar. Zamanı durdurup birçok satırı tek seferde silmek için kullan.
 - **Kendi listen:** APK'yı derlerken şarkılarını eklersen oyun onları çalar.
-- **Yolculuk ve Sonsuz modları.**
+- **T-Spin:** T parçasını dar bir yuvaya döndürerek oturt, büyük bonus al. Art arda Dörtlü ve T-Spin ×1.5 puan.
+- **Yolculuk ve Sonsuz modları.** Her aşamada en iyi derecen (S/A/B/C) görünür.
+- **Kayıtlar:** sonsuz rekoru, toplam satır, oyun süresi, Dörtlü, T-Spin, en uzun seri ve en büyük Zone.
+- **Üç parçalık önizleme:** sıradaki üç parçayı gör.
 - **Oyun kolu desteği:** Xbox tarzı kollarla çalışır.
 - **Türkçe ve İngilizce**, başlık ekranından değiştirilebilir.
-- **İnternetsiz çalışır.** Reklam yok, hesap yok, takip yok.
+- **İnternetsiz çalışır.** Fontlar uygulamanın içinde, internet izni istemez. Reklam yok, hesap yok, takip yok.
+- **Titreşim** başlık ekranından kapatılabilir.
 
 ### Kontroller
 
