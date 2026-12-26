@@ -26,7 +26,9 @@ function music(){if(!eng||!G)return;const L=G.laps;let s=L.phase==='warm'?0:L.li
 const beat=t=>{const p=(running()?eng.phase():null)??t/1000/(60/MUZ.bpm)%1;return Math.exp(-p*3.2)};
 const buzz=p=>{try{if(navigator.userActivation?.hasBeenActive!==false)navigator.vibrate?.(p)}catch{}};
 // ---- ad: oyunun blok renkleriyle, 3x5 karelik harfler
-{const F={K:'1001 1010 1100 1010 1001',E:'111 100 110 100 111',N:'1001 1101 1011 1001 1001',T:'111 010 010 010 010'},C=['#37a9bd','#c99a3e','#8f62c4','#3fae78','#c4525c'];let o='';for(let y=0;y<5;y++)[...'KENET'].forEach((c,i)=>{for(const b of F[c].split(' ')[y])o+=b==='1'?`<i style="background:${C[i]}"></i>`:'<i></i>';if(i<4)o+='<i></i>'});$('logo').innerHTML=o}
+{const F={K:'1001 1010 1100 1010 1001',E:'111 100 110 100 111',N:'1001 1101 1011 1001 1001',T:'111 010 010 010 010','1':'010 110 010 010 111',':':'0 1 0 1 0'},W=21;
+  const yaz=(ad,renk)=>{let o='';for(let y=0;y<5;y++){let r=[...ad].map((c,i)=>[...F[c].split(' ')[y]].map(b=>b==='1'?`<i style="background:${renk[i%renk.length]}"></i>`:'<i></i>').join('')).join('<i></i>');o+=r+'<i></i>'.repeat(W-r.split('<i').length+1)}return o};
+  $('logo').innerHTML=yaz('T1:',['#eef1f3'])+'<i></i>'.repeat(W)+yaz('KENET',['#37a9bd','#c99a3e','#8f62c4','#3fae78','#c4525c'])}
 // ---- ekranlar
 let toastT;function toast(main,sub='',c=''){$('toast').innerHTML=`<div class="num ${c}">${main}${sub?`<small>${sub}</small>`:''}</div>`;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),c?1900:1300)}
 const OV={title:'ovTitle',help:'ovHelp',pause:'ovPause',over:'ovOver'};let foc=0;
