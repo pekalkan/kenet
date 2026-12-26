@@ -1,6 +1,6 @@
 // Müzik: Kenet Derin'in üç kanalı (110 BPM, Si bemol Kürdî), aynı anda döner; oyun ilerledikçe açılır.
 // Hamle sesleri aynı dizinin beş notasından kısa vuruşlardır, müzikle çatışmaz.
-const MUZ={bpm:109.994,pre:.5,beats:168,files:{ezgi:'muzik/ezgi.m4a',bas:'muzik/bas.m4a',davul:'muzik/davul.m4a'}};
+const MUZ={bpm:109.994,pre:.5,beats:168,files:{ezgi:'muzik/ezgi.mp4',bas:'muzik/bas.mp4',davul:'muzik/davul.mp4'}};
 function Ses(ctx){
   const T=()=>ctx.currentTime,B=60/MUZ.bpm,LEN=MUZ.beats*B;
   const G=(v,to)=>{const n=ctx.createGain();n.gain.value=v;to&&n.connect(to);return n};
