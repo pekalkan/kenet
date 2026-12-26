@@ -18,6 +18,8 @@
   <img src="docs/screen-stars.png" width="190">
 </p>
 
+> **`sahil-pisti` dalı: deneme sürümü.** Oyun baştan yazıldı. Gece sahil pistinde 10 satır bir sektör, 30 satır bir tur; sektör zamanları mor (rekor), yeşil (bugünkü en iyi) ve sarı gösterilir. Şimdilik tek bölüm var. Aşağıdaki açıklamalar `main` dalındaki eski sürümü anlatır. Kural testleri: `node test/core.test.js`
+
 ---
 
 ## English
