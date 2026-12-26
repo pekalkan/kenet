@@ -6,8 +6,10 @@ const hdr=!!gl.getExtension('EXT_color_buffer_float')||!!gl.getExtension('EXT_co
 function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n.replace('[0]','')]=gl.getUniformLocation(p,n)}return{p,u}}
 const P={bg:prog(QUAD,FS_BG),line:prog(VS_L,FS_L),dot:prog(VS_D,FS_D),part:prog(VS_P,FS_P),blur:prog(QUAD,FS_BLUR),out:prog(QUAD,FS_OUT),block:prog(VS_B,FS_B)};
 // ---- pist: kendi çizimimiz, gerçek bir pist değil
-const CP=[[.88,-.55],[.90,.05],[.84,.55],[.92,1.05],[.66,1.45],[.24,1.34],[.14,.98],[-.22,.92],[-.40,1.32],[-.78,1.40],[-.96,1.02],[-.70,.62],[-.84,.22],[-.36,.04],[-.30,-.34],[-.82,-.46],[-.96,-.88],[-.70,-1.32],[-.26,-1.16],[.02,-1.46],[.48,-1.52],[.82,-1.18]];
-const line=[];for(let i=0;i<CP.length;i++){const g=j=>CP[(i+j+CP.length)%CP.length],[a,b,c,d]=[g(-1),g(0),g(1),g(2)];for(let k=0;k<22;k++){const t=k/22;line.push([0,1].map(n=>.5*(2*b[n]+(c[n]-a[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*t*t+(3*b[n]-a[n]-3*c[n]+d[n])*t**3)))}}
+// Köşeler [sağ, yukarı, yarıçap]; düzlükler ve yuvarlatılmış virajlar. İlk nokta start düzlüğünün üstünde.
+const CP=[[-.15,-.86,0],[1.12,-.86,.16],[1.48,-.42,.14],[.92,-.18,.12],[1.02,.12,.12],[1.46,.30,.16],[1.22,.90,.20],[.62,.84,.14],[.42,.28,.12],[.02,.20,.14],[-.22,.88,.18],[-1.02,.80,.20],[-1.46,.36,.18],[-1.18,.02,.12],[-.52,.04,.14],[-.62,-.34,.13],[-1.34,-.34,.16],[-1.40,-.86,.20]];
+const line=[];{const raw=[],n=CP.length;CP.forEach(([x,y,r],i)=>{if(!r){raw.push([x,y]);return}const a=CP[(i-1+n)%n],b=CP[(i+1)%n],u=[a[0]-x,a[1]-y],v=[b[0]-x,b[1]-y],lu=Math.hypot(...u),lv=Math.hypot(...v),d=Math.min(r,lu*.48,lv*.48),p=[x+u[0]/lu*d,y+u[1]/lu*d],q=[x+v[0]/lv*d,y+v[1]/lv*d];for(let k=0;k<=14;k++){const t=k/14,m=1-t;raw.push([m*m*p[0]+2*m*t*x+t*t*q[0],m*m*p[1]+2*m*t*y+t*t*q[1]])}});
+  const c=[0];raw.forEach((a,i)=>{const b=raw[(i+1)%raw.length];c.push(c[i]+Math.hypot(b[0]-a[0],b[1]-a[1]))});const M=520;let k=0;for(let i=0;i<M;i++){const s=c[raw.length]*i/M;while(c[k+1]<s)k++;const a=raw[k],b=raw[(k+1)%raw.length],t=(s-c[k])/(c[k+1]-c[k]||1);line.push([a[1]+(b[1]-a[1])*t,-(a[0]+(b[0]-a[0])*t)])}}
 const L=line.length,cum=[0];for(let i=0;i<L;i++){const a=line[i],b=line[(i+1)%L];cum.push(cum[i]+Math.hypot(b[0]-a[0],b[1]-a[1]))}const LEN=cum[L];
 function at(p){p=((p%1)+1)%1*LEN;let lo=0,hi=L;while(hi-lo>1){const m=lo+hi>>1;cum[m]<=p?lo=m:hi=m}const a=line[lo],b=line[(lo+1)%L],l=cum[lo+1]-cum[lo],t=(p-cum[lo])/l;return{x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,dx:(b[0]-a[0])/l,dy:(b[1]-a[1])/l}}
 const ld=[];for(let i=0;i<=L;i++){const b=line[i%L],a=line[(i-1+L)%L],c=line[(i+1)%L],dx=c[0]-a[0],dy=c[1]-a[1],l=Math.hypot(dx,dy);for(let k=0;k<2;k++)ld.push(b[0],b[1],-dy/l,dx/l,cum[i]/LEN)}
@@ -27,8 +29,8 @@ function fit(board,sl){const d=Math.min(devicePixelRatio||1,2)*q;css={w:cv.clien
   cs=board.cell*2/css.h;[bx,by]=ndc(board.x+board.cell*5,board.y+board.cell*10);slots=sl}
 const ndc=(x,y)=>[(x*2-css.w)/css.h,1-y*2/css.h];
 // ---- pist haritasının yeri: düz, kuşbakışı; geniş ekranda yan yatar
-let view=[1,0,.5];const camera=()=>{view=asp>1?[0,-1,Math.min(asp/1.72,cs*9.6)]:[1,0,Math.min(asp/1.04,cs*6.3)]};
-function project(x,y){const[c,s,z]=view;return[(c*x+s*y)*z,(-s*x+c*y)*z+by]}
+let view=[1,0,.5],oy=0,yer=null;const camera=menu=>{if(menu&&yer){const[x,y,w,h]=yer;view=[0,-1,Math.min(w/3.1,h/2.25)*2/css.h];oy=1-(y+h/2)*2/css.h;return}oy=by;view=asp>1?[0,-1,Math.min(asp/1.72,cs*9.6)]:[1,0,Math.min(asp/1.14,cs*5.5)]};
+function project(x,y){const[c,s,z]=view;return[(c*x+s*y)*z,(-s*x+c*y)*z+oy]}
 // ---- olaylar
 let t=10,shock=Array.from({length:4},()=>[0,0,-99,0]),si=0,burst=Array.from({length:4},()=>[-99,0,1,0]),bi=0,shake=0,trail=[],vis={x:3,y:0,flash:0,al:1,id:null},boost=0;
 const wx=x=>(x-5)*cs+bx,wy=y=>(y-10)*cs+by,Y=y=>Core.ROWS-1-y;
@@ -57,9 +59,9 @@ function draw(G,dt,v){ // v: {pos,fly,sec:[[r,g,b,a]x3],beat,peak,dead,menu}
   t+=dt;const k=r=>1-Math.exp(-dt*r);shake*=1-k(9);boost*=1-k(1.6);vis.flash*=1-k(8);vis.al+=(1-vis.al)*k(30);trail=trail.filter(a=>(a.a*=1-k(7))>.02);
   if(G.p){vis.x+=(G.p.x-vis.x)*k(55);vis.y+=(G.p.y-vis.y)*k(38)}
   for(const r of G.grid)for(const c of r)if(c){c.f*=1-k(6);if(!G.clear&&c.o>0)c.o=Math.max(0,c.o-dt*(6+9*c.o))}
-  camera();const cS=project(at(v.pos).x,at(v.pos).y),sh=new Float32Array(16),B=v.beat,pr=((v.pos%1)+1)%1,px=2/css.h;sh.fill(-99);gl.disable(gl.BLEND);
+  camera(v.menu);const cS=project(at(v.pos).x,at(v.pos).y),sh=new Float32Array(16),B=v.beat,pr=((v.pos%1)+1)%1,px=2/css.h;sh.fill(-99);gl.disable(gl.BLEND);
   let u=use(P.bg,T.s);full();gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  u=use(P.line,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uW,px*2.4);gl.uniform4f(u.uV,...view,by);gl.uniform1f(u.uCar,pr);gl.uniform1f(u.uFly,v.fly);gl.uniform4fv(u.uS,v.sec.flat());gl.bindVertexArray(vaoL);gl.drawArrays(gl.TRIANGLE_STRIP,0,(L+1)*2);
+  u=use(P.line,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uW,px*2.4);gl.uniform4f(u.uV,...view,oy);gl.uniform1f(u.uCar,pr);gl.uniform1f(u.uFly,v.fly);gl.uniform4fv(u.uS,v.sec.flat());gl.bindVertexArray(vaoL);gl.drawArrays(gl.TRIANGLE_STRIP,0,(L+1)*2);
   const D=Hh/css.h,mk=[0,1/3,2/3].map((p,i)=>{const a=at(p);return[...project(a.x,a.y),(i?11:15)*D,0]});mk.push([...cS,(17+boost*5)*D,1]);u=use(P.dot,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform4fv(u.uD,mk.flat());gl.bindVertexArray(vao0);gl.drawArrays(gl.POINTS,0,4);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);u=use(P.part,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uT,t);gl.uniform1f(u.uCell,cs);gl.uniform1f(u.uPx,Hh/260);gl.uniform2f(u.uBy,bx,by);gl.uniform2f(u.uCarS,...cS);gl.uniform4fv(u.uBurst,burst.flat());gl.uniform4fv(u.uShock,sh);gl.bindVertexArray(vaoP);gl.drawArrays(gl.POINTS,0,N);gl.disable(gl.BLEND);
   blur(T.s,T.a,T.b,1);blur(T.a,T.c,T.d,1);
@@ -69,4 +71,4 @@ function draw(G,dt,v){ // v: {pos,fly,sec:[[r,g,b,a]x3],beat,peak,dead,menu}
   u=use(P.block,null);tex(u.uTex,0,T.s);tex(u.uB1,1,T.a);gl.uniform1f(u.uBeat,B);gl.uniform1f(u.uAsp,asp);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vaoB);
   board(G,v.dead);flush(X,Yb,cs);if(G.hold)mini(G.hold,slots.hold,G.used?.35:1);slots.next.forEach((s,i)=>G.queue[i]&&mini(G.queue[i],s,1-i*.12));
 }
-return{on,draw,fit,at,get q(){return q},set q(v){q=v},reset(){trail=[];boost=0},N,LEN,hdr}}
+return{on,draw,fit,at,get q(){return q},set q(v){q=v},set harita(r){yer=r},reset(){trail=[];boost=0},N,LEN,hdr}}
