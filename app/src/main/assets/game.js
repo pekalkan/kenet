@@ -16,18 +16,17 @@ function layout(){const r=$('safeIn').getBoundingClientRect(),TOP=122,BOT=50;cel
   const yy=y0-TOP+44,u=Math.min(15,w/22);S.fit({x:x0,y:y0,cell},{hold:{x:lx+u*2.1,y:yy,u},next:[{x:lx+w-u*5.6,y:yy,u},{x:lx+w-u*1.3,y:yy-9,u:u*.54},{x:lx+w-u*1.3,y:yy+11,u:u*.54}]})}
 new ResizeObserver(layout).observe(cv);
 // ---- ses
-let eng=null,nx=0,sn=0,q16=[],timer=null,mstage=-1;
-const running=()=>eng&&eng.ctx.state==='running'&&timer;
-function sched(){const c=eng.ctx;if(nx<c.currentTime-.3)nx=c.currentTime+.05;while(nx<c.currentTime+.14){eng.step(sn,nx);q16.push([nx,sn]);if(q16.length>16)q16.shift();nx+=eng.sixteenth();sn++}}
-function audio(on){if(!on){clearInterval(timer);timer=null;eng?.ctx.suspend();return}if(!save.snd)return;
-  try{if(!eng){eng=Engine(new(window.AudioContext||webkitAudioContext)(),{ses:.8,su:.7,motif:.9,uzun:.8,bas:.8,davul:.7,zirve:.7});eng.setBpm(110);eng.setMaster(.8);eng.setStage(0)}
-    eng.ctx.resume().catch(()=>{});if(!timer)timer=setInterval(()=>{if(eng.ctx.state==='running')sched()},25)}catch(e){console.warn('Ses başlatılamadı',e)}}
-const bar=()=>((q16.findLast(a=>a[0]<=eng.ctx.currentTime)||[0,sn])[1]/Core_STEPS|0)%4,Core_STEPS=STEPS;
-// Hamle sesi beklemeden çalar; büyük olaylar müziğin adımına oturur.
-function snd(k,arg,grid){if(!running())return;const now=eng.ctx.currentTime+.003,h=grid&&q16.find(a=>a[0]>=now);eng.act[k](h?h[0]:now,bar(),arg)}
-function music(){if(!eng||!G)return;const L=G.laps,s=L.phase==='warm'?0:L.lines<5?1:L.lines<10?2:L.lines<20?3:4;if(s!==mstage){mstage=s;eng.setStage(s)}}
-const beat=t=>{const b=60/110;let p=t/1000/b%1;if(running()){const h=q16.findLast(a=>a[0]<=eng.ctx.currentTime);if(h)p=((h[1]%4)*b/4+(eng.ctx.currentTime-h[0]))/b}return Math.exp(-p*3.2)};
+let eng=null,mstage=-1;
+const running=()=>eng&&eng.ctx.state==='running'&&save.snd;
+function audio(on){if(!on){eng?.ctx.suspend();return}if(!save.snd)return;
+  try{if(!eng){eng=Ses(new(window.AudioContext||webkitAudioContext)());eng.load()}eng.ctx.resume().catch(()=>{})}catch(e){console.warn('Ses başlatılamadı',e)}}
+// Hamle sesi beklemeden çalar; satır ve sektör sesleri müziğin adımına oturur.
+function snd(k,arg,grid){if(running())eng.act[k](grid?eng.grid():eng.ctx.currentTime+.003,0,arg)}
+function music(){if(!eng||!G)return;const L=G.laps;let s=L.phase==='warm'?0:L.lines<5?1:L.lines<10?2:L.lines<20?3:4;if(L.n&&s<2)s=2;if(s!==mstage){mstage=s;eng.setStage(s)}}
+const beat=t=>{const p=(running()?eng.phase():null)??t/1000/(60/MUZ.bpm)%1;return Math.exp(-p*3.2)};
 const buzz=p=>{try{if(navigator.userActivation?.hasBeenActive!==false)navigator.vibrate?.(p)}catch{}};
+// ---- ad: oyunun blok renkleriyle, 3x5 karelik harfler
+{const F={K:'1001 1010 1100 1010 1001',E:'111 100 110 100 111',N:'1001 1101 1011 1001 1001',T:'111 010 010 010 010'},C=['#37a9bd','#c99a3e','#8f62c4','#3fae78','#c4525c'];let o='';for(let y=0;y<5;y++)[...'KENET'].forEach((c,i)=>{for(const b of F[c].split(' ')[y])o+=b==='1'?`<i style="background:${C[i]}"></i>`:'<i></i>';if(i<4)o+='<i></i>'});$('logo').innerHTML=o}
 // ---- ekranlar
 let toastT;function toast(main,sub='',c=''){$('toast').innerHTML=`<div class="num ${c}">${main}${sub?`<small>${sub}</small>`:''}</div>`;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),c?1900:1300)}
 const OV={title:'ovTitle',help:'ovHelp',pause:'ovPause',over:'ovOver'};let foc=0;
@@ -38,7 +37,7 @@ function emit(e,d){
   S.on[e]?.(G,d);
   if(e==='move'&&!d.auto)snd('move',d.d);else if(e==='rot')snd('rot');else if(e==='hold')snd('rot');
   else if(e==='drop'){snd('drop');buzz(10)}
-  else if(e==='clear'){snd('clear',0,true);buzz(d.n===4?[25,35,45]:22)}
+  else if(e==='clear'){snd('clear',d.n,true);buzz(d.n===4?[25,35,45]:22)}
   else if(e==='go'){toast('Süre başladı');snd('go',0,true);since=0}
   else if(e==='sector'){toast(`S${d.i+1} ${fmt(d.t)}`,d.d==null?'İlk zaman':`${NAME[d.c]} ${dlt(d.d)}`,d.c);snd('sector',d.c,true);persist()}
   else if(e==='lap'){done.push(d);setTimeout(()=>mode==='play'&&toast(`Tur ${fmt(d.t)}`,d.d==null?'İlk tur':`${NAME[d.c]} ${dlt(d.d)}`,d.c),1500);buzz([30,40,60]);persist()}
