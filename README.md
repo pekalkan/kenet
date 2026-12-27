@@ -18,7 +18,7 @@
   <img src="docs/screen-stars.png" width="190">
 </p>
 
-> **`sahil-pisti` dalı: deneme sürümü.** Oyunun adı artık **T1: Kenet** ve baştan yazıldı. Arkada tek çizgi pist haritası var; 10 satır bir sektör, 30 satır bir tur; sektör zamanları mor (rekor), yeşil (bugünkü en iyi) ve sarı gösterilir. Şimdilik tek bölüm var. Aşağıdaki açıklamalar `main` dalındaki eski sürümü anlatır. Kural testleri: `node test/core.test.js`
+> **`sahil-pisti` dalı: deneme sürümü.** Oyunun adı artık **T1: Kenet** ve baştan yazıldı. Arkada tek çizgi pist haritası var; 10 satır bir sektör, 30 satır bir tur; sektör zamanları mor (rekor), yeşil (bugünkü en iyi) ve sarı gösterilir. Şimdilik tek bölüm var. Aşağıdaki açıklamalar `main` dalındaki eski sürümü anlatır. Eski Kenet'ten ayrı bir uygulama olarak kurulur (`com.enes.t1kenet`). Derleme: `./gradlew assembleRelease`; müzik dosyaları depoda olmadığı için bu derlemede yalnız hamle sesleri çalar. Yazı tipi Sora (SIL Open Font License, `assets/fonts/OFL.txt`). Kural testleri: `node test/core.test.js`
 
 ---
 
