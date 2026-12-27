@@ -19,13 +19,13 @@ void main(){float sd=aR.w;vec3 r=aR.xyz*2.-1.;vec2 p;float size,al;vec3 col;vSof
   float e=smoothstep(.22,1.,u);e*=e;p=mix(sp,uCarS,e);col=mix(vec3(.8),vec3(1.,.10,.06),e);al=(1.-smoothstep(.93,1.,u))*(.16+.34*sd*sd+.45*e);size=1.2+1.3*sd;}
  p+=push(p)*(.10+.05*sd);vC=col;vA=al;gl_Position=vec4(p.x/uAsp,p.y,0,1);gl_PointSize=max(1.6,size*uPx);}`;
 const FS_P=H+`in vec3 vC;in float vA,vSoft;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(d>1.)discard;float a=mix(exp(-d*4.5)-.011,.5*smoothstep(1.,.6,d),vSoft);o=vec4(vC*a*vA,1);}`;
-const FS_OUT=H+`in vec2 v;out vec4 o;uniform sampler2D uTex;uniform float uAsp;uniform vec4 uBoard;uniform vec2 uSure;
+const FS_OUT=H+`in vec2 v;out vec4 o;uniform sampler2D uTex;uniform float uAsp;uniform vec4 uBoard;uniform vec3 uSure;
 float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 void main(){vec3 c=texture(uTex,v).rgb;vec2 p=(v*2.-1.)*vec2(uAsp,1)-uBoard.xy;float d=box(p,vec2(5.,10.)*uBoard.z+.012,.012),w=fwidth(p.y);
  
  // Boş viteste çerçeve geri sayımdır: ışık yukarıdan aşağı söner. uSure = kalan süre, patlama parıltısı
  float k=uBoard.w,yan=(p.y/(10.*uBoard.z)+1.)*.5,dolu=k*step(yan,uSure.x*1.02),kal=1.+2.*dolu;
- c=max(c,vec3(.040*(1.-.6*k))*step(d,0.));c+=vec3(.16*uSure.y)*step(d,0.);c=mix(c,vec3(mix(.17,.95,dolu)+.6*uSure.y),smoothstep(w*1.2*kal,w*(1.2*kal-.8),abs(d)));o=vec4(c,1);}`;
+ c=max(c,vec3(.040*(1.-.6*k))*step(d,0.));c+=vec3(.16*uSure.y)*step(d,0.);c=mix(c,vec3(mix(mix(.17,.85,uSure.z),.95,dolu)+.6*uSure.y),smoothstep(w*1.2*kal,w*(1.2*kal-.8),abs(d)));o=vec4(c,1);}`;
 const VS_B=H+`layout(location=0)in vec4 iA;layout(location=1)in vec4 iB;uniform float uAsp,uPad;uniform vec4 uBoard;out vec2 q,uvS;flat out vec4 B;flat out vec2 S;
 void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);vec2 pad=vec2(uPad);B=iB;S=iA.zw;q=(c*(iA.zw+2.*pad)-pad);vec2 p=(iA.xy+q-vec2(5.,10.))*uBoard.z+uBoard.xy;vec2 n=vec2(p.x/uAsp,p.y);uvS=n*.5+.5;gl_Position=vec4(n,0,1);}`;
 const FS_B=H+`in vec2 q;flat in vec4 B;flat in vec2 S;out vec4 o;uniform float uHalo;

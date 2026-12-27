@@ -4,10 +4,11 @@
 const PARCA={
   d:{ad:'Kenet Pist D',bpm:85,beats:64,olcu:2,adim:1/8,nota:[64,67,69,71,74],kok:61.7,bolum:[0,0,1,1,2],f:[5000,20000,11000,20000,20000],
     kat:[['muzik/d1.mp4',[1.2,1.35,0,0,0]],['muzik/d2.mp4',[0,0,.72,.8,0]],['muzik/d3.mp4',[0,0,0,0,.88]]]},
-  derin:{ad:'Kenet Derin',bpm:109.994,beats:168,olcu:4,adim:1/4,nota:[70,73,75,77,80],kok:58.3,f:[3500,7000,14000,14000,20000],
+  derin:{ad:'Kenet Derin',gir:80,   // gir: tur geçişinde sakin başından değil, dolu çaldığı 21. ölçüden başlar
+    bpm:109.994,beats:168,olcu:4,adim:1/4,nota:[70,73,75,77,80],kok:58.3,f:[3500,7000,14000,14000,20000],
     kat:[['muzik/ezgi.mp4',[.9,.9,.9,.9,1]],['muzik/bas.mp4',[.6,.8,.9,.9,1]],['muzik/davul.mp4',[0,.25,.6,.75,.95]]]}};
-// Giriş ekranının müziği (Kenet Giris, 120 BPM), doruktan başlar: 'Başla'da kesilir, start ışıkları sessizlikte yanar.
-const GIRIS={dosya:'muzik/giris.mp4',bpm:120,sure:36,guc:1.1};
+// Giriş ekranının müziği (Kenet Giris 2, 100 BPM), nakaratın ilk vuruşundan başlar: 'Başla'da kesilir, start ışıkları sessizlikte yanar.
+const GIRIS={dosya:'muzik/giris.mp4',bpm:100,sure:38.4,guc:1.1};
 const PRE=.5;
 function Ses(ctx){
   const T=()=>ctx.currentTime;
@@ -20,15 +21,21 @@ function Ses(ctx){
   const P=()=>PARCA[pk],B=()=>60/P().bpm,A=()=>B()*P().adim,grup=()=>P().bolum?.[st]??-1;
   const eko=()=>d.delayTime.setTargetAtTime(A()*3,T(),.05);eko();
   function duzey(tau,t=T()){if(!cal)return;const p=PARCA[cal.k];for(const[i,g]of cal.g)g.gain.setTargetAtTime(p.kat[i][1][st],t,tau);lp.frequency.setTargetAtTime(p.f[st],t,tau)}
-  function calistir(t){const p=P(),b=60/p.bpm,out=G(1,lp),c={k:pk,gr:grup(),t0:t,B:b,A:b*p.adim,L:b*p.olcu,out,g:[],src:[]};
-    p.kat.forEach((x,i)=>{if(c.gr>=0&&i!==c.gr)return;const s=ctx.createBufferSource(),g=G(c.gr>=0?x[1][st]:0,out);s.buffer=buf[pk][i];s.loop=true;s.loopStart=PRE;s.loopEnd=PRE+p.beats*b;s.connect(g);s.start(t,PRE);c.g.push([i,g]);c.src.push(s)});return c}
+  function calistir(t,bas=0){const p=P(),b=60/p.bpm,suz=ctx.createBiquadFilter(),out=G(1,suz),c={k:pk,gr:grup(),t0:t,B:b,A:b*p.adim,L:b*p.olcu,out,suz,g:[],src:[]};suz.type='lowpass';suz.frequency.value=20000;suz.Q.value=.6;suz.connect(lp);
+    p.kat.forEach((x,i)=>{if(c.gr>=0&&i!==c.gr)return;const s=ctx.createBufferSource(),g=G(c.gr>=0?x[1][st]:0,out);s.buffer=buf[pk][i];s.loop=true;s.loopStart=PRE;s.loopEnd=PRE+p.beats*b;s.connect(g);s.start(t,PRE+bas*b);c.g.push([i,g]);c.src.push(s)});return c}
   // Her karede çağrılır: istenen parça ya da bölüm değiştiyse çalan müziğin sıradaki ölçü başında geçer.
   function tik(){if(!buf[pk])return;const n=T();if(cal&&n<cal.t0)return;
     if(!cal){cal=calistir(n+.06);duzey(.5);return}
     if(cal.k===pk&&cal.gr===grup())return;
+    if(cal.k!==pk)return kopru(n);
     const t=cal.t0+Math.ceil((n+.03-cal.t0)/cal.L)*cal.L;eski=cal;eski.out.gain.setTargetAtTime(0,t-.006,.012);for(const s of eski.src)s.stop(t+.15);cal=calistir(t);duzey(cal.gr>=0?.02:.3,t)}
+  // Parça değişince (tur sonu): eski parça derine inerken bir yükseliş gelir, yeni parça ölçü başında tam güçle girer.
+  function kopru(n){const t=cal.t0+Math.ceil((n+1.3-cal.t0)/cal.L)*cal.L,sn=t-n,o=cal;eski=o;
+    o.suz.frequency.setValueAtTime(9000,n);o.suz.frequency.exponentialRampToValueAtTime(220,t);o.out.gain.setValueAtTime(1,n);o.out.gain.linearRampToValueAtTime(.7,t-.02);o.out.gain.setTargetAtTime(0,t-.01,.06);for(const s of o.src)s.stop(t+.5);
+    act.yuksel(n,0,sn);const y=yuk;yuk=null;y.e.gain.cancelScheduledValues(t);y.e.gain.setTargetAtTime(0,t,.05);y.s.stop(t+.4);kopY=y.s;act.gum(t,0,.9);
+    cal=calistir(t,P().gir??0);duzey(.02,t)}
   // Pist müziğini bırakır; sonraki oyun parçayı baştan başlatır.
-  function dur(){if(yuk){try{yuk.s.stop()}catch{}yuk=null}for(const p of[bog.frequency,bogG.gain])p.cancelScheduledValues(0);bog.frequency.value=20000;bogG.gain.value=1;for(const c of[eski,cal])if(c){c.out.gain.cancelScheduledValues(0);c.out.gain.value=0;c.out.disconnect();for(const s of c.src)try{s.stop()}catch{}}cal=eski=null}
+  function dur(){if(kopY){try{kopY.stop()}catch{}kopY=null}if(yuk){try{yuk.s.stop()}catch{}yuk=null}for(const p of[bog.frequency,bogG.gain])p.cancelScheduledValues(0);bog.frequency.value=20000;bogG.gain.value=1;for(const c of[eski,cal])if(c){c.out.gain.cancelScheduledValues(0);c.out.gain.value=0;c.out.disconnect();for(const s of c.src)try{s.stop()}catch{}}cal=eski=null}
   let gir=null,gbuf=null;
   function giris(ac){if(ac===!!gir||(ac&&(!gbuf||ctx.state!=='running')))return;
     if(ac){dur();const s=ctx.createBufferSource(),g=G(GIRIS.guc,lim),t=T()+.05;s.buffer=gbuf;s.loop=true;s.loopStart=PRE;s.loopEnd=PRE+GIRIS.sure;s.connect(g);s.start(t,PRE);gir={s,g,t}}
@@ -46,7 +53,7 @@ function Ses(ctx){
   const dizi=(t,a,v,len)=>a.forEach((i,j)=>vur(t+j*A(),nota(i),v,len));
   // Araba sesleri (motor.js) yalnız start, hız değişimi ve tur sonunda çalar.
   const mot=G(.6,lim),araba=(k,t,a)=>Motor[k](ctx,mot,t,'yumusak',a);
-  let yuk=null;
+  let yuk=null,kopY=null;
   const act={isik(t,_,n){araba('gaz',t,n-1)},basla(t){araba('kalkis',t)},gecis(t){araba('gecis',t)},move(t,_,dir){w=Math.max(0,Math.min(7,w+dir));vur(t,nota(w),.13,.13)},rot(t){vur(t,nota(w+2),.15,.17,3)},
     hiz(t,_,y){araba(y>0?'yukari':'asagi',t)},
     // Boş vites: vites düşer, satırlar birikirken nota tırmanır, bitince hepsi birden patlar
@@ -54,7 +61,10 @@ function Ses(ctx){
     birik(t,_,top){dizi(t,[top,top+2,top+4],Math.min(.32,.2+top*.01),.5)},
     // Bitişe doğru yükselen hava sesi; erken bitirilirse kesilir
     yuksel(t,_,sn){const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),e=G(0,lim),L=ctx.sampleRate,g=ctx.createBuffer(1,L,L),x=g.getChannelData(0);for(let i=0;i<L;i++)x[i]=Math.random()*2-1;s.buffer=g;s.loop=true;b.type='bandpass';b.Q.value=1.4;b.frequency.setValueAtTime(300,t);b.frequency.exponentialRampToValueAtTime(5200,t+sn);e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(.3,t+sn);s.connect(b).connect(e);s.start(t);s.stop(t+sn+1.6);yuk={s,e}},
-    bosKapat(t,_,k){if(yuk){yuk.e.gain.cancelScheduledValues(t);yuk.e.gain.setTargetAtTime(0,t,.03);yuk.s.stop(t+.3);yuk=null}araba('yukari',t);if(!k)return;const e=G(0,lim),o=ctx.createOscillator();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(38,t+.35);o.connect(e);e.gain.setValueAtTime(Math.min(.95,.45+k*.06),t);e.gain.exponentialRampToValueAtTime(.001,t+.7);o.start(t);o.stop(t+.72);dizi(t,Array.from({length:Math.min(12,3+k)},(_,i)=>i+2),.19,.6)},
+    bosKapat(t,_,k){if(yuk){yuk.e.gain.cancelScheduledValues(t);yuk.e.gain.setTargetAtTime(0,t,.03);yuk.s.stop(t+.3);yuk=null}araba('yukari',t);if(!k)return;act.gum(t,0,Math.min(.95,.45+k*.06));dizi(t,Array.from({length:Math.min(12,3+k)},(_,i)=>i+2),.19,.6)},
+    gum(t,_,g){const e=G(0,lim),o=ctx.createOscillator();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(38,t+.35);o.connect(e);e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.001,t+.7);o.start(t);o.stop(t+.72)},
+    // Boş vites doldu: hiçbir hamleye benzemeyen, iki kez çınlayan parlak bir çağrı. Silme sesinin arkasından gelir. 'son' kısa hatırlatmadır.
+    hazir(t,_,son){const v=son?.16:.3;t+=son?0:.45;for(const j of son?[0]:[0,.36])for(const[i,m]of[7,9,12].entries()){const s=t+j+i*.075;vur(s,nota(m),v,.7,2.76);vur(s,nota(m-5),v*.6,.5)}},
     hamle(t,_,s){dizi(t+A()*2,s>1?[5,7,9,10,12]:[5,7,9],.17,.45)},donemez(t){vur(t,nota(-2),.12,.1)},
     drop(t){const e=G(0,fx),o=ctx.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(P().kok,t+.07);o.connect(e);e.gain.setValueAtTime(.42,t);e.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.22)},
     clear(t,_,n=1){for(let i=0;i<2+n;i++)vur(t+i*A(),nota(3+i*(n>3?2:1)),.2,.4)},go(t){[0,5,10].forEach((i,j)=>vur(t+j*A(),nota(i),.2,.5))},
