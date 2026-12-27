@@ -13,10 +13,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #top,#bot{position:fixed;left:0;pointer-events:none}
 #row{display:grid;grid-template-columns:1fr auto 1fr;height:62px;align-items:start}
 #row span{font-size:12px;color:var(--soft)}#row span:last-child{text-align:right}
-#mid{text-align:center}#lap{font-size:29px;font-weight:600;line-height:1;margin-top:4px}#sub{font-size:12px;color:var(--soft);line-height:1.2;margin-top:5px}
+#mid{text-align:center}#lap{font-size:29px;font-weight:600;line-height:1;margin-top:4px}#sub{font-size:12px;color:var(--soft);line-height:1.2;margin-top:5px}#sub.uyari{color:#fff;font-weight:600}
 #secs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 .sec{height:46px;padding:5px 1px 0;border-top:3px solid var(--cizgi);display:grid;grid-template-columns:auto 1fr;align-content:start;line-height:1.25}
-.sec b{font-weight:400;font-size:12px;color:var(--soft)}.sec .t{text-align:right;font-size:14px;font-weight:600}.sec .d{grid-column:1/3;text-align:right;font-size:11px;min-height:14px;color:var(--soft)}
+.sec b{font-weight:400;font-size:12px;color:var(--soft)}.sec i{font-style:normal;letter-spacing:.02em}.sec.now i{color:#fff}.sec .t{text-align:right;font-size:14px;font-weight:600}.sec .d{grid-column:1/3;text-align:right;font-size:11px;min-height:14px;color:var(--soft)}
 .sec.now{border-color:#fff}.sec.mor{border-color:var(--mor)}.sec.yesil{border-color:var(--yesil)}.sec.sari{border-color:var(--sari)}
 .mor .d,.key.mor{color:var(--mor)!important}.yesil .d,.key.yesil{color:var(--yesil)!important}.sari .d,.key.sari{color:var(--sari)!important}
 #bot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--soft)}#bot b{color:var(--ink);font-weight:600}
@@ -29,20 +29,24 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #ovHelp{background:#000}.box{width:min(400px,100%)}
 h2{font-size:32px;font-weight:600;line-height:1.1;letter-spacing:-.02em}.box p{margin-top:12px;color:#c9c9cd}.key{font-weight:600}
 table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}td{padding:9px 0;border-top:1px solid var(--cizgi);vertical-align:top}td:last-child{text-align:right}td:first-child{color:var(--soft)}#ovHelp td:last-child{text-align:left;padding-left:16px}
-.btns{display:grid;margin-top:20px}.btns button{text-align:left;font-size:18px;min-height:56px;border-bottom:1px solid var(--cizgi)}.btns .go{font-size:24px;font-weight:600;min-height:64px;border-bottom:2px solid #fff}
+.btns{display:grid;margin-top:20px}.btns button{text-align:left;font-size:18px;min-height:56px;border-bottom:1px solid var(--cizgi)}
+/* Ana düğme: dolu beyaz, basınca küçülür */
+#start,.btns .go{display:block;width:100%;text-align:center;font-size:22px;font-weight:700;letter-spacing:-.01em;color:#000;background:#fff;border:0;border-radius:99px;min-height:64px;transition:transform .09s,background .09s}
+#start:active,.btns .go:active{transform:scale(.96);background:#cfcfd3}.btns .go{margin-bottom:10px}
 button:focus-visible,.pad button.f{outline:0;color:#ff5a50;border-color:var(--kirmizi)!important}
+#start:focus-visible,.go:focus-visible,.pad #start.f,.pad .go.f{color:#000!important;outline:3px solid var(--kirmizi);outline-offset:4px}
 /* Giriş: beş start ışığı. "git" ışık sırası çalışırken, "bit" ışıklar sönünce. */
 #ovTitle{background:#000;padding-inline:24px;overflow:hidden;transition:opacity .16s}
-#ic{height:100%;width:min(100%,46vh);min-width:min(100%,280px);display:flex;flex-direction:column}#ic::before{content:"";flex:1.5}
+#ic{height:100%;width:min(100%,46vh);min-width:min(100%,280px);display:flex;flex-direction:column}#ic::before{content:"";flex:1}#ic::after{content:"";flex:.55}
 #isik{display:grid;grid-template-columns:repeat(5,1fr);gap:4.5%}#isik i{aspect-ratio:1;border-radius:50%;background:#1d1d1f}#isik i.y{background:var(--kirmizi)}
-#ad{flex:2;display:flex;flex-direction:column;justify-content:center;line-height:1;margin-left:-.02em}
+#ad{display:flex;flex-direction:column;line-height:1;margin:clamp(28px,6.5vh,64px) 0 0 -.02em}
 #ad b{font-size:clamp(64px,13vh,124px);font-weight:700;letter-spacing:.01em}#ad span{font-size:clamp(34px,6.6vh,62px);font-weight:400;letter-spacing:-.03em;margin-top:.1em}
 /* İki nokta: ışıklar gibi yuvarlak, yeşil; harfin tabanına ve ortasına oturur. */
 #ad i{display:inline-block;width:.25em;height:.68em;margin-left:.12em;background:radial-gradient(circle closest-side,var(--yesil) 96%,#0000) 0 0/100% .25em no-repeat,radial-gradient(circle closest-side,var(--yesil) 96%,#0000) 0 100%/100% .25em no-repeat}
-#recs{color:var(--soft);min-height:22px;font-size:14px;margin-bottom:6px}#recs b{color:#fff;font-weight:600}
-#start{text-align:left;font-size:clamp(26px,4.4vh,36px);font-weight:600;letter-spacing:-.02em;min-height:68px;border-bottom:2px solid #fff}
-#alt{display:flex;justify-content:space-between}#alt button{color:var(--soft);font-size:14px;min-height:52px}
-.git #ad,.git #recs,.git #start,.git #alt{visibility:hidden}#ovTitle.bit{opacity:0;pointer-events:none}
+#recs{color:var(--soft);min-height:22px;font-size:14px;margin:clamp(12px,2.4vh,22px) 0 clamp(24px,6vh,60px);display:flex;gap:20px}#recs b{color:#fff;font-weight:600}
+#help{color:#c9c9cd;font-size:15px;min-height:52px;margin-top:8px}
+#snd{position:absolute;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:48px;height:48px;display:grid;place-items:center;color:#c9c9cd;border-radius:50%}#snd:active{background:#1d1d1f}#snd .yok,#snd.kapali .acik{display:none}#snd.kapali .yok{display:inline}
+.git #ad,.git #recs,.git #start,.git #help,.git #snd{visibility:hidden}#ovTitle.bit{opacity:0;pointer-events:none}
 </style></head><body>
 <canvas id="c" aria-label="Oyun alanı"></canvas><div id="safe"><i id="safeIn"></i></div>
 <div id="top" hidden><div id="row"><span>Sakla</span><div id="mid"><div id="lap" class="num">0.000</div><div id="sub"></div></div><span>Sıradaki</span></div>
@@ -51,8 +55,8 @@ button:focus-visible,.pad button.f{outline:0;color:#ff5a50;border-color:var(--ki
 <div id="bot" hidden><span>Rekor <b id="best" class="num">yok</b></span><button id="pause">Dur</button><span>İdeal tur <b id="ideal" class="num">yok</b></span></div>
 <div class="ov" id="ovTitle"><div id="ic"><div id="isik" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <h1 id="ad" aria-label="T1: Kenet"><b>T1<i></i></b><span>Kenet</span></h1><p id="recs" class="num"></p>
-<button id="start">Başla</button><div id="alt"><button id="help">Nasıl oynanır</button><button id="snd">Ses: açık</button></div></div></div>
-<div class="ov" id="ovHelp" hidden><div class="box"><h2>Nasıl oynanır</h2><p>10 satır bir sektör, 30 satır bir tur. Beş ışık yanar, sönünce parçalar düşer. Süre 5 satırlık ısınmadan sonra başlar.</p><p><span class="key mor">Mor</span> rekor, <span class="key yesil">yeşil</span> bugünkü en iyin, <span class="key sari">sarı</span> daha yavaş.</p><table>
+<button id="start">Başla</button><button id="help">Nasıl oynanır</button></div><button id="snd"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="acik" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="yok" d="m16 9.5 5 5m0-5-5 5"/></svg></button></div>
+<div class="ov" id="ovHelp" hidden><div class="box"><h2>Nasıl oynanır</h2><p>10 satır bir sektör, 30 satır bir tur. Beş ışık yanar, sönünce parçalar düşer. Süre 5 satırlık ısınmadan sonra başlar.</p><p>Her tur ayrı bir pisttir ve rekoru ayrıdır. Taşların hızı müzikle birlikte her sektörde değişir: › yavaş, ›› hızlı, ››› çok hızlı.</p><p><span class="key mor">Mor</span> rekor, <span class="key yesil">yeşil</span> bugünkü en iyin, <span class="key sari">sarı</span> daha yavaş.</p><table>
 <tr><td>Dokunmatik</td><td>Sürükle: taşı. Sağa ya da sola dokun: döndür. Hızla aşağı: bırak. Hızla yukarı: sakla.</td></tr>
 <tr><td>Gamepad</td><td>Yön tuşları: taşı. Yukarı: bırak. A ve B: döndür. LB ya da RB: sakla. Start: dur.</td></tr>
 <tr><td>Klavye</td><td>Oklar: taşı ve döndür. Boşluk: bırak. Z: ters döndür. C: sakla. P: dur.</td></tr></table><div class="btns"><button class="go" id="helpOk">Tamam</button></div></div></div>

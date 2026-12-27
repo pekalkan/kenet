@@ -1,7 +1,9 @@
 // Kenet çekirdeği: kurallar, döndürme, tur ve sektör zamanları. Ekrandan bağımsızdır (node core.test.js).
 const Core=(()=>{
-const COLS=10,ROWS=22,HID=2,LOCK=500,CLEAR=170,DAS=135,ARR=28,GRAV=720;
+const COLS=10,ROWS=22,HID=2,LOCK=500,CLEAR=170,DAS=135,ARR=28,SOFT=33;
 const WARM=5,SECT=10,LAP=30;
+// Pistler: her tur bir pisttir. hiz = müziğin bir vuruşunda düşen satır, sektör sırasıyla. Rekorlar kimliğe bağlıdır; hız ya da parça değişirse kimlik de değişmeli.
+const BPM=109.994,PIST=[{id:'derin-123',bpm:BPM,hiz:[1,2,3]},{id:'derin-213',bpm:BPM,hiz:[2,1,3]}];
 const stageColors=st=>[null,...[0,1,2,3,4,5,6].map(k=>`hsl(${(st.hue+(k-3)*st.spread+720)%360} 72% 64%)`)];
 const SHAPES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]],
   O:[[1,1],[1,1]],S:[[0,1,1],[1,1,0],[0,0,0]],T:[[0,1,0],[1,1,1],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]]};
@@ -13,8 +15,13 @@ const K={'01':[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],'10':[[0,0],[1,0],[1,-1],[0,2
 const KI={'01':[[0,0],[-2,0],[1,0],[-2,-1],[1,2]],'10':[[0,0],[2,0],[-1,0],[2,1],[-1,-2]],'12':[[0,0],[-1,0],[2,0],[-1,2],[2,-1]],'21':[[0,0],[1,0],[-2,0],[1,-2],[-2,1]],
  '23':[[0,0],[2,0],[-1,0],[2,1],[-1,-2]],'32':[[0,0],[-2,0],[1,0],[-2,-1],[1,2]],'30':[[0,0],[1,0],[-2,0],[1,-2],[-2,1]],'03':[[0,0],[-1,0],[2,0],[-1,2],[2,-1]]};
 const KIND={I:0,O:1,T:2,S:3,Z:4,J:5,L:6};
-function Laps(all,emit){            // all: kalıcı rekorlar {s:[ms|null x3],sp:[[..] x3],lap}
-  const L={phase:'warm',warm:0,lines:0,t:0,secT:0,lapT:0,cur:[null,null,null],split:[],ses:{s:[null,null,null],lap:null},n:0,delta:null};
+const bugun=()=>({s:[null,null,null],lap:null});
+function Laps(kayit,emit){          // kayit: pist başına kalıcı rekor {s:[ms|null x3],sp:[[..] x3],lap}
+  const liste=Array.isArray(kayit)?kayit:[kayit];let all=liste[0];
+  const L={phase:'warm',warm:0,lines:0,t:0,secT:0,lapT:0,cur:[null,null,null],split:[],sesler:liste.map(bugun),p:0,n:0,delta:null,get ses(){return L.sesler[L.p]},get all(){return all}};
+  L.hiz=(sek=L.lines/SECT|0,p=L.p)=>L.phase==='warm'?1:PIST[p].hiz[sek];
+  L.satir=()=>6e4/PIST[L.p].bpm/L.hiz();   // bir satır düşme süresi, ms
+  L.sonraki=()=>{const s=L.lines/SECT|0;return L.phase==='warm'?PIST[L.p].hiz[0]:s<2?L.hiz(s+1):L.hiz(0,(L.p+1)%liste.length)};
   const rate=(t,best,ses)=>best==null||t<best?'mor':ses==null||t<ses?'yesil':'sari';
   L.ideal=()=>all.s.every(v=>v!=null)?all.s.reduce((a,b)=>a+b):null;
   L.tick=dt=>{if(L.phase==='fly')L.t+=dt};
@@ -30,7 +37,8 @@ function Laps(all,emit){            // all: kalıcı rekorlar {s:[ms|null x3],sp
         if(c==='mor'){all.s[s]=st;all.sp[s]=L.split}if(L.ses.s[s]==null||st<L.ses.s[s])L.ses.s[s]=st;
         L.split=[];L.secT=L.t;emit('sector',{i:s,...L.cur[s]});
         if(L.lines===LAP){const lt=L.t-L.lapT,o=all.lap,lc=rate(lt,o,L.ses.lap);if(lc==='mor')all.lap=lt;if(L.ses.lap==null||lt<L.ses.lap)L.ses.lap=lt;
-          L.n++;L.lines=0;L.lapT=L.t;L.last={t:lt,c:lc,d:o==null?null:lt-o,s:[...L.cur]};emit('lap',L.last)}
+          L.n++;L.lines=0;L.lapT=L.t;L.last={t:lt,c:lc,d:o==null?null:lt-o,s:[...L.cur]};emit('lap',L.last);if(liste.length>1){L.p=L.n%liste.length;all=liste[L.p];L.cur=[null,null,null];L.delta=null}}
+        emit('hiz',L.hiz())
       }else emit('line')
     }};
   return L}
@@ -43,7 +51,7 @@ function Game({rnd=Math.random,all=blank(),emit=()=>{}}={}){
   const fits=G.fits=(p,r=p.r,x=p.x,y=p.y)=>cells(p,r,x,y).every(([a,b])=>a>=0&&a<COLS&&b<ROWS&&(b<0||!G.grid[b][a]));
   const ground=G.ground=()=>!!G.p&&!fits(G.p,G.p.r,G.p.x,G.p.y+1);
   const die=()=>{G.p=null;G.over=true;emit('over')};
-  function spawn(t=next()){const p={t,r:0,x:t==='O'?4:3,y:1};G.lastRot=false;if(!fits(p)){p.y=0;if(!fits(p))return die()}G.p=p;G.fall=G.lockT=G.resets=0;G.low=p.y;emit('spawn');
+  function spawn(t=next()){const p={t,r:0,x:t==='O'?4:3,y:1};G.lastRot=false;if(!fits(p)){p.y=0;if(!fits(p))return die()}G.p=p;G.iv=laps.satir();G.fall=G.lockT=G.resets=0;G.low=p.y;emit('spawn');
     if(G.preHold){G.preHold=false;G.doHold()}if(G.pre){const d=G.pre;G.pre=0;G.rotate(d)}}
   const moved=()=>{if(G.p.y>G.low){G.low=G.p.y;G.resets=0}if(G.resets<15){G.lockT=0;G.resets++}};
   G.move=(d,auto)=>{const p=G.p;if(!p||!fits(p,p.r,p.x+d))return false;p.x+=d;G.lastRot=false;moved();emit('move',{d,auto});return true};
@@ -67,8 +75,8 @@ function Game({rnd=Math.random,all=blank(),emit=()=>{}}={}){
   function step(dt){laps.tick(dt);
     if(G.held){G.das+=dt;if(G.das>=DAS&&G.p){G.rep+=dt;while(G.rep>=ARR){G.rep-=ARR;if(!G.move(G.held,true)){G.rep=0;break}}}}
     if(G.clear){G.clear.t+=dt;if(G.clear.t>=CLEAR)finish();return}if(!G.p)return;
-    const iv=G.soft?GRAV/22:GRAV;G.fall+=dt;while(G.fall>=iv){G.fall-=iv;if(!G.down(G.soft)){G.fall=0;break}}
+    const iv=G.soft?Math.min(SOFT,G.iv):G.iv;G.fall+=dt;while(G.fall>=iv){G.fall-=iv;if(!G.down(G.soft)){G.fall=0;break}}
     if(ground()){G.lockT+=dt;if(G.lockT>=LOCK)lock()}else G.lockT=0}
   G.start=()=>spawn();return G}
-return{Game,Laps,blank,COLS,ROWS,HID,LOCK,CLEAR,WARM,SECT,LAP,ROT,KIND}})();
+return{Game,Laps,blank,bugun,PIST,COLS,ROWS,HID,LOCK,CLEAR,WARM,SECT,LAP,ROT,KIND}})();
 if(typeof module!=='undefined')module.exports=Core;

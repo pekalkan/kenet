@@ -1,7 +1,7 @@
 {
-const $=i=>document.getElementById(i),KEY='kenet-sahil-1',cv=$('c');
+const $=i=>document.getElementById(i),KEY='kenet-t1-2',cv=$('c');
 let store=null;try{store=JSON.parse(localStorage.getItem(KEY))}catch{}
-const save=Object.assign({all:Core.blank(),snd:true},store),persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
+const save=Object.assign({r:{},snd:true},store);const kayit=Core.PIST.map(p=>save.r[p.id]??=Core.blank());const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
 const fmt=ms=>{if(ms==null)return'yok';const s=Math.round(ms)/1000,m=s/60|0;return m?m+':'+(s-m*60).toFixed(3).padStart(6,'0'):s.toFixed(3)},dlt=d=>d==null?'':(d<0?'−':'+')+(Math.abs(d)/1000).toFixed(3);
 const NAME={mor:'Rekor',yesil:'Bugünkü en iyi',sari:'Rekora fark'};
 let S;try{S=Scene(cv)}catch(e){console.error(e)}
@@ -9,7 +9,7 @@ if(!S){$('ovTitle').innerHTML='<div class="box" style="margin:20vh auto"><h2>Aç
 function main(){
 let G=null,mode='title',cell=24,pos=0,fly=0,peak=0,since=0,lastN=0,done=[],demo=Core.Game();
 // ---- yerleşim: oyun hep dikey sütun, tahta oranı sabit; geri kalan alan arka plan
-$('secs').innerHTML=[1,2,3].map(i=>`<div class="sec num"><b>S${i}</b><span class="t"></span><span class="d"></span></div>`).join('');const secEl=[...$('secs').children].map(e=>({e,t:e.children[1],d:e.children[2]}));
+$('secs').innerHTML=[1,2,3].map(i=>`<div class="sec num"><b>S${i} <i></i></b><span class="t"></span><span class="d"></span></div>`).join('');const secEl=[...$('secs').children].map(e=>({e,h:e.querySelector('i'),t:e.children[1],d:e.children[2]}));
 let bdy={x:0,y:0};
 function layout(){const r=$('safeIn').getBoundingClientRect(),TOP=122,BOT=50;cell=Math.max(8,Math.min((r.height-TOP-BOT-8)/20,r.width*.95/10));const bw=cell*10,w=Math.min(r.width-14,Math.max(bw,300)),x0=r.left+(r.width-bw)/2,free=Math.max(0,r.height-TOP-BOT-8-cell*20),y0=r.top+TOP+free*.45,lx=r.left+(r.width-w)/2;bdy={x:x0,y:y0};
   Object.assign($('top').style,{left:lx+'px',width:w+'px',top:y0-TOP+4+'px'});Object.assign($('bot').style,{left:lx+'px',width:w+'px',top:y0+cell*20+4+'px',height:BOT-4+'px'});Object.assign($('toast').style,{left:x0+'px',width:bw+'px',top:y0+cell*6+'px'});
@@ -22,7 +22,7 @@ function audio(on){if(!on){eng?.ctx.suspend();return}if(!save.snd)return;
   try{if(!eng){eng=Ses(new(window.AudioContext||webkitAudioContext)());eng.load()}eng.ctx.resume().catch(()=>{})}catch(e){console.warn('Ses başlatılamadı',e)}}
 // Hamle sesi beklemeden çalar; satır ve sektör sesleri müziğin adımına oturur.
 function snd(k,arg,grid){if(running())eng.act[k](grid?eng.grid():eng.ctx.currentTime+.003,0,arg)}
-function music(){if(!eng||!G)return;const L=G.laps;let s=L.phase==='warm'?0:L.lines<5?1:L.lines<10?2:L.lines<20?3:4;if(L.n&&s<2)s=2;if(s!==mstage){mstage=s;eng.setStage(s)}}
+function music(){if(!eng||!G)return;const L=G.laps,h=L.hiz(),yari=L.phase!=='warm'&&L.lines%Core.SECT>=5?1:0,s=h>2?4:h>1?2+yari:yari;if(s!==mstage){mstage=s;eng.setStage(s)}}
 const beat=t=>{const p=(running()?eng.phase():null)??t/1000/(60/MUZ.bpm)%1;return Math.exp(-p*3.2)};
 const buzz=p=>{try{if(navigator.userActivation?.hasBeenActive!==false)navigator.vibrate?.(p)}catch{}};
 // ---- ekranlar
@@ -30,8 +30,8 @@ let toastT;function toast(main,sub='',c=''){$('toast').innerHTML=`<div class="nu
 const OV={title:'ovTitle',help:'ovHelp',pause:'ovPause',over:'ovOver'};let foc=0;
 const btns=()=>OV[mode]?[...$(OV[mode]).querySelectorAll('button')]:[],mark=()=>btns().forEach((b,i)=>b.classList.toggle('f',i===foc));
 let kapiT=0,isikT=0,isikN=0,isikSon=0;const isik=n=>[...$('isik').children].forEach((e,i)=>e.classList.toggle('y',i<n));
-function show(m){const T=$('ovTitle'),ac=m==='title'||m==='isik';mode=m;foc=0;for(const k in OV)if(k!=='title')$(OV[k]).hidden=k!==m;clearTimeout(kapiT);T.inert=m!=='title';T.classList.toggle('git',m==='isik'||m==='play');if(ac){T.classList.remove('bit');T.hidden=false;if(m==='title')isik(3)}else if(!T.hidden){T.classList.add('bit');kapiT=setTimeout(()=>{T.hidden=true},m==='play'?180:0)}const hud=!ac&&m!=='help';$('top').hidden=$('bot').hidden=!hud;$('pause').hidden=m!=='play';if(G){G.soft=false;G.held=0}tp=null;if(m!=='play'){clearTimeout(toastT);$('toast').classList.remove('on')}if(m==='title'){const a=save.all;$('recs').innerHTML=a.lap==null?'':`En iyi tur <b>${fmt(a.lap)}</b>`}mark()}
-const recs=el=>{const a=save.all;el.innerHTML=a.s.some(v=>v!=null)?[['En iyi tur',fmt(a.lap)],...a.s.map((v,i)=>['Sektör '+(i+1),fmt(v)]),['İdeal tur',fmt(a.s.every(v=>v!=null)?a.s.reduce((x,y)=>x+y):null)]].map(([k,v])=>`<tr><td>${k}</td><td class="num">${v}</td></tr>`).join(''):''};
+function show(m){const T=$('ovTitle'),ac=m==='title'||m==='isik';mode=m;foc=0;for(const k in OV)if(k!=='title')$(OV[k]).hidden=k!==m;clearTimeout(kapiT);T.inert=m!=='title';T.classList.toggle('git',m==='isik'||m==='play');if(ac){T.classList.remove('bit');T.hidden=false;if(m==='title')isik(3)}else if(!T.hidden){T.classList.add('bit');kapiT=setTimeout(()=>{T.hidden=true},m==='play'?180:0)}const hud=!ac&&m!=='help';$('top').hidden=$('bot').hidden=!hud;$('pause').hidden=m!=='play';if(G){G.soft=false;G.held=0}tp=null;if(m!=='play'){clearTimeout(toastT);$('toast').classList.remove('on')}if(m==='title')$('recs').innerHTML=kayit.some(a=>a.lap!=null)?kayit.map((a,i)=>`<span>Pist ${i+1} <b>${fmt(a.lap)}</b></span>`).join(''):'';mark()}
+const recs=(el,a,p)=>{el.innerHTML=a.s.some(v=>v!=null)?[[`Pist ${p+1} en iyi tur`,fmt(a.lap)],...a.s.map((v,i)=>['Sektör '+(i+1),fmt(v)]),['İdeal tur',fmt(a.s.every(v=>v!=null)?a.s.reduce((x,y)=>x+y):null)]].map(([k,v])=>`<tr><td>${k}</td><td class="num">${v}</td></tr>`).join(''):''};
 function emit(e,d){
   S.on[e]?.(G,d);
   if(e==='move'&&!d.auto)snd('move',d.d);else if(e==='rot')snd('rot');else if(e==='hold')snd('rot');
@@ -40,14 +40,15 @@ function emit(e,d){
   else if(e==='go'){toast('Süre başladı');snd('go',0,true);since=0}
   else if(e==='sector'){toast(`S${d.i+1} ${fmt(d.t)}`,d.d==null?'İlk zaman':`${NAME[d.c]} ${dlt(d.d)}`,d.c);snd('sector',d.c,true);persist()}
   else if(e==='lap'){done.push(d);setTimeout(()=>mode==='play'&&toast(`Tur ${fmt(d.t)}`,d.d==null?'İlk tur':`${NAME[d.c]} ${dlt(d.d)}`,d.c),1500);buzz([30,40,60]);persist()}
-  else if(e==='over'){audio(false);buzz([40,60,90]);const l=G.laps;$('overT').textContent='Kaza';$('overP').textContent=done.length?`${done.length} tur tamamladın. Bugünkü en iyi turun ${fmt(l.ses.lap)}.`:l.phase==='warm'?'Isınma turunda yığın tepeye ulaştı.':`Turun ${l.lines}. satırında yığın tepeye ulaştı.`;recs($('overRecs'));show('over')}
+  else if(e==='hiz'){if(d!==hizSon)snd('hiz',d-hizSon,true);hizSon=d}
+  else if(e==='over'){audio(false);buzz([40,60,90]);const l=G.laps;$('overT').textContent='Kaza';$('overP').textContent=done.length?`${done.length} tur tamamladın. En hızlısı ${fmt(Math.min(...done.map(d=>d.t)))}.`:l.phase==='warm'?'Isınma turunda yığın tepeye ulaştı.':`Turun ${l.lines}. satırında yığın tepeye ulaştı.`;recs($('overRecs'),l.all,l.p);show('over')}
 }
-let ses={s:[null,null,null],lap:null};
-function start(){done=[];clearTimeout(toastT);$('toast').classList.remove('on');G=Core.Game({all:save.all,emit});G.laps.ses=ses;S.reset();pos=-Core.WARM/Core.LAP;fly=peak=since=lastN=0;mstage=-1;isikT=isikN=0;isikSon=5*ISIK+350+Math.random()*550;isik(0);show('isik');audio(true)}
+let hizSon=1;const ses=kayit.map(Core.bugun);
+function start(){done=[];clearTimeout(toastT);$('toast').classList.remove('on');G=Core.Game({all:kayit,emit});G.laps.sesler=ses;hizSon=1;S.reset();pos=-Core.WARM/Core.LAP;fly=peak=since=lastN=0;mstage=-1;isikT=isikN=0;isikSon=5*ISIK+350+Math.random()*550;isik(0);show('isik');audio(true)}
 // Start ışıkları: beşi sırayla yanar, kısa ve belirsiz bir bekleyişten sonra hepsi söner ve oyun başlar.
 const ISIK=260;function isikAdim(ms){isikT+=ms;const n=Math.min(5,isikT/ISIK|0);if(n!==isikN){isikN=n;isik(n);snd('isik');buzz(12)}if(isikT>=isikSon){isik(0);show('play');snd('basla');buzz(30);G.start();if(document.hidden)pause()}}
 const pause=()=>{if(mode==='play'){show('pause');audio(false)}},resume=()=>{show('play');audio(true)};
-const sndUI=()=>{$('snd').textContent=$('snd2').textContent='Ses: '+(save.snd?'açık':'kapalı')};const togSnd=()=>{save.snd=!save.snd;persist();sndUI();if(!save.snd)audio(false)};sndUI();
+const sndUI=()=>{$('snd2').textContent='Ses: '+(save.snd?'açık':'kapalı');$('snd').classList.toggle('kapali',!save.snd);$('snd').setAttribute('aria-label',save.snd?'Sesi kapat':'Sesi aç')};const togSnd=()=>{save.snd=!save.snd;persist();sndUI();if(!save.snd)audio(false)};sndUI();
 $('start').onclick=$('again').onclick=$('retry').onclick=start;$('resume').onclick=resume;$('pause').onclick=pause;$('home').onclick=()=>{G=null;show('title')};$('help').onclick=()=>show('help');$('helpOk').onclick=()=>show('title');$('snd').onclick=$('snd2').onclick=togSnd;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 // ---- kontroller: klavye, gamepad ve dokunmatik aynı kapıdan geçer
@@ -75,11 +76,11 @@ addEventListener('pointermove',e=>{if(!tp||e.pointerId!==tp.id||tp.done||mode!==
 const up=e=>{if(!tp||e.pointerId!==tp.id)return;if(!tp.done&&!tp.moved&&performance.now()-tp.t0<320&&mode==='play')G.rotate(e.clientX>bdy.x+cell*5?1:-1);tp=null};addEventListener('pointerup',up);addEventListener('pointercancel',()=>tp=null);
 addEventListener('contextmenu',e=>e.preventDefault());
 // ---- zaman ekranı
-const put=(el,s)=>{if(el.textContent!==s)el.textContent=s};
-function hud(){const L=G.laps,cur=L.lines/Core.SECT|0,warm=L.phase==='warm';
-  put($('lap'),warm?'Isınma':fmt(L.lapTime()));put($('sub'),warm?`${Math.max(0,Core.WARM-L.warm)} satır kaldı`:`Tur ${L.n+1}, ${Core.SECT-L.lines%Core.SECT} satır`);
-  secEl.forEach((o,i)=>{const live=!warm&&i===cur,r=!live&&L.cur[i];const cls='sec num'+(live?' now':r?' '+r.c:'');if(o.e.className!==cls)o.e.className=cls;put(o.t,live?fmt(L.t-L.secT):r?fmt(r.t):save.all.s[i]==null?'':fmt(save.all.s[i]));put(o.d,live?(L.split.length?dlt(L.delta):''):r?dlt(r.d)||'ilk zaman':save.all.s[i]==null?'':'rekor')});
-  put($('best'),fmt(save.all.lap));put($('ideal'),fmt(L.ideal()))}
+const HIZ=['','yavaş','hızlı','çok hızlı'];const put=(el,s)=>{if(el.textContent!==s)el.textContent=s};
+function hud(){const L=G.laps,A=L.all,cur=L.lines/Core.SECT|0,warm=L.phase==='warm',kal=Core.SECT-L.lines%Core.SECT,son=L.sonraki();
+  $('sub').classList.toggle('uyari',!warm&&kal<=3&&son!==L.hiz());put($('lap'),warm?'Isınma':fmt(L.lapTime()));put($('sub'),warm?`${Math.max(0,Core.WARM-L.warm)} satır kaldı`:kal<=3&&son!==L.hiz()?`${kal} satır sonra ${HIZ[son]}`:`Pist ${L.p+1}, ${kal} satır`);
+  secEl.forEach((o,i)=>{const live=!warm&&i===cur,r=!live&&L.cur[i];const cls='sec num'+(live?' now':r?' '+r.c:'');if(o.e.className!==cls)o.e.className=cls;put(o.h,'›'.repeat(Core.PIST[L.p].hiz[i]));put(o.t,live?fmt(L.t-L.secT):r?fmt(r.t):A.s[i]==null?'':fmt(A.s[i]));put(o.d,live?(L.split.length?dlt(L.delta):''):r?dlt(r.d)||'ilk zaman':A.s[i]==null?'':'rekor')});
+  put($('best'),fmt(A.lap));put($('ideal'),fmt(L.ideal()))}
 // ---- döngü
 let last=0,cnt=0,acc=0,fps=0;
 function step(ms){pad();if(mode==='play')G.update(ms);else if(mode==='isik')isikAdim(ms);const g=G;if(g){const L=g.laps,n=L.phase==='warm'?L.warm-Core.WARM:L.n*Core.LAP+L.lines;if(n!==lastN){lastN=n;since=0}else if(mode==='play')since+=ms;

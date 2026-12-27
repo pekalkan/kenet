@@ -18,4 +18,9 @@ t('bot turları tamamlar, zaman tutarlı, kaza oyunu bitirir',()=>{const all=C.b
   while(!G.over&&laps<5&&k++<4000){if(!G.p){G.update(16);continue}let best=null;for(let r=0;r<4;r++)for(let x=-2;x<10;x++){const p={...G.p,r,x};if(!G.fits(p))continue;let y=p.y;while(G.fits(p,r,x,y+1))y++;const cs=G.cells(p,r,x,y),occ=(a,b)=>!!G.grid[b]?.[a]||cs.some(c=>c[0]===a&&c[1]===b);let h=0,holes=0,bump=0,ln=0,pv=null;for(let y2=0;y2<22;y2++)if([...Array(10).keys()].every(a=>occ(a,y2)))ln++;for(let a=0;a<10;a++){let H=0;for(let b=0;b<22;b++){if(occ(a,b))H=H||22-b;else if(H)holes++}h+=H;if(pv!==null)bump+=Math.abs(H-pv);pv=H}const c=.51*h-.76*ln+.36*holes*2+.18*bump;if(!best||c<best.c)best={c,r,x}}
     G.p.r=best.r;G.p.x=best.x;G.update(200);if(G.p)G.hard()}
   A.equal(laps,5);A(all.lap>0);while(!G.over){G.p?G.hard():G.update(16)}A(G.over)});
+t('hız sektöre ve piste göre değişir, düşen taşı bozmaz',()=>{const ev=[],G=C.Game({rnd:rng(7),all:C.PIST.map(C.blank),emit:(e,d)=>ev.push([e,d])}),L=G.laps,B=6e4/C.PIST[0].bpm;G.start();A.equal(G.iv,B);
+  const ilk=G.p.y;G.update(Math.ceil(B/8)*8);A.equal(G.p.y,ilk+1);L.add(5);A.equal(L.hiz(),1);L.add(8);A.equal(L.sonraki(),2);L.add(2);A.equal(L.hiz(),2);A.equal(G.iv,B);
+  G.hard();A.equal(G.iv,B/2);L.add(10);A.equal(L.hiz(),3);A.equal(L.sonraki(),2);L.add(10);A.equal(L.p,1);A.equal(L.hiz(),2);A.equal(L.sonraki(),1);A.deepEqual(L.cur,[null,null,null]);
+  A.deepEqual(ev.filter(e=>e[0]==='hiz').map(e=>e[1]),[2,3,2])});
+t('her pistin rekoru ayrı',()=>{const all=C.PIST.map(C.blank),L=C.Laps(all,()=>{});L.add(5);const lap=ms=>{for(let i=0;i<30;i++){L.tick(ms);L.add(1)}};lap(100);lap(200);A.equal(Math.round(all[0].lap),3000);A.equal(Math.round(all[1].lap),6000);A.equal(L.last.c,'mor');A.equal(L.p,0);lap(150);A.equal(L.last.c,'sari');A.equal(Math.round(all[0].lap),3000);A.equal(Math.round(L.sesler[1].lap),6000)});
 console.log(n,'test geçti');
