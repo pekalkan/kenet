@@ -22,7 +22,7 @@ function audio(on){if(!on){eng?.ctx.suspend();return}if(!save.snd)return;
   try{if(!eng){eng=Ses(new(window.AudioContext||webkitAudioContext)());eng.load()}eng.ctx.resume().catch(()=>{})}catch(e){console.warn('Ses başlatılamadı',e)}}
 // Hamle sesi beklemeden çalar; satır ve sektör sesleri müziğin adımına oturur.
 function snd(k,arg,grid){if(running())eng.act[k](grid?eng.grid():eng.ctx.currentTime+.003,0,arg)}
-function music(){if(!eng||!G)return;const L=G.laps,h=L.hiz(),yari=L.phase!=='warm'&&L.lines%Core.SECT>=5?1:0,s=h>2?4:h>1?2+yari:yari;if(s!==mstage||L.p!==mpist){mstage=s;mpist=L.p;eng.setStage(Core.PIST[L.p].ses,s)}eng.tik()}
+function music(){if(!eng||!G||mode==='isik')return;const L=G.laps,h=L.hiz(),yari=L.phase!=='warm'&&L.lines%Core.SECT>=5?1:0,s=h>2?4:h>1?2+yari:yari;if(s!==mstage||L.p!==mpist){mstage=s;mpist=L.p;eng.setStage(Core.PIST[L.p].ses,s)}eng.tik()}
 const beat=t=>{const p=(running()?eng.phase():null)??t/1000/(60/Core.PIST[G?.laps.p??0].bpm)%1;return Math.exp(-p*3.2)};
 const buzz=p=>{try{if(navigator.userActivation?.hasBeenActive!==false)navigator.vibrate?.(p)}catch{}};
 // ---- ekranlar
@@ -30,7 +30,7 @@ let toastT;function toast(main,sub='',c=''){$('toast').innerHTML=`<div class="nu
 const OV={title:'ovTitle',help:'ovHelp',pause:'ovPause',over:'ovOver'};let foc=0;
 const btns=()=>OV[mode]?[...$(OV[mode]).querySelectorAll('button')]:[],mark=()=>btns().forEach((b,i)=>b.classList.toggle('f',i===foc));
 let kapiT=0,isikT=0,isikN=0,isikSon=0;const isik=n=>[...$('isik').children].forEach((e,i)=>e.classList.toggle('y',i<n));
-function show(m){const T=$('ovTitle'),ac=m==='title'||m==='isik';mode=m;foc=0;for(const k in OV)if(k!=='title')$(OV[k]).hidden=k!==m;clearTimeout(kapiT);T.inert=m!=='title';T.classList.toggle('git',m==='isik'||m==='play');if(ac){T.classList.remove('bit');T.hidden=false;if(m==='title')isik(3)}else if(!T.hidden){T.classList.add('bit');kapiT=setTimeout(()=>{T.hidden=true},m==='play'?180:0)}const hud=!ac&&m!=='help';$('top').hidden=$('bot').hidden=!hud;$('pause').hidden=m!=='play';if(G){G.soft=false;G.held=0}tp=null;if(m!=='play'){clearTimeout(toastT);$('toast').classList.remove('on')}if(m==='title')$('recs').innerHTML=kayit.some(a=>a.lap!=null)?kayit.map((a,i)=>`<span>Pist ${i+1} <b>${fmt(a.lap)}</b></span>`).join(''):'';mark()}
+function show(m){const T=$('ovTitle'),ac=m==='title'||m==='isik';mode=m;foc=0;for(const k in OV)if(k!=='title')$(OV[k]).hidden=k!==m;clearTimeout(kapiT);T.inert=m!=='title';T.classList.toggle('git',m==='isik'||m==='play');if(ac){T.classList.remove('bit');T.hidden=false;if(m==='title')isik(3)}else if(!T.hidden){T.classList.add('bit');kapiT=setTimeout(()=>{T.hidden=true},m==='play'?180:0)}const hud=!ac&&m!=='help';$('top').hidden=$('bot').hidden=!hud;$('pause').hidden=m!=='play';if(G){G.soft=false;G.held=0}tp=null;if(m!=='play'){clearTimeout(toastT);$('toast').classList.remove('on')}if(m==='title')audio(true);if(m==='title')$('recs').innerHTML=kayit.some(a=>a.lap!=null)?kayit.map((a,i)=>`<span>Pist ${i+1} <b>${fmt(a.lap)}</b></span>`).join(''):'';mark()}
 const recs=(el,a,p)=>{el.innerHTML=a.s.some(v=>v!=null)?[[`Pist ${p+1} en iyi tur`,fmt(a.lap)],...a.s.map((v,i)=>['Sektör '+(i+1),fmt(v)]),['İdeal tur',fmt(a.s.every(v=>v!=null)?a.s.reduce((x,y)=>x+y):null)]].map(([k,v])=>`<tr><td>${k}</td><td class="num">${v}</td></tr>`).join(''):''};
 function emit(e,d){
   S.on[e]?.(G,d);
@@ -44,13 +44,13 @@ function emit(e,d){
   else if(e==='over'){audio(false);buzz([40,60,90]);const l=G.laps;$('overT').textContent='Kaza';$('overP').textContent=done.length?`${done.length} tur tamamladın. En hızlısı ${fmt(Math.min(...done.map(d=>d.t)))}.`:l.phase==='warm'?'Isınma turunda yığın tepeye ulaştı.':`Turun ${l.lines}. satırında yığın tepeye ulaştı.`;recs($('overRecs'),l.all,l.p);show('over')}
 }
 let hizSon=1,turSonu=false;const ses=kayit.map(Core.bugun);
-function start(){done=[];clearTimeout(toastT);$('toast').classList.remove('on');G=Core.Game({all:kayit,emit});G.laps.sesler=ses;hizSon=1;turSonu=false;S.reset();pos=-Core.WARM/Core.LAP;fly=peak=since=lastN=0;mstage=-1;isikT=isikN=0;isikSon=5*ISIK+350+Math.random()*550;isik(0);show('isik');audio(true)}
+function start(){done=[];clearTimeout(toastT);$('toast').classList.remove('on');G=Core.Game({all:kayit,emit});G.laps.sesler=ses;hizSon=1;turSonu=false;S.reset();pos=-Core.WARM/Core.LAP;fly=peak=since=lastN=0;mstage=-1;eng?.dur();isikT=isikN=0;isikSon=5*ISIK+350+Math.random()*550;isik(0);show('isik');audio(true)}
 // Start ışıkları: beşi sırayla yanar, kısa ve belirsiz bir bekleyişten sonra hepsi söner ve oyun başlar.
 const ISIK=260;function isikAdim(ms){isikT+=ms;const n=Math.min(5,isikT/ISIK|0);if(n!==isikN){isikN=n;isik(n);snd('isik',n);buzz(12)}if(isikT>=isikSon){isik(0);show('play');snd('basla');buzz(30);G.start();if(document.hidden)pause()}}
 const pause=()=>{if(mode==='play'){show('pause');audio(false)}},resume=()=>{show('play');audio(true)};
-const sndUI=()=>{$('snd2').textContent='Ses: '+(save.snd?'açık':'kapalı');$('snd').classList.toggle('kapali',!save.snd);$('snd').setAttribute('aria-label',save.snd?'Sesi kapat':'Sesi aç')};const togSnd=()=>{save.snd=!save.snd;persist();sndUI();if(!save.snd)audio(false)};sndUI();
+const sndUI=()=>{$('snd2').textContent='Ses: '+(save.snd?'açık':'kapalı');$('snd').classList.toggle('kapali',!save.snd);$('snd').setAttribute('aria-label',save.snd?'Sesi kapat':'Sesi aç')};const togSnd=()=>{save.snd=!save.snd;persist();sndUI();if(!save.snd)audio(false);else if(mode==='title'||mode==='help')audio(true)};sndUI();
 $('start').onclick=$('again').onclick=$('retry').onclick=start;$('resume').onclick=resume;$('pause').onclick=pause;$('home').onclick=()=>{G=null;show('title')};$('help').onclick=()=>show('help');$('helpOk').onclick=()=>show('title');$('snd').onclick=$('snd2').onclick=togSnd;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('visibilitychange',()=>{if(mode==='play'){if(document.hidden)pause()}else if(mode!=='pause'&&mode!=='over')audio(!document.hidden)});
 // ---- kontroller: klavye, gamepad ve dokunmatik aynı kapıdan geçer
 function act(k,down){
   if(mode!=='play'){if(!down)return;document.body.classList.add('pad');const b=btns();if(k==='up'||k==='down'){foc=(foc+(k==='down'?1:-1)+b.length)%b.length;mark()}else if(k==='a')b[foc]?.click();else if(k==='start')mode==='pause'?resume():b[0]?.click();else if(k==='b'&&mode==='help')show('title');return}
@@ -67,7 +67,7 @@ window.padKey=(name,down)=>act(name,!!down);
 window.sysBack=()=>{if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='title'){try{window.Android?.exit()}catch{}}else{G=null;show('title')}};
 let tp=null;
 // Tarayıcı ses iznini parmak kalkınca verir; bu yüzden dokunuşun sonunda da denenir.
-for(const e of['pointerdown','touchend','click'])addEventListener(e,()=>{if(eng&&eng.ctx.state!=='running'&&(mode==='play'||mode==='isik'))audio(true)});
+for(const e of['pointerdown','touchend','click'])addEventListener(e,()=>{if(eng&&eng.ctx.state!=='running'&&mode!=='pause'&&mode!=='over')audio(true)});
 addEventListener('pointerdown',e=>{document.body.classList.remove('pad');if(mode!=='play'||e.target.closest('button')||tp)return;const n=performance.now();tp={id:e.pointerId,x0:e.clientX,y0:e.clientY,ax:e.clientX,ay:e.clientY,ly:e.clientY,lt:n,t0:n,vy:0}});
 addEventListener('pointermove',e=>{if(!tp||e.pointerId!==tp.id||tp.done||mode!=='play')return;const n=performance.now(),dt=Math.max(1,n-tp.lt);tp.vy=tp.vy*.4+(e.clientY-tp.ly)/dt*.6;tp.ly=e.clientY;tp.lt=n;const dx=e.clientX-tp.x0,dy=e.clientY-tp.y0,X=Math.abs(dx),Yy=Math.abs(dy);if(X>9||Yy>9)tp.moved=true;
   if(tp.vy>.95&&dy>34&&Yy>X*1.4){tp.done=true;G.hard();return}if(tp.vy<-.8&&dy<-36&&Yy>X*1.4){tp.done=true;G.doHold();return}
@@ -83,7 +83,7 @@ function hud(){const L=G.laps,A=L.all,cur=L.lines/Core.SECT|0,warm=L.phase==='wa
   put($('best'),fmt(A.lap));put($('ideal'),fmt(L.ideal()))}
 // ---- döngü
 let last=0,cnt=0,acc=0,fps=0;
-function step(ms){pad();if(mode==='play')G.update(ms);else if(mode==='isik')isikAdim(ms);const g=G;if(g){const L=g.laps,n=L.phase==='warm'?L.warm-Core.WARM:L.n*Core.LAP+L.lines;if(n!==lastN){lastN=n;since=0}else if(mode==='play')since+=ms;
+function step(ms){pad();eng?.giris(mode==='title'||mode==='help');if(mode==='play')G.update(ms);else if(mode==='isik')isikAdim(ms);const g=G;if(g){const L=g.laps,n=L.phase==='warm'?L.warm-Core.WARM:L.n*Core.LAP+L.lines;if(n!==lastN){lastN=n;since=0}else if(mode==='play')since+=ms;
     const goal=(n+.85*(1-Math.exp(-since/2600)))/Core.LAP,k=r=>1-Math.exp(-ms/1000*r);pos+=(goal-pos)*k(2.4);fly+=((L.phase==='fly'?1:0)-fly)*k(3);peak+=((L.phase==='fly'&&L.lines>=20?1:0)-peak)*k(.7);music()}
   }
 function draw(ms){S.draw(G||demo,ms/1000,{pos,fly,peak,beat:beat(last),dead:mode==='over',menu:!G||mode==='isik'});if(G)hud()}
