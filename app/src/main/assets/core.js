@@ -3,7 +3,8 @@ const Core=(()=>{
 const COLS=10,ROWS=22,HID=2,LOCK=500,CLEAR=170,DAS=135,ARR=28,SOFT=33;
 const WARM=5,SECT=10,LAP=30;
 // Pistler: her tur bir pisttir. hiz = müziğin bir vuruşunda düşen satır, sektör sırasıyla. Rekorlar kimliğe bağlıdır; hız ya da parça değişirse kimlik de değişmeli.
-const BPM=109.994,PIST=[{id:'derin-123',bpm:BPM,hiz:[1,2,3]},{id:'derin-213',bpm:BPM,hiz:[2,1,3]}];
+// ses, ses.js içindeki parçanın adıdır. Pist D 170 BPM'dir, taşlar davulun yarı hızdaki nabzına (85) göre düşer.
+const PIST=[{id:'pistd-124',ses:'d',bpm:85,hiz:[1,2,4]},{id:'derin-213',ses:'derin',bpm:109.994,hiz:[2,1,3]}];
 const stageColors=st=>[null,...[0,1,2,3,4,5,6].map(k=>`hsl(${(st.hue+(k-3)*st.spread+720)%360} 72% 64%)`)];
 const SHAPES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]],
   O:[[1,1],[1,1]],S:[[0,1,1],[1,1,0],[0,0,0]],T:[[0,1,0],[1,1,1],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]]};

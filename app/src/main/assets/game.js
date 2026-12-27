@@ -16,14 +16,14 @@ function layout(){const r=$('safeIn').getBoundingClientRect(),TOP=122,BOT=50;cel
   const yy=y0-TOP+44,u=Math.min(13,w/25);S.fit({x:x0,y:y0,cell},{hold:{x:lx+u*2.1,y:yy,u},next:[{x:lx+w-u*5.6,y:yy,u},{x:lx+w-u*1.3,y:yy-9,u:u*.54},{x:lx+w-u*1.3,y:yy+11,u:u*.54}]})}
 new ResizeObserver(layout).observe(cv);
 // ---- ses
-let eng=null,mstage=-1;
+let eng=null,mstage=-1,mpist=-1;
 const running=()=>eng&&eng.ctx.state==='running'&&save.snd;
 function audio(on){if(!on){eng?.ctx.suspend();return}if(!save.snd)return;
   try{if(!eng){eng=Ses(new(window.AudioContext||webkitAudioContext)());eng.load()}eng.ctx.resume().catch(()=>{})}catch(e){console.warn('Ses başlatılamadı',e)}}
 // Hamle sesi beklemeden çalar; satır ve sektör sesleri müziğin adımına oturur.
 function snd(k,arg,grid){if(running())eng.act[k](grid?eng.grid():eng.ctx.currentTime+.003,0,arg)}
-function music(){if(!eng||!G)return;const L=G.laps,h=L.hiz(),yari=L.phase!=='warm'&&L.lines%Core.SECT>=5?1:0,s=h>2?4:h>1?2+yari:yari;if(s!==mstage){mstage=s;eng.setStage(s)}}
-const beat=t=>{const p=(running()?eng.phase():null)??t/1000/(60/MUZ.bpm)%1;return Math.exp(-p*3.2)};
+function music(){if(!eng||!G)return;const L=G.laps,h=L.hiz(),yari=L.phase!=='warm'&&L.lines%Core.SECT>=5?1:0,s=h>2?4:h>1?2+yari:yari;if(s!==mstage||L.p!==mpist){mstage=s;mpist=L.p;eng.setStage(Core.PIST[L.p].ses,s)}eng.tik()}
+const beat=t=>{const p=(running()?eng.phase():null)??t/1000/(60/Core.PIST[G?.laps.p??0].bpm)%1;return Math.exp(-p*3.2)};
 const buzz=p=>{try{if(navigator.userActivation?.hasBeenActive!==false)navigator.vibrate?.(p)}catch{}};
 // ---- ekranlar
 let toastT;function toast(main,sub='',c=''){$('toast').innerHTML=`<div class="num ${c}">${main}${sub?`<small>${sub}</small>`:''}</div>`;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),c?1900:1300)}
@@ -38,15 +38,15 @@ function emit(e,d){
   else if(e==='drop'){snd('drop');buzz(10)}
   else if(e==='clear'){snd('clear',d.n,true);buzz(d.n===4?[25,35,45]:22)}
   else if(e==='go'){toast('Süre başladı');snd('go',0,true);since=0}
-  else if(e==='sector'){toast(`S${d.i+1} ${fmt(d.t)}`,d.d==null?'İlk zaman':`${NAME[d.c]} ${dlt(d.d)}`,d.c);snd('sector',d.c,true);persist()}
-  else if(e==='lap'){done.push(d);setTimeout(()=>mode==='play'&&toast(`Tur ${fmt(d.t)}`,d.d==null?'İlk tur':`${NAME[d.c]} ${dlt(d.d)}`,d.c),1500);buzz([30,40,60]);persist()}
-  else if(e==='hiz'){if(d!==hizSon)snd('hiz',d-hizSon,true);hizSon=d}
+  else if(e==='sector'){toast(`S${d.i+1} ${fmt(d.t)}`,d.d==null?'İlk zaman':`${NAME[d.c]} ${dlt(d.d)}`,d.c);if(d.c==='mor'&&d.d!=null)snd('sector',d.c,true);persist()}
+  else if(e==='lap'){turSonu=true;snd('gecis');done.push(d);setTimeout(()=>mode==='play'&&toast(`Tur ${fmt(d.t)}`,d.d==null?'İlk tur':`${NAME[d.c]} ${dlt(d.d)}`,d.c),1500);buzz([30,40,60]);persist()}
+  else if(e==='hiz'){if(d!==hizSon&&!turSonu)snd('hiz',d-hizSon,true);turSonu=false;hizSon=d}
   else if(e==='over'){audio(false);buzz([40,60,90]);const l=G.laps;$('overT').textContent='Kaza';$('overP').textContent=done.length?`${done.length} tur tamamladın. En hızlısı ${fmt(Math.min(...done.map(d=>d.t)))}.`:l.phase==='warm'?'Isınma turunda yığın tepeye ulaştı.':`Turun ${l.lines}. satırında yığın tepeye ulaştı.`;recs($('overRecs'),l.all,l.p);show('over')}
 }
-let hizSon=1;const ses=kayit.map(Core.bugun);
-function start(){done=[];clearTimeout(toastT);$('toast').classList.remove('on');G=Core.Game({all:kayit,emit});G.laps.sesler=ses;hizSon=1;S.reset();pos=-Core.WARM/Core.LAP;fly=peak=since=lastN=0;mstage=-1;isikT=isikN=0;isikSon=5*ISIK+350+Math.random()*550;isik(0);show('isik');audio(true)}
+let hizSon=1,turSonu=false;const ses=kayit.map(Core.bugun);
+function start(){done=[];clearTimeout(toastT);$('toast').classList.remove('on');G=Core.Game({all:kayit,emit});G.laps.sesler=ses;hizSon=1;turSonu=false;S.reset();pos=-Core.WARM/Core.LAP;fly=peak=since=lastN=0;mstage=-1;isikT=isikN=0;isikSon=5*ISIK+350+Math.random()*550;isik(0);show('isik');audio(true)}
 // Start ışıkları: beşi sırayla yanar, kısa ve belirsiz bir bekleyişten sonra hepsi söner ve oyun başlar.
-const ISIK=260;function isikAdim(ms){isikT+=ms;const n=Math.min(5,isikT/ISIK|0);if(n!==isikN){isikN=n;isik(n);snd('isik');buzz(12)}if(isikT>=isikSon){isik(0);show('play');snd('basla');buzz(30);G.start();if(document.hidden)pause()}}
+const ISIK=260;function isikAdim(ms){isikT+=ms;const n=Math.min(5,isikT/ISIK|0);if(n!==isikN){isikN=n;isik(n);snd('isik',n);buzz(12)}if(isikT>=isikSon){isik(0);show('play');snd('basla');buzz(30);G.start();if(document.hidden)pause()}}
 const pause=()=>{if(mode==='play'){show('pause');audio(false)}},resume=()=>{show('play');audio(true)};
 const sndUI=()=>{$('snd2').textContent='Ses: '+(save.snd?'açık':'kapalı');$('snd').classList.toggle('kapali',!save.snd);$('snd').setAttribute('aria-label',save.snd?'Sesi kapat':'Sesi aç')};const togSnd=()=>{save.snd=!save.snd;persist();sndUI();if(!save.snd)audio(false)};sndUI();
 $('start').onclick=$('again').onclick=$('retry').onclick=start;$('resume').onclick=resume;$('pause').onclick=pause;$('home').onclick=()=>{G=null;show('title')};$('help').onclick=()=>show('help');$('helpOk').onclick=()=>show('title');$('snd').onclick=$('snd2').onclick=togSnd;
@@ -76,10 +76,10 @@ addEventListener('pointermove',e=>{if(!tp||e.pointerId!==tp.id||tp.done||mode!==
 const up=e=>{if(!tp||e.pointerId!==tp.id)return;if(!tp.done&&!tp.moved&&performance.now()-tp.t0<320&&mode==='play')G.rotate(e.clientX>bdy.x+cell*5?1:-1);tp=null};addEventListener('pointerup',up);addEventListener('pointercancel',()=>tp=null);
 addEventListener('contextmenu',e=>e.preventDefault());
 // ---- zaman ekranı
-const HIZ=['','yavaş','hızlı','çok hızlı'];const put=(el,s)=>{if(el.textContent!==s)el.textContent=s};
+const HIZ=['','yavaş','hızlı','çok hızlı'],kad=h=>Math.min(3,h);const put=(el,s)=>{if(el.textContent!==s)el.textContent=s};
 function hud(){const L=G.laps,A=L.all,cur=L.lines/Core.SECT|0,warm=L.phase==='warm',kal=Core.SECT-L.lines%Core.SECT,son=L.sonraki();
-  $('sub').classList.toggle('uyari',!warm&&kal<=3&&son!==L.hiz());put($('lap'),warm?'Isınma':fmt(L.lapTime()));put($('sub'),warm?`${Math.max(0,Core.WARM-L.warm)} satır kaldı`:kal<=3&&son!==L.hiz()?`${kal} satır sonra ${HIZ[son]}`:`Pist ${L.p+1}, ${kal} satır`);
-  secEl.forEach((o,i)=>{const live=!warm&&i===cur,r=!live&&L.cur[i];const cls='sec num'+(live?' now':r?' '+r.c:'');if(o.e.className!==cls)o.e.className=cls;put(o.h,'›'.repeat(Core.PIST[L.p].hiz[i]));put(o.t,live?fmt(L.t-L.secT):r?fmt(r.t):A.s[i]==null?'':fmt(A.s[i]));put(o.d,live?(L.split.length?dlt(L.delta):''):r?dlt(r.d)||'ilk zaman':A.s[i]==null?'':'rekor')});
+  $('sub').classList.toggle('uyari',!warm&&kal<=3&&son!==L.hiz());put($('lap'),warm?'Isınma':fmt(L.lapTime()));put($('sub'),warm?`${Math.max(0,Core.WARM-L.warm)} satır kaldı`:kal<=3&&son!==L.hiz()?`${kal} satır sonra ${HIZ[kad(son)]}`:`Pist ${L.p+1}, ${kal} satır`);
+  secEl.forEach((o,i)=>{const live=!warm&&i===cur,r=!live&&L.cur[i];const cls='sec num'+(live?' now':r?' '+r.c:'');if(o.e.className!==cls)o.e.className=cls;put(o.h,'›'.repeat(kad(Core.PIST[L.p].hiz[i])));put(o.t,live?fmt(L.t-L.secT):r?fmt(r.t):A.s[i]==null?'':fmt(A.s[i]));put(o.d,live?(L.split.length?dlt(L.delta):''):r?dlt(r.d)||'ilk zaman':A.s[i]==null?'':'rekor')});
   put($('best'),fmt(A.lap));put($('ideal'),fmt(L.ideal()))}
 // ---- döngü
 let last=0,cnt=0,acc=0,fps=0;
@@ -88,6 +88,6 @@ function step(ms){pad();if(mode==='play')G.update(ms);else if(mode==='isik')isik
   }
 function draw(ms){S.draw(G||demo,ms/1000,{pos,fly,peak,beat:beat(last),dead:mode==='over',menu:!G||mode==='isik'});if(G)hud()}
 function frame(now){const ms=Math.min(50,now-last||16);acc+=now-last;last=now;step(ms);draw(ms);if(++cnt===90){fps=Math.round(90000/acc);if(fps<50&&S.q>.45&&!document.hidden){S.q=Math.max(.45,S.q-.15);layout()}acc=cnt=0}requestAnimationFrame(frame)}
-window.oyun={get G(){return G},get s(){return{fps,q:S.q,mode,pos,cell,N:S.N,hdr:S.hdr,ses:eng?.ctx.state,muzik:!!eng?.muzik}},step,draw,save,start,act};
+window.oyun={get G(){return G},get s(){return{fps,q:S.q,mode,pos,cell,N:S.N,hdr:S.hdr,ses:eng?.ctx.state,muzik:eng?.muzik||'',mz:eng?.durum}},step,draw,save,start,act};
 layout();show('title');requestAnimationFrame(n=>{last=n;frame(n)});
 }}

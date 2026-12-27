@@ -27,7 +27,7 @@ Five red lights come on, go out, and the pieces start falling. Clear lines to dr
 
 - **1 lap = 30 lines = 3 sectors.** The clock starts after a 5-line warm-up.
 - **Sector colours:** purple is your all-time record, green is your best today, yellow is slower than both.
-- **Speed follows the music.** Pieces fall 1, 2 or 3 rows per beat, and the pace changes every sector, up or down. `›` slow, `››` fast, `›››` very fast.
+- **Speed follows the music.** Every track has its own song. Pieces fall in time with its beat, and the pace changes every sector, up or down, together with the music. `›` slow, `››` fast, `›››` very fast.
 - **Every lap is its own track,** with its own pace and its own record. There are two so far.
 - **Live gap** to your record on every line, and an **ideal lap** built from your best sectors.
 - **Works offline.** No internet permission, no ads, no accounts, no tracking. The interface is in Turkish.
@@ -64,7 +64,8 @@ The game is plain JavaScript and WebGL2 in `app/src/main/assets`, wrapped in a t
 |---|---|
 | `core.js` | Rules, speed, lap and sector times |
 | `scene.js`, `shaders.js` | Drawing |
-| `ses.js` | Music layers and move sounds |
+| `ses.js` | Per-track songs, sections and move sounds |
+| `motor.js` | Synthesised car sounds |
 | `game.js` | Screens, touch, keyboard and gamepad |
 
 ### Credits
@@ -89,7 +90,7 @@ Beş kırmızı ışık yanar, söner ve taşlar düşmeye başlar. Satır sildi
 
 - **1 tur = 30 satır = 3 sektör.** Süre, 5 satırlık ısınmadan sonra başlar.
 - **Sektör renkleri:** mor tüm zamanların rekoru, yeşil bugünkü en iyin, sarı ikisinden de yavaş.
-- **Hız müziği izler.** Taşlar her vuruşta 1, 2 ya da 3 satır düşer; tempo her sektörde artar ya da azalır. `›` yavaş, `››` hızlı, `›››` çok hızlı.
+- **Hız müziği izler.** Her pistin kendi şarkısı var. Taşlar şarkının vuruşuna göre düşer; hız her sektörde müzikle birlikte artar ya da azalır. `›` yavaş, `››` hızlı, `›››` çok hızlı.
 - **Her tur ayrı bir pisttir;** temposu da rekoru da kendine aittir. Şimdilik iki pist var.
 - Her satırda rekoruna **canlı fark**, en iyi sektörlerinden hesaplanan **ideal tur**.
 - **İnternetsiz çalışır.** İnternet izni, reklam, hesap ve takip yok.
@@ -126,7 +127,8 @@ Oyun `app/src/main/assets` içinde düz JavaScript ve WebGL2 ile yazıldı; Andr
 |---|---|
 | `core.js` | Kurallar, hız, tur ve sektör zamanları |
 | `scene.js`, `shaders.js` | Çizim |
-| `ses.js` | Müzik katmanları ve hamle sesleri |
+| `ses.js` | Pist şarkıları, bölümler ve hamle sesleri |
+| `motor.js` | Synth ile üretilen araba sesleri |
 | `game.js` | Ekranlar, dokunmatik, klavye ve oyun kolu |
 
 ### Emeği geçenler
