@@ -1,0 +1,44 @@
+// Müzik: her pistin kendi parçası var. 'katman' parçalarda bütün kanallar birlikte döner ve oyun ilerledikçe açılır;
+// 'bolum' parçalarda her hız basamağının ayrı bölümü var, geçiş müziğin ölçü başında olur.
+// Hamle sesleri çalan parçanın dizisinden beş notadır, müzikle çatışmaz. kat sırası [düzey x5 aşama].
+const PARCA={
+  d:{ad:'Kenet Pist D',bpm:85,beats:64,olcu:2,adim:1/8,nota:[64,67,69,71,74],kok:61.7,bolum:[0,0,1,1,2],f:[5000,20000,11000,20000,20000],
+    kat:[['muzik/d1.mp4',[1.2,1.35,0,0,0]],['muzik/d2.mp4',[0,0,.72,.8,0]],['muzik/d3.mp4',[0,0,0,0,.88]]]},
+  derin:{ad:'Kenet Derin',bpm:109.994,beats:168,olcu:4,adim:1/4,nota:[70,73,75,77,80],kok:58.3,f:[3500,7000,14000,14000,20000],
+    kat:[['muzik/ezgi.mp4',[.9,.9,.9,.9,1]],['muzik/bas.mp4',[.6,.8,.9,.9,1]],['muzik/davul.mp4',[0,.25,.6,.75,.95]]]}};
+const PRE=.5;
+function Ses(ctx){
+  const T=()=>ctx.currentTime;
+  const G=(v,to)=>{const n=ctx.createGain();n.gain.value=v;to&&n.connect(to);return n};
+  const lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.18;lim.connect(G(.7,ctx.destination));
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;lp.Q.value=.5;lp.connect(lim);
+  const fx=G(.8,lim),d=ctx.createDelay(1),fb=G(.28);fx.connect(G(.22,d));d.connect(fb).connect(d);d.connect(lim);
+  // istenen parça ve aşama; aşama 0 ve 1 yavaş, 2 ve 3 hızlı, 4 çok hızlı
+  let pk='d',st=0,cal=null,eski=null,ready=null;const buf={};
+  const P=()=>PARCA[pk],B=()=>60/P().bpm,A=()=>B()*P().adim,grup=()=>P().bolum?.[st]??-1;
+  const eko=()=>d.delayTime.setTargetAtTime(A()*3,T(),.05);eko();
+  function duzey(tau,t=T()){if(!cal)return;const p=PARCA[cal.k];for(const[i,g]of cal.g)g.gain.setTargetAtTime(p.kat[i][1][st],t,tau);lp.frequency.setTargetAtTime(p.f[st],t,tau)}
+  function calistir(t){const p=P(),b=60/p.bpm,out=G(1,lp),c={k:pk,gr:grup(),t0:t,B:b,A:b*p.adim,L:b*p.olcu,out,g:[],src:[]};
+    p.kat.forEach((x,i)=>{if(c.gr>=0&&i!==c.gr)return;const s=ctx.createBufferSource(),g=G(c.gr>=0?x[1][st]:0,out);s.buffer=buf[pk][i];s.loop=true;s.loopStart=PRE;s.loopEnd=PRE+p.beats*b;s.connect(g);s.start(t,PRE);c.g.push([i,g]);c.src.push(s)});return c}
+  // Her karede çağrılır: istenen parça ya da bölüm değiştiyse çalan müziğin sıradaki ölçü başında geçer.
+  function tik(){if(!buf[pk])return;const n=T();if(cal&&n<cal.t0)return;
+    if(!cal){cal=calistir(n+.06);duzey(.5);return}
+    if(cal.k===pk&&cal.gr===grup())return;
+    const t=cal.t0+Math.ceil((n+.03-cal.t0)/cal.L)*cal.L;eski=cal;eski.out.gain.setTargetAtTime(0,t-.006,.012);for(const s of eski.src)s.stop(t+.15);cal=calistir(t);duzey(cal.gr>=0?.02:.3,t)}
+  const al=async k=>{buf[k]=await Promise.all(PARCA[k].kat.map(async([u])=>{const r=await fetch(u);if(!r.ok)throw Error(u);return ctx.decodeAudioData(await r.arrayBuffer())}))};
+  const load=()=>ready??=(async()=>{for(const k in PARCA)try{await al(k);tik()}catch(e){console.warn('Müzik dosyası yok',e.message)}})();
+  const simdi=()=>cal&&T()<cal.t0&&eski?eski:cal;
+  const hz=m=>440*2**((m-69)/12),nota=i=>P().nota[((i%5)+5)%5]+12*Math.floor(i/5);
+  function vur(t,m,v,len=.22,o=2){const e=G(0,fx),a=ctx.createOscillator(),b=ctx.createOscillator(),h=G(.25,e);a.type='triangle';a.frequency.value=hz(m);b.type='sine';b.frequency.value=hz(m)*o;a.connect(e);b.connect(h);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.003);e.gain.exponentialRampToValueAtTime(.0005,t+len);for(const x of[a,b]){x.start(t);x.stop(t+len+.02)}}
+  let w=2;
+  // Araba sesleri (motor.js) yalnız start, hız değişimi ve tur sonunda çalar.
+  const mot=G(.6,lim),araba=(k,t,a)=>Motor[k](ctx,mot,t,'yumusak',a);
+  const act={isik(t,_,n){araba('gaz',t,n-1)},basla(t){araba('kalkis',t)},gecis(t){araba('gecis',t)},move(t,_,dir){w=Math.max(0,Math.min(7,w+dir));vur(t,nota(w),.13,.13)},rot(t){vur(t,nota(w+2),.15,.17,3)},
+    hiz(t,_,y){araba(y>0?'yukari':'asagi',t)},
+    drop(t){const e=G(0,fx),o=ctx.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(P().kok,t+.07);o.connect(e);e.gain.setValueAtTime(.42,t);e.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.22)},
+    clear(t,_,n=1){for(let i=0;i<2+n;i++)vur(t+i*A(),nota(3+i*(n>3?2:1)),.2,.4)},go(t){[0,5,10].forEach((i,j)=>vur(t+j*A(),nota(i),.2,.5))},
+    sector(t,_,c){(c==='mor'?[0,2,4,5,7,10]:c==='yesil'?[0,2,5,7]:[2,0]).forEach((i,j)=>vur(t+j*A(),nota(i+3),.2,.55))}};
+  return{ctx,load,act,tik,cikis:lim,setStage(k,i){if(k!==pk){pk=k;eko()}st=i;if(cal&&cal.k===pk&&cal.gr===grup())duzey(.35)},get muzik(){return simdi()?PARCA[simdi().k].ad:''},get durum(){return{parca:cal?.k,bolum:cal?.gr,st,bekliyor:!!cal&&T()<cal.t0}},
+    phase(){const c=simdi();return c?Math.max(0,(T()-c.t0)/c.B)%1:null},
+    grid(){const n=T()+.004,c=simdi();return c&&n>=c.t0?c.t0+Math.ceil((n-c.t0)/c.A)*c.A:n}}
+}

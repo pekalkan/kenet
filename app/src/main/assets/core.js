@@ -1,0 +1,83 @@
+// Kenet çekirdeği: kurallar, döndürme, tur ve sektör zamanları. Ekrandan bağımsızdır (node core.test.js).
+const Core=(()=>{
+const COLS=10,ROWS=22,HID=2,LOCK=500,CLEAR=170,DAS=135,ARR=28,SOFT=33;
+const WARM=5,SECT=10,LAP=30;
+// Pistler: her tur bir pisttir. hiz = müziğin bir vuruşunda düşen satır, sektör sırasıyla. Rekorlar kimliğe bağlıdır; hız ya da parça değişirse kimlik de değişmeli.
+// ses, ses.js içindeki parçanın adıdır. Pist D 170 BPM'dir, taşlar davulun yarı hızdaki nabzına (85) göre düşer.
+const PIST=[{id:'pistd-124',ses:'d',bpm:85,hiz:[1,2,4]},{id:'derin-213',ses:'derin',bpm:109.994,hiz:[2,1,3]}];
+const stageColors=st=>[null,...[0,1,2,3,4,5,6].map(k=>`hsl(${(st.hue+(k-3)*st.spread+720)%360} 72% 64%)`)];
+const SHAPES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]],
+  O:[[1,1],[1,1]],S:[[0,1,1],[1,1,0],[0,0,0]],T:[[0,1,0],[1,1,1],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]]};
+const IDS={I:1,J:2,L:3,O:4,S:5,T:6,Z:7};
+const rot=m=>m.map((row,r)=>row.map((_,c)=>m[m.length-1-c][r]));
+const ROT={}; for(const k in SHAPES){const a=[SHAPES[k]];for(let i=1;i<4;i++)a.push(rot(a[i-1]));ROT[k]=a;}
+const K={'01':[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],'10':[[0,0],[1,0],[1,-1],[0,2],[1,2]],'12':[[0,0],[1,0],[1,-1],[0,2],[1,2]],'21':[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],
+ '23':[[0,0],[1,0],[1,1],[0,-2],[1,-2]],'32':[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],'30':[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],'03':[[0,0],[1,0],[1,1],[0,-2],[1,-2]]};
+const KI={'01':[[0,0],[-2,0],[1,0],[-2,-1],[1,2]],'10':[[0,0],[2,0],[-1,0],[2,1],[-1,-2]],'12':[[0,0],[-1,0],[2,0],[-1,2],[2,-1]],'21':[[0,0],[1,0],[-2,0],[1,-2],[-2,1]],
+ '23':[[0,0],[2,0],[-1,0],[2,1],[-1,-2]],'32':[[0,0],[-2,0],[1,0],[-2,-1],[1,2]],'30':[[0,0],[1,0],[-2,0],[1,-2],[-2,1]],'03':[[0,0],[-1,0],[2,0],[-1,2],[2,-1]]};
+const KIND={I:0,O:1,T:2,S:3,Z:4,J:5,L:6};
+const bugun=()=>({s:[null,null,null],lap:null});
+function Laps(kayit,emit){          // kayit: pist başına kalıcı rekor {s:[ms|null x3],sp:[[..] x3],lap}
+  const liste=Array.isArray(kayit)?kayit:[kayit];let all=liste[0];
+  const L={phase:'warm',warm:0,lines:0,t:0,secT:0,lapT:0,cur:[null,null,null],split:[],sesler:liste.map(bugun),p:0,n:0,delta:null,get ses(){return L.sesler[L.p]},get all(){return all}};
+  L.hiz=(sek=L.lines/SECT|0,p=L.p)=>L.phase==='warm'?1:PIST[p].hiz[sek];
+  L.satir=()=>6e4/PIST[L.p].bpm/L.hiz();   // bir satır düşme süresi, ms
+  L.sonraki=()=>{const s=L.lines/SECT|0;return L.phase==='warm'?PIST[L.p].hiz[0]:s<2?L.hiz(s+1):L.hiz(0,(L.p+1)%liste.length)};
+  const rate=(t,best,ses)=>best==null||t<best?'mor':ses==null||t<ses?'yesil':'sari';
+  L.ideal=()=>all.s.every(v=>v!=null)?all.s.reduce((a,b)=>a+b):null;
+  L.tick=dt=>{if(L.phase==='fly')L.t+=dt};
+  L.lapTime=()=>L.phase==='fly'?L.t-L.lapT:0;
+  L.add=n=>{
+    if(L.phase==='warm'){L.warm+=n;if(L.warm>=WARM){L.phase='fly';L.t=L.secT=L.lapT=0;emit('go')}else emit('warm',WARM-L.warm);return}
+    for(let i=0;i<n;i++){
+      const s=L.lines/SECT|0;if(L.lines===0)L.cur=[null,null,null];
+      L.lines++;const st=L.t-L.secT;L.split.push(st);
+      const ref=all.sp[s]?.[L.split.length-1];L.delta=ref==null?null:st-ref;
+      if(L.lines%SECT===0){
+        const old=all.s[s],c=rate(st,old,L.ses.s[s]);L.cur[s]={t:st,c,d:old==null?null:st-old};
+        if(c==='mor'){all.s[s]=st;all.sp[s]=L.split}if(L.ses.s[s]==null||st<L.ses.s[s])L.ses.s[s]=st;
+        L.split=[];L.secT=L.t;emit('sector',{i:s,...L.cur[s]});
+        if(L.lines===LAP){const lt=L.t-L.lapT,o=all.lap,lc=rate(lt,o,L.ses.lap);if(lc==='mor')all.lap=lt;if(L.ses.lap==null||lt<L.ses.lap)L.ses.lap=lt;
+          L.n++;L.lines=0;L.lapT=L.t;L.last={t:lt,c:lc,d:o==null?null:lt-o,s:[...L.cur]};emit('lap',L.last);if(liste.length>1){L.p=L.n%liste.length;all=liste[L.p];L.cur=[null,null,null];L.delta=null}}
+        emit('hiz',L.hiz())
+      }else emit('line')
+    }};
+  return L}
+const blank=()=>({s:[null,null,null],sp:[null,null,null],lap:null});
+function Game({rnd=Math.random,all=blank(),emit=()=>{}}={}){
+  const G={grid:Array.from({length:ROWS},()=>Array(COLS).fill(null)),queue:[],bag:[],p:null,hold:null,used:false,over:false,clear:null,held:0,das:0,rep:0,soft:false,fall:0,lockT:0,resets:0,low:0,lastRot:false,kick:0,pre:0,preHold:false,b2b:false};
+  const laps=G.laps=Laps(all,emit);
+  const next=()=>{while(G.queue.length<6){if(!G.bag.length){const b=Object.keys(SHAPES);for(let i=b.length-1;i>0;i--){const j=rnd()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}G.bag=b}G.queue.push(G.bag.shift())}return G.queue.shift()};
+  const cells=G.cells=(p=G.p,r=p.r,x=p.x,y=p.y)=>{const o=[],m=ROT[p.t][r];for(let i=0;i<m.length;i++)for(let j=0;j<m.length;j++)if(m[i][j])o.push([x+j,y+i]);return o};
+  const fits=G.fits=(p,r=p.r,x=p.x,y=p.y)=>cells(p,r,x,y).every(([a,b])=>a>=0&&a<COLS&&b<ROWS&&(b<0||!G.grid[b][a]));
+  const ground=G.ground=()=>!!G.p&&!fits(G.p,G.p.r,G.p.x,G.p.y+1);
+  const die=()=>{G.p=null;G.over=true;emit('over')};
+  function spawn(t=next()){const p={t,r:0,x:t==='O'?4:3,y:1};G.lastRot=false;if(!fits(p)){p.y=0;if(!fits(p))return die()}G.p=p;G.iv=laps.satir();G.fall=G.lockT=G.resets=0;G.low=p.y;emit('spawn');
+    if(G.preHold){G.preHold=false;G.doHold()}if(G.pre){const d=G.pre;G.pre=0;G.rotate(d)}}
+  const moved=()=>{if(G.p.y>G.low){G.low=G.p.y;G.resets=0}if(G.resets<15){G.lockT=0;G.resets++}};
+  G.move=(d,auto)=>{const p=G.p;if(!p||!fits(p,p.r,p.x+d))return false;p.x+=d;G.lastRot=false;moved();emit('move',{d,auto});return true};
+  G.rotate=d=>{const p=G.p;if(!p){if(!G.over)G.pre=d;return false}if(p.t==='O')return false;const to=(p.r+d+4)%4,tab=(p.t==='I'?KI:K)[''+p.r+to];
+    for(let i=0;i<tab.length;i++){const[a,b]=tab[i];if(fits(p,to,p.x+a,p.y-b)){p.r=to;p.x+=a;p.y-=b;G.lastRot=true;G.kick=i;moved();emit('rot',d);return true}}return false};
+  G.down=user=>{const p=G.p;if(!p||!fits(p,p.r,p.x,p.y+1))return false;p.y++;G.lastRot=false;if(p.y>G.low){G.low=p.y;G.resets=0;G.lockT=0}return true};
+  G.hard=()=>{const p=G.p;if(!p)return;const y0=p.y;while(fits(p,p.r,p.x,p.y+1))p.y++;if(p.y!==y0)G.lastRot=false;emit('drop',{n:p.y-y0});lock()};
+  G.doHold=()=>{if(!G.p){if(!G.over)G.preHold=true;return}if(G.used)return;const t=G.p.t,h=G.hold;G.hold=t;G.p=null;spawn(h||undefined);G.used=true;emit('hold')};
+  G.press=d=>{G.held=d;G.das=G.rep=0;G.move(d)};G.release=d=>{if(G.held===d)G.held=0};
+  G.ghost=()=>{let y=G.p.y;while(fits(G.p,G.p.r,G.p.x,y+1))y++;return y};
+  function tspin(p){if(p.t!=='T'||!G.lastRot)return 0;const occ=([x,y])=>x<0||x>=COLS||y>=ROWS||(y>=0&&!!G.grid[y][x]),c=[[p.x,p.y],[p.x+2,p.y],[p.x+2,p.y+2],[p.x,p.y+2]];
+    if(c.filter(occ).length<3)return 0;return[[0,1],[1,2],[2,3],[3,0]][p.r].every(i=>occ(c[i]))||G.kick===4?2:1}
+  function lock(){const p=G.p,cs=cells(p),ts=tspin(p),has=(a,b)=>cs.some(c=>c[0]===a&&c[1]===b);
+    for(const[x,y]of cs)if(y>=0)G.grid[y][x]={k:KIND[p.t],m:(has(x-1,y)?1:0)|(has(x+1,y)?2:0)|(has(x,y+1)?4:0)|(has(x,y-1)?8:0),f:1,o:0};
+    G.p=null;G.used=false;emit('lock',{cs});if(cs.every(c=>c[1]<HID))return die();
+    const rows=[];for(let y=0;y<ROWS;y++)if(G.grid[y].every(v=>v))rows.push(y);
+    if(rows.length){G.clear={rows,t:0};emit('clear',{rows,ts,n:rows.length});laps.add(rows.length)}else{if(ts)emit('tspin',ts);spawn()}}
+  function finish(){const rows=G.clear.rows;G.clear=null;for(const y of rows){G.grid[y-1]?.forEach(c=>c&&(c.m&=~4));G.grid[y+1]?.forEach(c=>c&&(c.m&=~8))}
+    for(const y of rows){G.grid.splice(y,1);G.grid.unshift(Array(COLS).fill(null));for(let j=1;j<=y;j++)G.grid[j].forEach(c=>c&&(c.o+=1))}emit('cleared',rows);spawn()}
+  G.update=dt=>{if(G.over)return;while(dt>0&&!G.over){const d=Math.min(dt,8);dt-=d;step(d)}};
+  function step(dt){laps.tick(dt);
+    if(G.held){G.das+=dt;if(G.das>=DAS&&G.p){G.rep+=dt;while(G.rep>=ARR){G.rep-=ARR;if(!G.move(G.held,true)){G.rep=0;break}}}}
+    if(G.clear){G.clear.t+=dt;if(G.clear.t>=CLEAR)finish();return}if(!G.p)return;
+    const iv=G.soft?Math.min(SOFT,G.iv):G.iv;G.fall+=dt;while(G.fall>=iv){G.fall-=iv;if(!G.down(G.soft)){G.fall=0;break}}
+    if(ground()){G.lockT+=dt;if(G.lockT>=LOCK)lock()}else G.lockT=0}
+  G.start=()=>spawn();return G}
+return{Game,Laps,blank,bugun,PIST,COLS,ROWS,HID,LOCK,CLEAR,WARM,SECT,LAP,ROT,KIND}})();
+if(typeof module!=='undefined')module.exports=Core;

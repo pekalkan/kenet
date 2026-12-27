@@ -1,159 +1,144 @@
-<p align="center">
-  <img src="docs/logo.svg" alt="KENET" width="420">
-</p>
+<p align="center"><img src="icon.png" alt="T1: Kenet" width="120"></p>
+
+<h1 align="center">T1: Kenet</h1>
 
 <p align="center">
-  <b>A calm, musical block puzzle for Android.</b><br>
-  <i>Sakin, müzikli bir blok bulmaca oyunu.</i>
+  <b>A falling-block puzzle you play like a qualifying lap.</b><br>
+  <i>Sıralama turu gibi oynanan bir blok bulmaca oyunu.</i>
 </p>
 
-<p align="center">
-  <a href="#english">English</a> · <a href="#türkçe">Türkçe</a>
-</p>
+<p align="center"><a href="#english">English</a> · <a href="#türkçe">Türkçe</a></p>
 
 <p align="center">
-  <img src="docs/screen-title.png" width="190">
-  <img src="docs/screen-dawn.png" width="190">
-  <img src="docs/screen-sea.png" width="190">
-  <img src="docs/screen-stars.png" width="190">
+  <img src="docs/giris.png" width="230" alt="Giriş ekranı">
+  <img src="docs/yavas.png" width="230" alt="Birinci sektör, yavaş bölüm">
+  <img src="docs/cok-hizli.png" width="230" alt="Üçüncü sektör, çok hızlı bölüm">
 </p>
+
+> **Work in progress / Deneme sürümü.** The game was rewritten from scratch. Oyun baştan yazıldı. The previous version / Önceki sürüm: [1236cf2](https://github.com/pekalkan/kenet/tree/1236cf254768d74028094cdd248eff0f056670b9)
 
 ---
 
 ## English
 
-**Kenet** is a block puzzle game built around a journey. You travel through eight stages, each with its own animated scene and its own music. The background pulses with the beat and reacts every time you clear a line.
+Five red lights come on, go out, and the pieces start falling. Clear lines to drive around the track in the background and beat your own sector times.
 
-### Features
+### How it works
 
-- **8 stages, 8 worlds:** Dawn, Forest, Sea, Desert, Storm, City, Glacier, Stars. Each one has its own animated background.
-- **Generated music:** every stage has its own soundtrack, created live while you play. No audio files needed.
-- **Zone:** clearing lines fills the Zone meter. Use it to stop time and clear many lines at once.
-- **Your own playlist:** add your songs when building the APK and the game plays them instead.
-- **T-Spins:** rotate the T piece into a tight slot for a big bonus. Back-to-back Quads and T-Spins score ×1.5.
-- **Journey and Endless modes.** Your best rank (S/A/B/C) is shown on each stage.
-- **Records:** endless best, total lines, play time, Quads, T-Spins, longest combo and biggest Zone.
-- **Three-piece preview** of what comes next.
-- **Gamepad support:** works with Xbox-style controllers.
-- **Turkish and English**, switchable from the title screen.
-- **Works offline.** Fonts are bundled, the app asks for no internet permission. No ads, no accounts, no tracking.
-- **Vibration** can be turned off from the title screen.
+- **1 lap = 30 lines = 3 sectors.** The clock starts after a 5-line warm-up.
+- **Sector colours:** purple is your all-time record, green is your best today, yellow is slower than both.
+- **Speed follows the music.** Every track has its own song. Pieces fall in time with its beat, and the pace changes every sector, up or down, together with the music. `›` slow, `››` fast, `›››` very fast.
+- **Every lap is its own track,** with its own pace and its own record. There are two so far.
+- **Live gap** to your record on every line, and an **ideal lap** built from your best sectors.
+- **Works offline.** No internet permission, no ads, no accounts, no tracking. The interface is in Turkish.
 
 ### Controls
 
 | Action | Touch | Gamepad | Keyboard |
 |---|---|---|---|
-| Move | Swipe left / right | D-pad ← → | ← → |
-| Rotate right | Tap right half | B / Y | X |
+| Move | Drag left / right | D-pad or stick ← → | ← → |
+| Rotate right | Tap right half | B / Y | ↑ or X |
 | Rotate left | Tap left half | A / X | Z |
 | Soft drop | Drag down slowly | D-pad ↓ | ↓ |
 | Hard drop | Flick down | D-pad ↑ | Space |
-| Hold | Swipe up | LB / RB | C |
-| Zone | ZONE button | LT / RT | E |
-| Pause | ‖ button | ≡ | P |
+| Hold | Flick up | LB / RB / LT / RT | C |
+| Pause | "Dur" | Start | P |
 
-### Install
+### Build
 
-1. Go to [Releases](../../releases) and download the latest `Kenet.apk` on your phone.
-2. Open the file. If Android asks, allow installing apps from this source.
-3. Play.
-
-Requires Android 7.0 or newer.
-
-### Build from source
-
-**Windows:** double-click `build-apk.bat`. It finds (or downloads once) JDK 17 and the Android SDK, then creates `Kenet.apk` in the same folder.
-
-**Any platform:** with JDK 17–21 and the Android SDK installed:
+Requires Android 7.0 or newer to play. With JDK 17 and the Android SDK (platform 34) installed:
 
 ```bash
-./gradlew assembleDebug
+./gradlew assembleRelease
 ```
 
-The whole game lives in a single file, `app/src/main/assets/index.html` (HTML5 Canvas + JavaScript). The Android part is a thin WebView shell. You can also open `index.html` in a browser to play or edit it.
+The APK lands in `app/build/outputs/apk/release/`. It is signed with a debug key and installs next to the old Kenet as a separate app. Run the rule tests with `node test/core.test.js`.
 
-### Your own music
+**Music is not in this repository,** so a build made from it plays only the move and car sounds.
 
-Put your audio files (mp3, m4a, ogg, opus, wav, aac, flac) into the `muzik/` folder, then run `build-apk.bat`. In the game, choose **Music: my list**. Your songs are never uploaded to this repository.
+### Under the hood
+
+The game is plain JavaScript and WebGL2 in `app/src/main/assets`, wrapped in a thin Android WebView.
+
+| File | Job |
+|---|---|
+| `core.js` | Rules, speed, lap and sector times |
+| `scene.js`, `shaders.js` | Drawing |
+| `ses.js` | Per-track songs, sections and move sounds |
+| `motor.js` | Synthesised car sounds |
+| `game.js` | Screens, touch, keyboard and gamepad |
 
 ### Credits
 
-Designed and developed by **GNS**: concept, game design, stages, visual identity and sound direction. AI tools were used as a coding assistant.
+Designed and developed by **GNS**. AI tools were used as a coding assistant. Typeface: [Sora](https://github.com/sora-xor/sora-font), under the [SIL Open Font License](app/src/main/assets/fonts/OFL.txt).
 
 ### About this project
 
-Kenet is a non-commercial hobby project, made for fun and shared for free. It is an independent work in the classic falling-block puzzle genre and is not affiliated with, endorsed by, or connected to any other game, company or trademark holder.
+A non-commercial hobby project. It is an independent work in the falling-block puzzle genre and is not affiliated with, endorsed by, or connected to any other game, racing series, company or trademark holder.
 
 ### License
 
-[MIT](LICENSE)
+Code: [MIT](LICENSE)
 
 ---
 
 ## Türkçe
 
-**Kenet**, bir yolculuk üzerine kurulu bir blok bulmaca oyunu. Her biri kendi hareketli sahnesine ve müziğine sahip sekiz aşamadan geçiyorsun. Arka plan ritimle nabız atıyor ve her satır sildiğinde tepki veriyor.
+Beş kırmızı ışık yanar, söner ve taşlar düşmeye başlar. Satır sildikçe arkadaki pistte ilerler, kendi sektör zamanlarını geçmeye çalışırsın.
 
-### Özellikler
+### Nasıl işliyor
 
-- **8 aşama, 8 dünya:** Şafak, Orman, Deniz, Çöl, Fırtına, Şehir, Buzul, Yıldızlar. Her birinin kendine ait hareketli bir arka planı var.
-- **Oyunun kendi müziği:** her aşamanın müziği sen oynarken anlık olarak üretiliyor. Ses dosyasına gerek yok.
-- **Zone:** satır sildikçe Zone dolar. Zamanı durdurup birçok satırı tek seferde silmek için kullan.
-- **Kendi listen:** APK'yı derlerken şarkılarını eklersen oyun onları çalar.
-- **T-Spin:** T parçasını dar bir yuvaya döndürerek oturt, büyük bonus al. Art arda Dörtlü ve T-Spin ×1.5 puan.
-- **Yolculuk ve Sonsuz modları.** Her aşamada en iyi derecen (S/A/B/C) görünür.
-- **Kayıtlar:** sonsuz rekoru, toplam satır, oyun süresi, Dörtlü, T-Spin, en uzun seri ve en büyük Zone.
-- **Üç parçalık önizleme:** sıradaki üç parçayı gör.
-- **Oyun kolu desteği:** Xbox tarzı kollarla çalışır.
-- **Türkçe ve İngilizce**, başlık ekranından değiştirilebilir.
-- **İnternetsiz çalışır.** Fontlar uygulamanın içinde, internet izni istemez. Reklam yok, hesap yok, takip yok.
-- **Titreşim** başlık ekranından kapatılabilir.
+- **1 tur = 30 satır = 3 sektör.** Süre, 5 satırlık ısınmadan sonra başlar.
+- **Sektör renkleri:** mor tüm zamanların rekoru, yeşil bugünkü en iyin, sarı ikisinden de yavaş.
+- **Hız müziği izler.** Her pistin kendi şarkısı var. Taşlar şarkının vuruşuna göre düşer; hız her sektörde müzikle birlikte artar ya da azalır. `›` yavaş, `››` hızlı, `›››` çok hızlı.
+- **Her tur ayrı bir pisttir;** temposu da rekoru da kendine aittir. Şimdilik iki pist var.
+- Her satırda rekoruna **canlı fark**, en iyi sektörlerinden hesaplanan **ideal tur**.
+- **İnternetsiz çalışır.** İnternet izni, reklam, hesap ve takip yok.
 
 ### Kontroller
 
 | Hareket | Dokunmatik | Oyun kolu | Klavye |
 |---|---|---|---|
-| Taşı | Sola / sağa kaydır | Yön tuşları ← → | ← → |
-| Sağa döndür | Sağ yarıya dokun | B / Y | X |
+| Taşı | Sağa / sola sürükle | Yön tuşu ya da çubuk ← → | ← → |
+| Sağa döndür | Sağ yarıya dokun | B / Y | ↑ ya da X |
 | Sola döndür | Sol yarıya dokun | A / X | Z |
-| Yumuşak iniş | Yavaşça aşağı çek | Yön tuşu ↓ | ↓ |
-| Hızlı iniş | Hızlıca aşağı kaydır | Yön tuşu ↑ | Boşluk |
-| Tut | Yukarı kaydır | LB / RB | C |
-| Zone | ZONE düğmesi | LT / RT | E |
-| Duraklat | ‖ düğmesi | ≡ | P |
+| Yavaş indir | Yavaşça aşağı çek | Yön tuşu ↓ | ↓ |
+| Hemen bırak | Hızlıca aşağı kaydır | Yön tuşu ↑ | Boşluk |
+| Sakla | Hızlıca yukarı kaydır | LB / RB / LT / RT | C |
+| Durdur | "Dur" | Start | P |
 
-### Kurulum
+### Derleme
 
-1. [Releases](../../releases) sayfasından en son `Kenet.apk` dosyasını telefonuna indir.
-2. Dosyayı aç. Android sorarsa bu kaynaktan uygulama yüklemeye izin ver.
-3. Oyna.
-
-Android 7.0 veya üstü gerekir.
-
-### Kaynaktan derleme
-
-**Windows:** `build-apk.bat` dosyasına çift tıkla. Gerekli JDK 17 ve Android SDK'yı bulur ya da bir kez indirir, aynı klasörde `Kenet.apk` oluşturur.
-
-**Diğer sistemler:** JDK 17–21 ve Android SDK kuruluyken:
+Oynamak için Android 7.0 veya üstü gerekir. JDK 17 ve Android SDK (platform 34) kuruluyken:
 
 ```bash
-./gradlew assembleDebug
+./gradlew assembleRelease
 ```
 
-Oyunun tamamı tek bir dosyada: `app/src/main/assets/index.html` (HTML5 Canvas + JavaScript). Android tarafı ince bir WebView kabuğu. `index.html` dosyasını tarayıcıda açıp oynayabilir ya da düzenleyebilirsin.
+APK `app/build/outputs/apk/release/` klasörüne çıkar. Deneme anahtarıyla imzalanır ve eski Kenet'in yanına ayrı uygulama olarak kurulur. Kural testleri: `node test/core.test.js`
 
-### Kendi müziğin
+**Müzik bu depoda yok;** buradan derlenen oyunda yalnız hamle ve araba sesleri çalar.
 
-Ses dosyalarını (mp3, m4a, ogg, opus, wav, aac, flac) `muzik/` klasörüne koy, sonra `build-apk.bat` dosyasını çalıştır. Oyunda **Müzik: listem** seç. Şarkıların bu depoya asla yüklenmez.
+### Kodun yapısı
+
+Oyun `app/src/main/assets` içinde düz JavaScript ve WebGL2 ile yazıldı; Android tarafı ince bir WebView kabuğudur.
+
+| Dosya | İşi |
+|---|---|
+| `core.js` | Kurallar, hız, tur ve sektör zamanları |
+| `scene.js`, `shaders.js` | Çizim |
+| `ses.js` | Pist şarkıları, bölümler ve hamle sesleri |
+| `motor.js` | Synth ile üretilen araba sesleri |
+| `game.js` | Ekranlar, dokunmatik, klavye ve oyun kolu |
 
 ### Emeği geçenler
 
-Tasarım ve geliştirme: **GNS**. Fikir, oyun tasarımı, aşamalar, görsel kimlik ve ses yönetimi. Kodlamada yapay zekâ araçlarından yardım alındı.
+Tasarım ve geliştirme: **GNS**. Kodlamada yapay zekâ araçlarından yardım alındı. Yazı tipi: [Sora](https://github.com/sora-xor/sora-font), [SIL Open Font License](app/src/main/assets/fonts/OFL.txt) ile.
 
 ### Bu proje hakkında
 
-Kenet kâr amacı gütmeyen bir hobi projesi. Eğlence için yapıldı ve ücretsiz paylaşılıyor. Klasik düşen blok bulmaca türünde bağımsız bir çalışmadır. Başka hiçbir oyun, şirket ya da marka sahibiyle bağlantılı değildir, onlar tarafından desteklenmemektedir.
+Kâr amacı gütmeyen bir hobi projesi. Düşen blok bulmaca türünde bağımsız bir çalışmadır; başka hiçbir oyun, yarış serisi, şirket ya da marka sahibiyle bağlantılı değildir.
 
 ### Lisans
 
-[MIT](LICENSE)
+Kod: [MIT](LICENSE)

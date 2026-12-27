@@ -1,0 +1,27 @@
+// Araba sesleri: kayıt değil, synth. Her ses (ctx, çıkış, t, tarz) alır; tarz 'yumusak' ya da 'gercek'.
+const Motor=(()=>{
+  const nb=c=>{if(c._g)return c._g;const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);let s=7;for(let i=0;i<d.length;i++){s=(s*16807)%2147483647;d[i]=s/1073741823.5-1}return c._g=b};
+  const egri=k=>{const a=new Float32Array(1025);for(let i=0;i<1025;i++)a[i]=Math.tanh((i/512-1)*k)/Math.tanh(k);return a};
+  // devir: [[saniye, Hz], ...]  ses: [[saniye, 0..1], ...]
+  function motor(c,out,t,tarz,devir,ses,kaz=1){
+    const g=tarz==='gercek',son=devir.at(-1)[0]+.02,top=c.createGain(),lp=c.createBiquadFilter(),sh=c.createWaveShaper(),on=c.createGain();
+    on.gain.value=g?.5:.3;sh.curve=egri(g?3:1.2);lp.type='lowpass';lp.Q.value=g?2:.8;
+    const cok=g?[[1,'sawtooth',.5],[.5,'sawtooth',.45],[1.5,'square',.16],[2.01,'sawtooth',.2]]:[[1,'triangle',.7],[.5,'sine',.5],[2,'sawtooth',.12]];
+    const yol=(p,m)=>{devir.forEach(([s,f],i)=>i?p.exponentialRampToValueAtTime(f*m,t+s):p.setValueAtTime(f*m,t))};
+    for(const[m,tip,v]of cok){const o=c.createOscillator(),a=c.createGain();o.type=tip;yol(o.frequency,m);a.gain.value=v;o.connect(a).connect(on);o.start(t);o.stop(t+son)}
+    if(g){const n=c.createBufferSource(),bp=c.createBiquadFilter(),a=c.createGain();n.buffer=nb(c);n.loop=true;bp.type='bandpass';bp.Q.value=.9;yol(bp.frequency,5);a.gain.value=.22;n.connect(bp).connect(a).connect(on);n.start(t);n.stop(t+son)}
+    yol(lp.frequency,g?7:4.5);if(!g)kaz*=1.9;on.connect(sh).connect(lp).connect(top).connect(out);
+    ses.forEach(([s,v],i)=>i?top.gain.linearRampToValueAtTime(v*kaz,t+s):top.gain.setValueAtTime(v*kaz,t));return son}
+  const tik=(c,out,t,v)=>{const n=c.createBufferSource(),b=c.createBiquadFilter(),a=c.createGain();n.buffer=nb(c);b.type='bandpass';b.frequency.value=2200;b.Q.value=1.2;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+.05);n.connect(b).connect(a).connect(out);n.start(t);n.stop(t+.06)};
+  return{
+    // Bir ışık yanınca: kısa gaz
+    gaz(c,o,t,z,i=0){const f=95+i*14;motor(c,o,t,z,[[0,f],[.07,f*1.7],[.2,f]],[[0,0],[.02,.5],[.08,.55],[.2,0]],.8)},
+    // Işıklar sönünce: iki vitesli kalkış
+    kalkis(c,o,t,z){motor(c,o,t,z,[[0,130],[.38,390],[.41,250],[.8,470],[.83,320],[1.35,520]],[[0,0],[.03,.9],[.375,.9],[.395,.1],[.42,.85],[.795,.8],[.815,.1],[.84,.65],[1.35,0]]);tik(c,o,t+.385,.25);tik(c,o,t+.805,.2)},
+    // Sektör hızlanıyor: vites yukarı
+    yukari(c,o,t,z){motor(c,o,t,z,[[0,260],[.17,400],[.2,270],[.55,430]],[[0,0],[.02,.7],[.165,.75],[.185,.08],[.21,.7],[.35,.5],[.55,0]]);tik(c,o,t+.175,.25)},
+    // Sektör yavaşlıyor: iki vites aşağı
+    asagi(c,o,t,z){motor(c,o,t,z,[[0,400],[.12,300],[.15,390],[.28,240],[.31,300],[.55,150]],[[0,0],[.02,.6],[.12,.4],[.15,.65],[.28,.35],[.31,.55],[.55,0]]);tik(c,o,t+.13,.2);tik(c,o,t+.29,.2)},
+    // Tur bitti: araba soldan sağa geçer
+    gecis(c,o,t,z){const p=c.createStereoPanner();p.pan.setValueAtTime(-.9,t);p.pan.linearRampToValueAtTime(-.4,t+.5);p.pan.linearRampToValueAtTime(.5,t+.75);p.pan.linearRampToValueAtTime(.95,t+1.4);p.connect(o);motor(c,p,t,z,[[0,440],[.5,430],[.75,310],[1.4,290]],[[0,0],[.35,.3],[.6,.95],[.8,.6],[1.4,0]])}
+  }})();

@@ -12,17 +12,21 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.net.Uri;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 
 public class MainActivity extends Activity {
+    // Reserved by Google for in-app content; never resolves to a real server. The app has no internet permission.
+    private static final String HOST = "appassets.androidplatform.net";
     private WebView web;
-    private volatile boolean playing = false;
     // Buttons can arrive as key events and/or joystick axes; track both and send the combined state once.
     private final Map<String, Boolean> keyDown = new HashMap<>();
     private final Map<String, Boolean> axisDown = new HashMap<>();
@@ -34,18 +38,19 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF0F0E12);
+        web.setBackgroundColor(0xFF000000);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(true);
+        s.setAllowFileAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        web.setWebViewClient(new AssetClient());
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setFocusable(false); // keep the WebView from stealing d-pad events for focus navigation
         web.setFocusableInTouchMode(false);
         setContentView(web);
-        web.loadUrl("file:///android_asset/index.html");
+        web.loadUrl("https://" + HOST + "/index.html");
     }
 
     private void immersive() {
@@ -66,32 +71,34 @@ public class MainActivity extends Activity {
     @Override protected void onResume() { super.onResume(); web.onResume(); immersive(); }
     @Override protected void onPause() { super.onPause(); web.onPause(); }
 
-    private class Bridge {
-        @JavascriptInterface public void setPlaying(int p) { playing = p == 1; }
-        @JavascriptInterface public void exit() { runOnUiThread(() -> finish()); }
-
-        // Lists the songs packed into assets/music as a JSON array of file names.
-        @JavascriptInterface public String musicList() {
-            StringBuilder sb = new StringBuilder("[");
-            try {
-                String[] files = getAssets().list("music");
-                if (files != null) {
-                    Arrays.sort(files, String.CASE_INSENSITIVE_ORDER);
-                    boolean first = true;
-                    for (String f : files) {
-                        String low = f.toLowerCase(Locale.ROOT);
-                        if (!(low.endsWith(".mp3") || low.endsWith(".m4a") || low.endsWith(".ogg") || low.endsWith(".opus")
-                                || low.endsWith(".wav") || low.endsWith(".aac") || low.endsWith(".flac"))) continue;
-                        if (!first) sb.append(',');
-                        first = false;
-                        sb.append('"').append(f.replace("\\", "\\\\").replace("\"", "\\\"")).append('"');
-                    }
+    // Serves the bundled assets over a private https address: fetch() cannot read file:// pages, and the music needs it.
+    private class AssetClient extends WebViewClient {
+        @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
+            Uri u = req.getUrl();
+            String path = u.getPath();
+            if (HOST.equals(u.getHost()) && path != null && path.length() > 1) {
+                try {
+                    return new WebResourceResponse(mime(path), "utf-8", getAssets().open(path.substring(1)));
+                } catch (IOException e) {
+                    // not bundled (for example the music files): answer 404 below
                 }
-            } catch (IOException e) {
-                // no music folder: the game falls back to its own music
             }
-            return sb.append(']').toString();
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new ByteArrayInputStream(new byte[0]));
         }
+        @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) { return !HOST.equals(req.getUrl().getHost()); }
+    }
+
+    private static String mime(String path) {
+        if (path.endsWith(".html")) return "text/html";
+        if (path.endsWith(".js")) return "text/javascript";
+        if (path.endsWith(".css")) return "text/css";
+        if (path.endsWith(".woff2")) return "font/woff2";
+        if (path.endsWith(".mp4")) return "audio/mp4";
+        return "application/octet-stream";
+    }
+
+    private class Bridge {
+        @JavascriptInterface public void exit() { runOnUiThread(() -> finish()); }
     }
 
     private static String keyName(int code) {

@@ -1,0 +1,34 @@
+const H='#version 300 es\nprecision highp float;\n';
+const SHOCK=`uniform vec4 uShock[4];uniform float uT;
+vec2 push(vec2 p){vec2 o=vec2(0);for(int i=0;i<4;i++){float age=uT-uShock[i].z;if(age<0.||age>3.)continue;vec2 d=p-uShock[i].xy;float l=length(d)+1e-3,r=age*.95;o+=d/l*exp(-(l-r)*(l-r)*150.)*exp(-age*1.7)*uShock[i].w;}return o;}`;
+const QUAD=H+`out vec2 v;void main(){v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0,1);}`;
+const FS_BG=H+`out vec4 o;void main(){o=vec4(0,0,0,1);}`;
+// pist: tek, düz bir çizgi. aL = yer, normal yönü, ilerleme
+const VS_L=H+`layout(location=0)in vec4 aL;layout(location=1)in float aP;uniform float uAsp,uW;uniform vec4 uV;out float vS,vP;
+void main(){float s=gl_VertexID%2==0?1.:-1.;vec2 q=mat2(uV.x,-uV.y,uV.y,uV.x)*aL.xy*uV.z+vec2(0.,uV.w),n=mat2(uV.x,-uV.y,uV.y,uV.x)*aL.zw;q+=n*s*uW*2.;vS=s*2.;vP=aP;gl_Position=vec4(q.x/uAsp,q.y,0,1);}`;
+const FS_L=H+`in float vS,vP;out vec4 o;uniform float uCar,uFly;void main(){float w=fwidth(vS),a=smoothstep(1.+w*.5,1.-w*.5,abs(vS));o=vec4(vec3(mix(.135,.31,uFly*step(vP,uCar)))*a,a);}`;
+const VS_D=H+`uniform vec4 uD[4];uniform float uAsp;out float vK;void main(){vec4 d=uD[gl_VertexID];vK=d.w;gl_Position=vec4(d.x/uAsp,d.y,0,1);gl_PointSize=d.z;}`;
+const FS_D=H+`in float vK;out vec4 o;void main(){float d=length(gl_PointCoord*2.-1.),w=fwidth(d),a=smoothstep(1.,1.-w*1.5,d),in_=smoothstep(.64+w,.64-w,d);vec3 c=vK>.5?vec3(.91,.082,.047)*in_:mix(vec3(.42),vec3(0),in_);o=vec4(c*a,a);}`;
+const VS_P=H+`layout(location=0)in vec4 aR;layout(location=1)in float aK;uniform float uAsp,uPx,uBeat,uCell;uniform vec4 uBurst[4];uniform vec2 uCarS,uBy;${SHOCK}
+out vec3 vC;out float vA,vSoft;
+void main(){float sd=aR.w;vec3 r=aR.xyz*2.-1.;vec2 p;float size,al;vec3 col;vSoft=0.;
+ if(aK<0.){p=vec2(r.x*(uAsp+.1),mod(r.y+1.+uT*(.008+.02*sd),2.)-1.)*1.05;p+=.05*vec2(sin(uT*.21+sd*30.),cos(uT*.17+sd*50.));col=mix(vec3(.2,.6,.7),vec3(1.,.8,.55),step(.8,sd));size=1.+2.*pow(sd,5.);al=(.10+.28*sd*sd)*(.7+.3*sin(uT*(.6+sd)+sd*40.));if(aR.z>.985){size*=9.;al*=.10;vSoft=1.;}}
+ else{vec4 b=uBurst[int(aK)];float life=1.15+.45*sd,age=uT-b.x;if(age<0.||age>life){gl_Position=vec4(9);gl_PointSize=0.;return;}
+  float u=age/life;vec2 st=vec2((aR.x-.5)*10.*uCell+uBy.x,b.y+(aR.y-.5)*uCell*b.z);float q=1.-exp(-age*4.);
+  vec2 sp=st+vec2(r.x*.4+sin(sd*50.)*.4,abs(r.z)*.6+.1)*q*.15+vec2(sin(age*4.+sd*30.),cos(age*3.+sd*20.))*.025*q;
+  float e=smoothstep(.22,1.,u);e*=e;p=mix(sp,uCarS,e);col=mix(vec3(.8),vec3(1.,.10,.06),e);al=(1.-smoothstep(.93,1.,u))*(.16+.34*sd*sd+.45*e);size=1.2+1.3*sd;}
+ p+=push(p)*(.10+.05*sd);vC=col;vA=al;gl_Position=vec4(p.x/uAsp,p.y,0,1);gl_PointSize=max(1.6,size*uPx);}`;
+const FS_P=H+`in vec3 vC;in float vA,vSoft;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(d>1.)discard;float a=mix(exp(-d*4.5)-.011,.5*smoothstep(1.,.6,d),vSoft);o=vec4(vC*a*vA,1);}`;
+const FS_OUT=H+`in vec2 v;out vec4 o;uniform sampler2D uTex;uniform float uAsp;uniform vec4 uBoard;
+float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+void main(){vec3 c=texture(uTex,v).rgb;vec2 p=(v*2.-1.)*vec2(uAsp,1)-uBoard.xy;float d=box(p,vec2(5.,10.)*uBoard.z+.012,.012),w=fwidth(p.y);
+ c=max(c,vec3(.040)*step(d,0.));c=mix(c,vec3(.17),smoothstep(w*1.2,w*.4,abs(d)));o=vec4(c,1);}`;
+const VS_B=H+`layout(location=0)in vec4 iA;layout(location=1)in vec4 iB;uniform float uAsp,uPad;uniform vec4 uBoard;out vec2 q,uvS;flat out vec4 B;flat out vec2 S;
+void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);vec2 pad=vec2(uPad);B=iB;S=iA.zw;q=(c*(iA.zw+2.*pad)-pad);vec2 p=(iA.xy+q-vec2(5.,10.))*uBoard.z+uBoard.xy;vec2 n=vec2(p.x/uAsp,p.y);uvS=n*.5+.5;gl_Position=vec4(n,0,1);}`;
+const FS_B=H+`in vec2 q;flat in vec4 B;flat in vec2 S;out vec4 o;uniform float uHalo;
+vec3 pal(int i){return vec3[8](vec3(1),vec3(.545,.545,.565),vec3(.91,.082,.047),vec3(.714,.714,.73),vec3(.40,.40,.42),vec3(.475,.475,.50),vec3(.85,.85,.86),vec3(1))[i];}
+void main(){int kind=int(B.x/10.);vec3 t=pal(int(mod(B.x,10.)));float al=B.w;
+ if(kind==2){if(uHalo<.5)discard;vec2 w=q/S;if(w.x<.08||w.x>.92||w.y<0.||w.y>1.)discard;o=vec4(t*pow(1.-w.y,1.5)*al*.22,0);return;}
+ if(uHalo>.5)discard;
+ float d=length(q-.5),w=fwidth(d);if(kind==1){float l=smoothstep(.035+w,.035,abs(d-.425))*.5*al;o=vec4(mix(t,vec3(1),.35)*l,l);return;}
+ float a=smoothstep(.465+w*.5,.465-w*.5,d)*al;o=vec4(mix(t,vec3(1),clamp(B.z,0.,1.))*a,a);}`;
