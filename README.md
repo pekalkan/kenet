@@ -15,7 +15,7 @@
   <img src="docs/cok-hizli.png" width="230" alt="Üçüncü sektör, çok hızlı bölüm">
 </p>
 
-> **Deneme sürümü / Work in progress.** Bu dal (`sahil-pisti`) oyunun baştan yazılan hâlidir. Eski Kenet `main` dalında durur.
+> **Work in progress / Deneme sürümü.** The game was rewritten from scratch. Oyun baştan yazıldı. The previous version / Önceki sürüm: [1236cf2](https://github.com/pekalkan/kenet/tree/1236cf254768d74028094cdd248eff0f056670b9)
 
 ---
 
@@ -54,7 +54,7 @@ Requires Android 7.0 or newer to play. With JDK 17 and the Android SDK (platform
 
 The APK lands in `app/build/outputs/apk/release/`. It is signed with a debug key and installs next to the old Kenet as a separate app. Run the rule tests with `node test/core.test.js`.
 
-**Music is not in this repository,** so a build made from it plays move sounds only.
+**Music is not in this repository,** so a build made from it plays only the move and car sounds.
 
 ### Under the hood
 
@@ -117,7 +117,7 @@ Oynamak için Android 7.0 veya üstü gerekir. JDK 17 ve Android SDK (platform 3
 
 APK `app/build/outputs/apk/release/` klasörüne çıkar. Deneme anahtarıyla imzalanır ve eski Kenet'in yanına ayrı uygulama olarak kurulur. Kural testleri: `node test/core.test.js`
 
-**Müzik bu depoda yok;** buradan derlenen oyunda yalnız hamle sesleri çalar.
+**Müzik bu depoda yok;** buradan derlenen oyunda yalnız hamle ve araba sesleri çalar.
 
 ### Kodun yapısı
 
