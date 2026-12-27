@@ -30,8 +30,8 @@ Five red lights come on, go out, and the pieces start falling. **The goal: clear
 - **Speed follows the music.** Every track has its own song. Pieces fall in time with its beat, and the pace changes every sector, up or down, together with the music. `›` slow, `››` fast, `›››` very fast.
 - **Each lap is its own track,** with its own song and pace. There is one stage so far.
 - **The finish screen** shows your total time, the gap to your record and both laps. An **ideal time** built from your best sectors appears when it beats your record.
-- **Neutral gear** ("Boş vites") fills up over 20 lines, once per lap. Pieces hang still and the clock runs at half speed for about 11 seconds. Full lines pile up at the bottom, then all clear at once. A sector touched by neutral gear is marked and kept out of sector records and the ideal time; lap and stage records still count.
-- **T-spins, quads, combos, back-to-backs and perfect clears** are called out as you play.
+- **Neutral gear** ("Boş vites") fills up over 20 lines, once per lap. For about 14 seconds pieces hang still and the clock runs at half speed. The music sinks and opens up with every full line, the board frame counts down, and all the lines burst together on the beat. A sector touched by neutral gear is marked and kept out of sector records and the ideal time; lap and stage records still count.
+- **T-spins, quads, combos, back-to-backs and perfect clears** are shown for a moment in the top bar, never over the board.
 - **Works offline.** No internet permission, no ads, no accounts, no tracking. The interface is in Turkish.
 
 ### Controls
@@ -97,8 +97,8 @@ Beş kırmızı ışık yanar, söner ve taşlar düşmeye başlar. **Amaç: 60 
 - **Hız müziği izler.** Her pistin kendi şarkısı var. Taşlar şarkının vuruşuna göre düşer; hız her sektörde müzikle birlikte artar ya da azalır. `›` yavaş, `››` hızlı, `›››` çok hızlı.
 - **Her tur ayrı bir pisttir;** şarkısı ve temposu kendine aittir. Şimdilik tek bölüm var.
 - **Bitiş ekranı** toplam süreni, rekorunla farkını ve iki turunu gösterir. En iyi sektörlerinden hesaplanan **ideal süre**, rekorundan iyiyse görünür.
-- **Boş vites** 20 satırda dolar, turda bir kez kullanılır. Yaklaşık 11 saniye boyunca taşlar asılı kalır, saat yarı hızda akar. Dolan satırlar altta birikir ve hep birden gider. Boş vitesli sektör işaretlenir, sektör rekoruna ve ideal süreye girmez; tur ve bölüm rekoru geçerlidir.
-- **T-spin, dörtlü, kombo, arka arkaya zor hamle ve tam temizlik** ekranda yazar.
+- **Boş vites** 20 satırda dolar, turda bir kez kullanılır. Yaklaşık 14 saniye boyunca taşlar asılı kalır, saat yarı hızda akar. Müzik derine iner, her dolan satırda biraz açılır; tahtanın çerçevesi geri sayar, sonunda bütün satırlar vuruşla birlikte patlar. Boş vitesli sektör işaretlenir, sektör rekoruna ve ideal süreye girmez; tur ve bölüm rekoru geçerlidir.
+- **T-spin, dörtlü, kombo, arka arkaya zor hamle ve tam temizlik** üst satırda bir an görünür; tahtanın üstüne yazı çıkmaz.
 - **İnternetsiz çalışır.** İnternet izni, reklam, hesap ve takip yok.
 
 ### Kontroller

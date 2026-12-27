@@ -17,17 +17,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #secs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 .sec{height:24px;padding:4px 1px 0;border-top:3px solid var(--cizgi);display:flex;justify-content:space-between;font-size:11px;line-height:1.3;color:var(--soft)}
 .sec b{font-weight:400}.sec i{font-style:normal;letter-spacing:.02em}.sec.now{border-color:#fff;color:#fff}.sec.yavas,.sec.bos{border-color:var(--soft)}.sec.mor{border-color:var(--mor)}.sec.mor .t{color:var(--mor)}
+.sec.parla{animation:parla 1.4s ease-out}@keyframes parla{0%,30%{border-color:#fff;color:#fff;filter:brightness(1.6)}}.sec.uyari i{color:#fff;animation:yan .5s steps(2,jump-none) infinite alternate}@keyframes yan{from{opacity:.25}}
 .key.mor{color:var(--mor)!important}
 #bot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--soft)}#bot b{color:var(--ink);font-weight:600}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 #pause{pointer-events:auto;color:var(--ink);font-size:15px;font-weight:600;min-height:44px;min-width:64px}
-#toast{position:fixed;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}#toast.on{opacity:1}
-#hamle{position:fixed;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}#hamle.on{opacity:1;transition:none}#hamle div{display:inline-block;background:#000d;border-radius:18px;padding:7px 16px 8px;font-size:17px;font-weight:600;line-height:1.3}
 /* Boş vites: tahtanın altındaki çizgi doldukça uzar, dolunca beyazlar; düğme yalnız hazırken görünür. */
 #cz{position:absolute;left:0;right:0;top:0;height:3px;border-radius:2px;background:var(--cizgi);overflow:hidden}#dol{height:100%;background:#77777c;transform:scaleX(0);transform-origin:left}#dol.hazir{background:#fff}
 #vites{pointer-events:auto;color:#000;background:#fff;border-radius:99px;font-size:13px;font-weight:700;min-height:36px;padding:0 14px;position:relative}#vites::after{content:"";position:absolute;inset:-8px}#lap.yarim{color:var(--soft)}
-#toast div{display:inline-block;background:#000;border:1px solid var(--cizgi);border-radius:99px;padding:8px 22px 9px;font-size:20px;font-weight:600;line-height:1.2}#toast small{display:block;font-size:12px;font-weight:400;color:var(--ink)}
-#toast .mor{color:var(--mor)}
 .ov{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;background:#000000e0;padding:calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));touch-action:pan-y}
 #ovHelp{background:#000}.box{width:min(400px,100%)}
 h2{font-size:32px;font-weight:600;line-height:1.1;letter-spacing:-.02em}.box p{margin-top:12px;color:#c9c9cd}.key{font-weight:600}
@@ -56,12 +53,11 @@ button:focus-visible,.pad button.f{outline:0;color:#ff5a50;border-color:var(--ki
 <canvas id="c" aria-label="Oyun alanı"></canvas><div id="safe"><i id="safeIn"></i></div>
 <div id="top" hidden><div id="row"><span>Sakla</span><div id="mid"><div id="lap" class="num">0.000</div><div id="sub"></div></div><span>Sıradaki</span></div>
 <div id="secs"></div></div>
-<div id="toast" role="status"></div><div id="hamle" aria-live="polite"></div>
 <div id="bot" hidden><i id="cz"><i id="dol" style="display:block"></i></i><span>Rekor <b id="best" class="num">yok</b></span><button id="pause">Dur</button><span id="turK" class="num"></span><button id="vites" class="num" hidden>Boş vites</button></div>
 <div class="ov" id="ovTitle"><div id="ic"><div id="isik" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div id="orta"><h1 id="ad" aria-label="T1: Kenet"><b>T1<i></i></b><span>Kenet</span></h1><p id="amac" aria-live="polite"></p></div><p id="recs" class="num"></p>
 <button id="start">Başla</button><button id="help">Nasıl oynanır</button></div><button id="snd"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="acik" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="yok" d="m16 9.5 5 5m0-5-5 5"/></svg></button></div>
-<div class="ov" id="ovHelp" hidden><div class="box"><h2>Nasıl oynanır</h2><p><b>Amaç:</b> 60 satırı en kısa sürede sil. Her satır seni pistte ilerletir, geçtiğin yol yeşile döner.</p><p>Bölüm 2 tur sürer, bir tur 30 satırdır. Süre 5 satırlık ısınmadan sonra başlar. Yığın tepeye ulaşırsa bölüm yarım kalır.</p><p>Taşların hızı müzikle birlikte değişir: › yavaş, ›› hızlı, ››› çok hızlı. <span class="key mor">Mor</span> renk rekor demektir.</p><p><b>Boş vites:</b> 20 satırda dolar, turda bir kez kullanılır. Yaklaşık 11 saniye taş kendiliğinden düşmez, süre yarı hızda akar.</p><table>
+<div class="ov" id="ovHelp" hidden><div class="box"><h2>Nasıl oynanır</h2><p><b>Amaç:</b> 60 satırı en kısa sürede sil. Her satır seni pistte ilerletir, geçtiğin yol yeşile döner.</p><p>Bölüm 2 tur sürer, bir tur 30 satırdır. Süre 5 satırlık ısınmadan sonra başlar. Yığın tepeye ulaşırsa bölüm yarım kalır.</p><p>Taşların hızı müzikle birlikte değişir: › yavaş, ›› hızlı, ››› çok hızlı. <span class="key mor">Mor</span> renk rekor demektir.</p><p><b>Boş vites:</b> 20 satırda dolar, turda bir kez kullanılır. Yaklaşık 14 saniye taş kendiliğinden düşmez, süre yarı hızda akar. Dolan satırlar altta birikir, sonunda hep birden patlar.</p><table>
 <tr><td>Dokunmatik</td><td>Sürükle: taşı. Sağa ya da sola dokun: döndür. Hızla aşağı: bırak. Hızla yukarı: sakla. İki parmak: boş vites.</td></tr>
 <tr><td>Gamepad</td><td>Yön tuşları: taşı. Yukarı: bırak. A ve B: döndür. LT: ters çevir. LB ya da RB: sakla. RT: boş vites. Start: dur.</td></tr>
 <tr><td>Klavye</td><td>Oklar: taşı ve döndür. Boşluk: bırak. Z: ters döndür. A: ters çevir. C: sakla. V: boş vites. P: dur.</td></tr></table><div class="btns"><button class="go" id="helpOk">Tamam</button></div></div></div>

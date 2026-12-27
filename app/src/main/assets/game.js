@@ -4,16 +4,16 @@ let store=null;try{store=JSON.parse(localStorage.getItem(KEY))}catch{}
 const save=Object.assign({r:{},b:{},snd:true},store);const rekor=save.b[Core.BOLUM.id]??={t:null};const kayit=Core.PIST.map(p=>save.r[p.id]??=Core.blank());const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
 const fmt=ms=>{if(ms==null)return'yok';const s=Math.round(ms)/1000,m=s/60|0;return m?m+':'+(s-m*60).toFixed(3).padStart(6,'0'):s.toFixed(3)},dlt=d=>d==null?'':(d<0?'−':'+')+(Math.abs(d)/1000).toFixed(3);
 const kisa=ms=>{const s=Math.floor(ms/100)/10,m=s/60|0;return m?m+':'+(s-m*60).toFixed(1).padStart(4,'0'):s.toFixed(1)};
-const NAME={mor:'Rekor',yavas:'Rekora fark'},SATIR=Core.LAP*Core.BOLUM.tur,AMAC=SATIR+' satırı en kısa sürede sil.';
+const SATIR=Core.LAP*Core.BOLUM.tur,AMAC=SATIR+' satırı en kısa sürede sil.';
 let S;try{S=Scene(cv)}catch(e){console.error(e)}
 if(!S){$('ovTitle').innerHTML='<div class="box" style="margin:20vh auto"><h2>Açılamadı</h2><p>Bu tarayıcı WebGL2 desteklemiyor. Başka bir tarayıcıda dene.</p></div>'}else main();
 function main(){
-let G=null,mode='title',cell=24,pos=0,fly=0,peak=0,since=0,lastN=0,uyari=-1,demo=Core.Game();
+let G=null,mode='title',cell=24,pos=0,fly=0,peak=0,since=0,lastN=0,demo=Core.Game();
 // ---- yerleşim: oyun hep dikey sütun, tahta oranı sabit; geri kalan alan arka plan
 $('secs').innerHTML=[1,2,3].map(i=>`<div class="sec num"><b>S${i} <i></i></b><span class="t"></span></div>`).join('');const secEl=[...$('secs').children].map(e=>({e,h:e.querySelector('i'),t:e.children[1]}));
 let bdy={x:0,y:0};
 function layout(){const r=$('safeIn').getBoundingClientRect(),TOP=112,BOT=50;cell=Math.max(8,Math.min((r.height-TOP-BOT-8)/20,r.width*.95/10));const bw=cell*10,w=Math.min(r.width-14,Math.max(bw,300)),x0=r.left+(r.width-bw)/2,free=Math.max(0,r.height-TOP-BOT-8-cell*20),y0=r.top+TOP+free*.45,lx=r.left+(r.width-w)/2;bdy={x:x0,y:y0};
-  Object.assign($('top').style,{left:lx+'px',width:w+'px',top:y0-TOP+4+'px'});Object.assign($('bot').style,{left:lx+'px',width:w+'px',top:y0+cell*20+4+'px',height:BOT-4+'px'});Object.assign($('toast').style,{left:x0+'px',width:bw+'px',top:y0+cell*6+'px'});Object.assign($('hamle').style,{left:x0+'px',width:bw+'px',top:y0+cell*9.6+'px'});
+  Object.assign($('top').style,{left:lx+'px',width:w+'px',top:y0-TOP+4+'px'});Object.assign($('bot').style,{left:lx+'px',width:w+'px',top:y0+cell*20+4+'px',height:BOT-4+'px'});
   const yy=y0-TOP+46,u=Math.min(13,w/25);S.fit({x:x0,y:y0,cell},{hold:{x:lx+u*2.1,y:yy,u},next:[{x:lx+w-u*5.6,y:yy,u},{x:lx+w-u*1.3,y:yy-9,u:u*.54},{x:lx+w-u*1.3,y:yy+11,u:u*.54}]})}
 new ResizeObserver(layout).observe(cv);
 // ---- ses
@@ -23,44 +23,46 @@ function audio(on){if(!on){eng?.ctx.suspend();return}if(!save.snd)return;
   try{if(!eng){eng=Ses(new(window.AudioContext||webkitAudioContext)());eng.load()}eng.ctx.resume().catch(()=>{})}catch(e){console.warn('Ses başlatılamadı',e)}}
 // Hamle sesi beklemeden çalar; satır ve sektör sesleri müziğin adımına oturur.
 function snd(k,arg,grid){if(running())eng.act[k](grid?eng.grid():eng.ctx.currentTime+.003,0,arg)}
-function music(){if(!eng||!G||mode==='isik')return;const L=G.laps;if(L.bitti)return eng.tik();const h=L.hiz(),yari=L.phase!=='warm'&&L.lines%Core.SECT>=5?1:0,s=h>2?4:h>1?2+yari:yari;if(s!==mstage||L.p!==mpist){mstage=s;mpist=L.p;eng.setStage(Core.PIST[L.p].ses,s)}eng.tik()}
+function music(){if(!eng||!G||mode==='isik')return;const L=G.laps;if(L.bitti)return eng.tik();const h=L.kad(),yari=L.phase!=='warm'&&L.lines%Core.SECT>=5?1:0,s=h>2?4:h>1?2+yari:yari;if(s!==mstage||L.p!==mpist){mstage=s;mpist=L.p;eng.setStage(Core.PIST[L.p].ses,s)}eng.tik()}
 const beat=t=>{const p=(running()?eng.phase():null)??t/1000/(60/Core.PIST[G?.laps.p??0].bpm)%1;return Math.exp(-p*3.2)};
 const buzz=p=>{try{if(navigator.userActivation?.hasBeenActive!==false)navigator.vibrate?.(p)}catch{}};
 // ---- ekranlar
-let hamT;function hamle(s){const h=$('hamle');h.innerHTML=`<div>${s}</div>`;h.classList.add('on');clearTimeout(hamT);hamT=setTimeout(()=>h.classList.remove('on'),1100)}
+// Oyun sırasında tahtanın üstüne yazı çıkmaz. Kısa haberler 'satır kaldı' yazısının yerinde bir an görünür.
+let yazi='',yazT=0;const haber=(s,ms=1200)=>{yazi=s;yazT=ms};const parla=i=>{const e=secEl[i].e;e.classList.remove('parla');void e.offsetWidth;e.classList.add('parla')};
 const KAC=['','','ikili','üçlü','dörtlü'];
-let toastT;function toast(main,sub='',c=''){$('toast').innerHTML=`<div class="num ${c}">${main}${sub?`<small>${sub}</small>`:''}</div>`;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),c?1900:1300)}
 const OV={title:'ovTitle',help:'ovHelp',pause:'ovPause',over:'ovOver'};let foc=0;
 const btns=()=>OV[mode]?[...$(OV[mode]).querySelectorAll('button')]:[],mark=()=>btns().forEach((b,i)=>b.classList.toggle('f',i===foc));
 let kapiT=0,isikT=0,isikN=0,isikSon=0;const isik=n=>[...$('isik').children].forEach((e,i)=>e.classList.toggle('y',i<n));
-function show(m){const T=$('ovTitle'),ac=m==='title'||m==='isik';mode=m;foc=0;for(const k in OV)if(k!=='title')$(OV[k]).hidden=k!==m;clearTimeout(kapiT);T.inert=m!=='title';T.classList.toggle('git',m==='isik'||m==='play');if(ac){T.classList.remove('bit');T.hidden=false;if(m==='title')isik(3)}else if(!T.hidden){T.classList.add('bit');kapiT=setTimeout(()=>{T.hidden=true},m==='play'?180:0)}const hud=!ac&&m!=='help';$('top').hidden=$('bot').hidden=!hud;$('pause').hidden=m!=='play';if(G){G.soft=false;G.held=0}tp=null;if(m!=='play'){$('hamle').classList.remove('on');clearTimeout(toastT);$('toast').classList.remove('on')}if(m==='title')audio(true);if(m==='title')$('recs').innerHTML=rekor.t==null?AMAC:`<span>Rekor <b>${fmt(rekor.t)}</b></span>`;mark()}
+function show(m){const T=$('ovTitle'),ac=m==='title'||m==='isik';mode=m;foc=0;for(const k in OV)if(k!=='title')$(OV[k]).hidden=k!==m;clearTimeout(kapiT);T.inert=m!=='title';T.classList.toggle('git',m==='isik'||m==='play');if(ac){T.classList.remove('bit');T.hidden=false;if(m==='title')isik(3)}else if(!T.hidden){T.classList.add('bit');kapiT=setTimeout(()=>{T.hidden=true},m==='play'?180:0)}const hud=!ac&&m!=='help';$('top').hidden=$('bot').hidden=!hud;$('pause').hidden=m!=='play';if(G){G.soft=false;G.held=0}tp=null;if(m!=='play'){yazT=0}if(m==='title')audio(true);if(m==='title')$('recs').innerHTML=rekor.t==null?AMAC:`<span>Rekor <b>${fmt(rekor.t)}</b></span>`;mark()}
 function emit(e,d){
   S.on[e]?.(G,d);
   if(e==='move'&&!d.auto)snd('move',d.d);else if(e==='rot')snd('rot');else if(e==='hold')snd('rot');
   else if(e==='drop'){snd('drop');buzz(10)}
   else if(e==='clear'){snd('clear',d.n,true);buzz(d.n===4?[25,35,45]:22)}
-  else if(e==='hamle'){const a=[d.b2b?'Arka arkaya':'',d.ts?(d.ts<2?'Mini T-spin ':'T-spin ')+KAC[d.n]:d.n===4?'Dörtlü':'',d.kombo>1?'Kombo '+d.kombo:'',d.tam?'Tam temizlik':''].map(s=>s.trim()).filter(Boolean);if(a.length)hamle(a.join('<br>'));if(d.ts||d.n===4||d.tam)snd('hamle',d.tam||d.b2b||d.ts>1?2:1,true)}
-  else if(e==='birik'){hamle(d.top+' satır');snd('birik',d.top,true);buzz(18)}
-  else if(e==='vites'){eng?.bogu(d.on);if(d.on){snd('bosAc');toast('Boş vites','Süre yarı hızda');buzz([15,30,15])}else{snd('bosKapat',d.n,true);if(d.n)hamle(d.n+' satır birden');buzz(d.n?[30,30,70]:15)}}
-  else if(e==='go'){toast('Süre başladı');snd('go',0,true);since=0}
-  else if(e==='sector'){toast(`S${d.i+1} ${fmt(d.t)}`,d.c==='bos'?'Boş vitesli, rekora girmez':d.d==null?'İlk zaman':`${NAME[d.c]} ${dlt(d.d)}`,d.c);if(d.c==='mor'&&d.d!=null)snd('sector',d.c,true);persist()}
-  else if(e==='lap'){turSonu=true;snd('gecis');persist();if(G.laps.bitti)return;const L=G.laps,no=L.n;setTimeout(()=>mode==='play'&&G?.laps===L&&!L.bitti&&toast(`Tur ${no} ${fmt(d.t)}`,d.d==null?'İlk tur':`${NAME[d.c]} ${dlt(d.d)}`,d.c),1500);buzz([30,40,60])}
-  else if(e==='bitis'){son=d;bitT=0;clearTimeout(uyT);persist();toast('Bitti',fmt(d.t),d.c==='mor'?'mor':'');snd('sector',d.c,true);buzz([40,50,40,50,140])}
+  else if(e==='hamle'){const a=d.tam?'Tam temizlik':d.ts?(d.ts<2?'Mini T-spin':('T-spin '+KAC[d.n]).trim())+(d.b2b?' ×2':''):d.n===4?'Dörtlü'+(d.b2b?' ×2':''):d.kombo>3?'Kombo '+d.kombo:'';if(a)haber(a);if(d.ts||d.n===4||d.tam)snd('hamle',d.tam||d.b2b||d.ts>1?2:1,true)}
+  else if(e==='birik'){haber(d.top+' satır birikti',1500);eng?.bogu(true,d.top);snd('birik',d.top,true);buzz(Math.min(70,14+d.top*6))}
+  else if(e==='vites'){eng?.bogu(d.on);if(d.on){yukT=false;snd('bosAc');buzz([15,30,15])}else{snd('bosKapat',d.n,true);if(d.n)haber(d.n+' satır birden',1600);buzz(d.n?[40,30,60+Math.min(120,d.n*12)]:15)}}
+  else if(e==='go'){snd('go',0,true);since=0}
+  else if(e==='sector'){parla(d.i);if(d.c==='mor'&&d.d!=null)snd('sector',d.c,true);persist()}
+  else if(e==='lap'){turSonu=true;snd('gecis');persist();if(G.laps.bitti)return;haber(`Tur ${G.laps.n} ${kisa(d.t)}`,2200);buzz([30,40,60])}
+  else if(e==='bitis'){son=d;bitT=0;persist();snd('sector',d.c,true);buzz([40,50,40,50,140])}
   else if(e==='hiz'){if(d!==hizSon&&!turSonu)snd('hiz',d-hizSon,true);turSonu=false;hizSon=d}
   else if(e==='over'){audio(false);buzz([40,60,90]);const l=G.laps;$('overT').textContent='Kaza';$('overS').hidden=true;$('overP').className='';$('overP').textContent=l.phase==='warm'?'Yığın ısınmada tepeye ulaştı.':`Yığın tepeye ulaştı, bölüm yarım kaldı. ${SATIR-l.kalan()} satır sildin, ${l.kalan()} satır kalmıştı.`;tablo([['Rekor',rekor.t]]);$('retry').textContent='Yeniden dene';show('over')}
 }
 // Bölüm sonu: son satırlar patlar, yeşil pist görünür, sonra sonuç ekranı açılır.
-let son=null,bitT=0,uyT;const BEKLE=1900;
+let son=null,bitT=0,yukT=false;const BEKLE=1900;
 const tablo=r=>{$('overRecs').innerHTML=r.filter(a=>a[1]!=null).map(([k,v])=>`<tr><td>${k}</td><td class="num">${fmt(v)}</td></tr>`).join('')};
 function sonuc(){const L=G.laps,d=son;audio(false);$('overT').textContent='Bitti';$('overS').hidden=false;$('overS').textContent=fmt(d.t);$('overP').className=d.c==='mor'?'key mor':'';$('overP').textContent=d.d==null?'İlk süren, artık rekorun bu.':d.c==='mor'?`Yeni rekor, ${dlt(d.d)}`:`Rekora fark ${dlt(d.d)}`;
   tablo([...L.turlar.map((t,i)=>[`Tur ${i+1}`,t.t]),['Rekor',rekor.t],['İdeal süre',L.ideal()<rekor.t?L.ideal():null]]);$('retry').textContent='Tekrar oyna';show('over')}
 let hizSon=1,turSonu=false;
-function start(){son=null;uyari=-1;clearTimeout(uyT);clearTimeout(toastT);$('toast').classList.remove('on');G=Core.Game({all:kayit,emit,tur:Core.BOLUM.tur,rekor});hizSon=1;turSonu=false;S.reset();pos=-Core.WARM/Core.LAP;fly=peak=since=lastN=0;mstage=-1;eng?.dur();isikT=isikN=0;isikSon=5*ISIK+350+Math.random()*550;isik(0);show('isik');audio(true)}
+function start(){son=null;yazT=0;G=Core.Game({all:kayit,emit,tur:Core.BOLUM.tur,rekor});hizSon=1;turSonu=false;S.reset();pos=-Core.WARM/Core.LAP;fly=peak=since=lastN=0;mstage=-1;eng?.dur();isikT=isikN=0;isikSon=5*ISIK+350+Math.random()*550;isik(0);show('isik');audio(true)}
 // Start ışıkları: beşi sırayla yanar, kısa ve belirsiz bir bekleyişten sonra hepsi söner ve oyun başlar.
 const ISIK=260;function isikAdim(ms){isikT+=ms;const n=Math.min(5,isikT/ISIK|0);if(n!==isikN){isikN=n;isik(n);snd('isik',n);buzz(12)}if(isikT>=isikSon){isik(0);show('play');snd('basla');buzz(30);G.start();if(document.hidden)pause()}}
 // Boş vites: aynı tuş açar ve erken bitirir. Süre dolunca bitiş, müziğin ölçü başını bekler.
 let vitesT=0,vitesK=1e9;
 function vitesSon(){if(!G.v.on||G.v.t<G.v.sure)return;const k=running()?eng.kalan():0;if(k<30||k>vitesK)G.vitesKapat();vitesK=k}
+// Süre bitmeden önce yükselen ses, tam ölçü başındaki patlamaya bağlanır.
+function vitesYuksel(){const v=G.v;if(v.on&&!yukT&&v.sure-v.t<1500){yukT=true;snd('yuksel',1.5)}}
 function vites(){if(mode!=='play'||!G)return;const n=performance.now();if(G.v.on){if(n-vitesT>600)G.vitesKapat()}else if(G.vitesHazir()){vitesT=n;vitesK=1e9;G.vitesAc(3000)}else snd('donemez')}
 const pause=()=>{if(mode==='play'){show('pause');audio(false)}},resume=()=>{show('play');audio(true)};
 const sndUI=()=>{$('snd2').textContent='Ses: '+(save.snd?'açık':'kapalı');$('snd').classList.toggle('kapali',!save.snd);$('snd').setAttribute('aria-label',save.snd?'Sesi kapat':'Sesi aç')};const togSnd=()=>{save.snd=!save.snd;persist();sndUI();if(!save.snd)audio(false);else if(mode==='title'||mode==='help')audio(true)};sndUI();
@@ -91,21 +93,19 @@ addEventListener('pointermove',e=>{if(!tp||e.pointerId!==tp.id||tp.done||mode!==
 const up=e=>{if(!tp||e.pointerId!==tp.id)return;if(!tp.done&&!tp.moved&&performance.now()-tp.t0<320&&mode==='play')G.rotate(e.clientX>bdy.x+cell*5?1:-1);tp=null};addEventListener('pointerup',up);addEventListener('pointercancel',()=>tp=null);
 addEventListener('contextmenu',e=>e.preventDefault());
 // ---- zaman ekranı
-const HIZ=['','yavaş','hızlı','çok hızlı'],kad=h=>Math.min(3,h);const put=(el,s)=>{if(el.textContent!==s)el.textContent=s};
-function hud(){const L=G.laps,A=L.all,cur=L.lines/Core.SECT|0,warm=L.phase==='warm',fly=L.phase==='fly',kal=Core.SECT-L.lines%Core.SECT,h=L.bitti?0:L.sonraki(),dilim=L.n*3+cur;
-  put($('lap'),warm?'Isınma':kisa(L.t));put($('sub'),L.bitti?'bitti':`${warm?Math.max(0,Core.WARM-L.warm):L.kalan()} satır kaldı`);
-  secEl.forEach((o,i)=>{const live=fly&&i===cur,r=!live&&L.cur[i];const cls='sec num'+(live?' now':r?' '+r.c:'');if(o.e.className!==cls)o.e.className=cls;put(o.h,'›'.repeat(kad(Core.PIST[L.p].hiz[i])));put(o.t,live?kisa(L.t-L.secT):r?kisa(r.t):'')});
-  // Hız değişmeden 3 satır önce bir kez haber verir; hamle yazısını ezmesin diye biraz bekler.
-  if(fly&&kal<=3&&uyari!==dilim&&L.kalan()>3&&h!==L.hiz()){uyari=dilim;clearTimeout(uyT);uyT=setTimeout(()=>{const k=Core.SECT-L.lines%Core.SECT;if(mode==='play'&&G?.laps===L&&k<=3)hamle(`${k} satır sonra ${HIZ[kad(h)]}`)},900)}
+const put=(el,s)=>{if(el.textContent!==s)el.textContent=s};
+function hud(){const L=G.laps,A=L.all,cur=L.lines/Core.SECT|0,warm=L.phase==='warm',fly=L.phase==='fly',kal=Core.SECT-L.lines%Core.SECT,uyari=fly&&kal<=3&&L.kalan()>3&&L.sonraki()!==L.hiz();
+  put($('lap'),warm?'Isınma':kisa(L.t));put($('sub'),L.bitti?'bitti':yazT>0?yazi:`${warm?Math.max(0,Core.WARM-L.warm):L.kalan()} satır kaldı`);
+  secEl.forEach((o,i)=>{const live=fly&&i===cur,r=!live&&L.cur[i];const p=uyari&&cur===2&&i===0?1:0;const cls='sec num'+(live?' now':r?' '+r.c:'')+(uyari&&i===(cur+1)%3?' uyari':'')+(o.e.classList.contains('parla')?' parla':'');if(o.e.className!==cls)o.e.className=cls;const pi=(L.p+p)%Core.PIST.length;put(o.h,'›'.repeat(L.kad(Core.PIST[pi].hiz[i],pi)));put(o.t,live?kisa(L.t-L.secT):r?kisa(r.t):'')});
   put($('best'),fmt(rekor.t));put($('turK'),`Tur ${Math.min(Core.BOLUM.tur,L.n+1)}/${Core.BOLUM.tur}`);$('turK').hidden=!$('vites').hidden;
   const v=G.v,hz=G.vitesHazir(),b=$('vites');$('dol').style.transform=`scaleX(${v.on?Math.max(0,1-v.t/v.sure):v.dol/Core.DOLU})`;$('dol').classList.toggle('hazir',hz||v.on);$('lap').classList.toggle('yarim',v.on&&v.t<v.sure);
-  if(b.hidden===(hz||v.on)){b.hidden=!b.hidden;if(hz)hamle('Boş vites hazır')}put(b,v.on?`Bitir ${Math.max(1,Math.ceil((v.sure-v.t)/1000))}`:'Boş vites')}
+  if(b.hidden===(hz||v.on))b.hidden=!b.hidden;put(b,v.on?`Bitir ${Math.max(1,Math.ceil((v.sure-v.t)/1000))}`:'Boş vites')}
 // ---- döngü
 let last=0,cnt=0,acc=0,fps=0;
-function step(ms){pad();eng?.giris(mode==='title'||mode==='help');if(mode==='play'){G.update(ms);vitesSon();if(son&&(bitT+=ms)>=BEKLE)sonuc()}else if(mode==='isik')isikAdim(ms);const g=G;if(g){const L=g.laps,n=L.phase==='warm'?L.warm-Core.WARM:L.n*Core.LAP+L.lines;if(n!==lastN){lastN=n;since=0}else if(mode==='play')since+=ms;
+function step(ms){pad();eng?.giris(mode==='title'||mode==='help');if(mode==='play'){G.update(ms);vitesSon();vitesYuksel();yazT=Math.max(0,yazT-ms);if(son&&(bitT+=ms)>=BEKLE)sonuc()}else if(mode==='isik')isikAdim(ms);const g=G;if(g){const L=g.laps,n=L.phase==='warm'?L.warm-Core.WARM:L.n*Core.LAP+L.lines;if(n!==lastN){lastN=n;since=0}else if(mode==='play')since+=ms;
     const goal=L.bitti?Core.BOLUM.tur-.0005:(n+.85*(1-Math.exp(-since/2600)))/Core.LAP,k=r=>1-Math.exp(-ms/1000*r);pos+=(goal-pos)*k(L.bitti?6:2.4);fly+=((L.phase!=='warm'?1:0)-fly)*k(3);peak+=((L.phase==='fly'&&L.lines>=20?1:0)-peak)*k(.7);music()}
   }
-function draw(ms){S.draw(G||demo,ms/1000,{pos,fly,peak,beat:beat(last),dead:mode==='over'&&!son,menu:!G||mode==='isik'});if(G)hud()}
+function draw(ms){S.draw(G||demo,ms/1000,{pos,fly,peak,beat:beat(last),dead:mode==='over'&&!son,sure:G?.v.on?Math.max(0,1-G.v.t/G.v.sure):0,menu:!G||mode==='isik'});if(G)hud()}
 function frame(now){const ms=Math.min(50,now-last||16);acc+=now-last;last=now;step(ms);draw(ms);if(++cnt===90){fps=Math.round(90000/acc);if(fps<50&&S.q>.45&&!document.hidden){S.q=Math.max(.45,S.q-.15);layout()}acc=cnt=0}requestAnimationFrame(frame)}
 window.oyun={get G(){return G},get s(){return{fps,q:S.q,mode,pos,cell,N:S.N,hdr:S.hdr,ses:eng?.ctx.state,muzik:eng?.muzik||'',mz:eng?.durum}},step,draw,save,start,act,vites};
 $('amac').textContent=AMAC;layout();show('title');requestAnimationFrame(n=>{last=n;frame(n)});

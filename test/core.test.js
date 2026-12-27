@@ -22,9 +22,9 @@ t('bot turları tamamlar, zaman tutarlı, kaza oyunu bitirir',()=>{const all=C.b
     G.p.r=best.r;G.p.x=best.x;G.update(200);if(G.p)G.hard()}
   A.equal(laps,5);A(all.lap>0);while(!G.over){G.p?G.hard():G.update(16)}A(G.over)});
 t('hız sektöre ve piste göre değişir, düşen taşı bozmaz',()=>{const ev=[],G=C.Game({rnd:rng(7),all:C.PIST.map(C.blank),emit:(e,d)=>ev.push([e,d])}),L=G.laps,B=6e4/C.PIST[0].bpm;G.start();A.equal(G.iv,B);
-  const ilk=G.p.y;G.update(Math.ceil(B/8)*8);A.equal(G.p.y,ilk+1);L.add(5);A.equal(L.hiz(),1);L.add(8);A.equal(L.sonraki(),2);L.add(2);A.equal(L.hiz(),2);A.equal(G.iv,B);
-  G.hard();A.equal(G.iv,B/2);L.add(10);A.equal(L.hiz(),4);A.equal(L.sonraki(),2);L.add(10);A.equal(L.p,1);A.equal(L.hiz(),2);A.equal(L.sonraki(),1);A.deepEqual(L.cur,[null,null,null]);
-  A.deepEqual(ev.filter(e=>e[0]==='hiz').map(e=>e[1]),[2,4,2])});
+  const ilk=G.p.y;G.update(Math.ceil(B/8)*8);A.equal(G.p.y,ilk+1);L.add(5);L.add(8);A.equal(L.hiz(),2);A.equal(L.sonraki(),4);L.add(2);A.equal(L.hiz(),4);A.equal(G.iv,B);A.deepEqual([0,1,2].map(i=>L.kad(C.PIST[0].hiz[i],0)),[1,2,3]);A.deepEqual([0,1,2].map(i=>L.kad(C.PIST[1].hiz[i],1)),[2,1,3]);
+  G.hard();A.equal(G.iv,B/4);L.add(10);A.equal(L.hiz(),10);A.equal(L.sonraki(),6);L.add(10);A.equal(L.p,1);A.equal(L.hiz(),6);A.equal(L.sonraki(),2);A.deepEqual(L.cur,[null,null,null]);
+  A.deepEqual(ev.filter(e=>e[0]==='hiz').map(e=>e[1]),[4,10,6])});
 t('her pistin rekoru ayrı',()=>{const all=C.PIST.map(C.blank),L=C.Laps(all,()=>{});L.add(5);const lap=ms=>{for(let i=0;i<30;i++){L.tick(ms);L.add(1)}};lap(100);lap(200);A.equal(Math.round(all[0].lap),3000);A.equal(Math.round(all[1].lap),6000);A.equal(L.last.c,'mor');A.equal(L.p,0);lap(150);A.equal(L.last.c,'yavas');A.equal(Math.round(all[0].lap),3000)});
 const dolu=(G,y,bos=[])=>{for(let x=0;x<10;x++)G.grid[y][x]=bos.includes(x)?null:{k:1,m:0,f:0,o:0}},I=(G,x,y=5)=>{G.p={t:'I',r:1,x:x-2,y}};
 const kur=()=>{const ev=[],G=C.Game({rnd:rng(11),all:C.PIST.map(C.blank),emit:(e,d)=>ev.push([e,d])});G.start();G.laps.add(5);G.v.dol=C.DOLU;return{G,ev,R:C.ROWS}};

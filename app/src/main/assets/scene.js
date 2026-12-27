@@ -32,7 +32,7 @@ const ndc=(x,y)=>[(x*2-css.w)/css.h,1-y*2/css.h];
 let view=[1,0,.5],oy=0;const camera=()=>{oy=by;view=asp>1?[0,-1,Math.min(asp/1.72,cs*9.6)]:[1,0,Math.min(asp/1.14,cs*5.5)]};
 function project(x,y){const[c,s,z]=view;return[(c*x+s*y)*z,(-s*x+c*y)*z+oy]}
 // ---- olaylar
-let t=10,shock=Array.from({length:4},()=>[0,0,-99,0]),si=0,burst=Array.from({length:4},()=>[-99,0,1,0]),bi=0,shake=0,trail=[],vis={x:3,y:0,flash:0,al:1,id:null},boost=0,bos=0;
+let t=10,shock=Array.from({length:4},()=>[0,0,-99,0]),si=0,burst=Array.from({length:4},()=>[-99,0,1,0]),bi=0,shake=0,trail=[],vis={x:3,y:0,flash:0,al:1,id:null},boost=0,bos=0,par=0,cak=0;
 const wx=x=>(x-5)*cs+bx,wy=y=>(y-10)*cs+by,Y=y=>Core.ROWS-1-y;
 const ring=(x,y,s)=>{shock[si++%4]=[x,y,t,s]};
 const on={
@@ -40,7 +40,8 @@ const on={
   drop(G,{n}){const cs_=G.cells(),k=Core.KIND[G.p.t];if(n>1)for(const x of new Set(cs_.map(c=>c[0]))){const ty=Math.min(...cs_.filter(c=>c[0]===x).map(c=>c[1]));trail.push({x,y:Y(ty)+1,h:n,k,a:1})}shake=.55},
   lock(G,{cs:c}){const ys=c.map(p=>Y(p[1])),xs=c.map(p=>p[0]);ring(wx(Math.min(...xs)+1.2),wy(Math.min(...ys)),.6)},
   clear(G,{rows,n}){const m=rows.reduce((a,b)=>a+b)/n;burst[bi++%4]=[t+.04,wy(Y(m)+.5),Math.max(...rows)-Math.min(...rows)+1,0];ring(bx,wy(Y(m)+.5),.9+.35*n);shake=.35+.25*n;boost=Math.min(1,.45+.2*n)},
-  birik(G,{n}){shake=.2+.1*n},vites(G,{on:a,n,rows}){if(a||!n)return;for(let i=0;i<n;i+=4){const r=rows.slice(i,i+4);burst[bi++%4]=[t+.05+i*.02,wy(Y(r[0])-r.length/2+1),r.length,0]}shake=Math.min(2.4,.6+.2*n);boost=1},
+  lap(){par=1},
+  birik(G,{n}){shake=.2+.1*n},vites(G,{on:a,n,rows}){if(a||!n)return;for(let i=0;i<n;i+=4){const r=rows.slice(i,i+4);burst[bi++%4]=[t+.05+i*.02,wy(Y(r[0])-r.length/2+1),r.length,0]}shake=Math.min(2.4,.6+.2*n);boost=1;if(!calm)cak=Math.min(1,.35+n*.07)},
 };
 // ---- çizim
 const use=(o,tg)=>{gl.useProgram(o.p);gl.bindFramebuffer(gl.FRAMEBUFFER,tg?tg.f:null);gl.viewport(0,0,tg?tg.w:W,tg?tg.h:Hh);return o.u};
@@ -56,18 +57,18 @@ function board(G,dead){n=0;
 function mini(type,s,al){const m=Core.ROT[type][0],c=[];m.forEach((r,i)=>r.forEach((v,j)=>v&&c.push([j,i])));const X=c.map(a=>a[0]),Z=c.map(a=>a[1]),ox=(Math.min(...X)+Math.max(...X)+1)/2,oy=(Math.min(...Z)+Math.max(...Z)+1)/2;n=0;for(const p of c)add(5+p[0]-ox,10+oy-p[1]-1,1,1,Core.KIND[type],mask(c,p),.16,al);flush(...ndc(s.x,s.y),s.u*2/css.h,true)}
 function flush(x,y,z,noHalo){const u=P.block.u;gl.bindBuffer(gl.ARRAY_BUFFER,bufB);gl.bufferSubData(gl.ARRAY_BUFFER,0,inst.subarray(0,n*8));gl.uniform4f(u.uBoard,x,y,z,0);for(const hl of noHalo?[0]:[1,0]){gl.uniform1f(u.uHalo,hl);gl.uniform1f(u.uPad,hl?.8:0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n)}}
 function draw(G,dt,v){ // v: {pos,fly,beat,peak,dead,menu}
-  t+=dt;const k=r=>1-Math.exp(-dt*r);shake*=1-k(9);boost*=1-k(1.6);vis.flash*=1-k(8);vis.al+=(1-vis.al)*k(30);trail=trail.filter(a=>(a.a*=1-k(7))>.02);
+  t+=dt;const k=r=>1-Math.exp(-dt*r);shake*=1-k(9);boost*=1-k(1.6);par*=1-k(1.5);cak*=1-k(5);vis.flash*=1-k(8);vis.al+=(1-vis.al)*k(30);trail=trail.filter(a=>(a.a*=1-k(7))>.02);
   if(G.p){vis.x+=(G.p.x-vis.x)*k(55);vis.y+=(G.p.y-vis.y)*k(38)}
   for(const r of G.grid)for(const c of r)if(c){c.f*=1-k(6);if(!G.clear&&c.o>0)c.o=Math.max(0,c.o-dt*(6+9*c.o));else if(c.o<0)c.o=Math.min(0,c.o+dt*(6-9*c.o))}bos+=((G.v?.on?1:0)-bos)*k(10);
   camera();const cS=project(at(v.pos).x,at(v.pos).y),sh=new Float32Array(16),pr=((v.pos%1)+1)%1,px=2/css.h;sh.fill(-99);gl.disable(gl.BLEND);
   let u=use(P.bg,T.s);full();gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  u=use(P.line,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uW,px*1.5);gl.uniform4f(u.uV,...view,oy);gl.uniform1f(u.uCar,pr);gl.uniform1f(u.uFly,v.fly);gl.bindVertexArray(vaoL);gl.drawArrays(gl.TRIANGLE_STRIP,0,(L+1)*2);
+  u=use(P.line,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uW,px*.8);gl.uniform3f(u.uIsik,1-.65*bos,par,0);gl.uniform4f(u.uV,...view,oy);gl.uniform1f(u.uCar,pr);gl.uniform1f(u.uFly,v.fly);gl.bindVertexArray(vaoL);gl.drawArrays(gl.TRIANGLE_STRIP,0,(L+1)*2);
   const D=Hh/css.h,mk=[0,1/3,2/3].map((p,i)=>{const a=at(p);return[...project(a.x,a.y),(i?11:15)*D,0]});mk.push([...cS,(17+boost*5)*D,1]);u=use(P.dot,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform4fv(u.uD,mk.flat());gl.bindVertexArray(vao0);gl.drawArrays(gl.POINTS,0,4);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);u=use(P.part,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uT,t);gl.uniform1f(u.uCell,cs);gl.uniform1f(u.uPx,Hh/260);gl.uniform2f(u.uBy,bx,by);gl.uniform2f(u.uCarS,...cS);gl.uniform4fv(u.uBurst,burst.flat());gl.uniform4fv(u.uShock,sh);gl.bindVertexArray(vaoP);gl.drawArrays(gl.POINTS,0,N);gl.disable(gl.BLEND);
   const X=bx+(calm?0:Math.sin(t*70)*shake*.0015),Yb=by-(calm?0:shake*.006),z=v.menu?1e-4:cs;
-  u=use(P.out,null);tex(u.uTex,0,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform4f(u.uBoard,v.menu?99:X,Yb,z,bos);full();
+  u=use(P.out,null);tex(u.uTex,0,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform4f(u.uBoard,v.menu?99:X,Yb,z,bos);gl.uniform2f(u.uSure,v.sure??0,v.menu?0:cak);full();
   if(v.menu)return;
   u=use(P.block,null);gl.uniform1f(u.uAsp,asp);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vaoB);
   board(G,v.dead);flush(X,Yb,cs);if(G.hold)mini(G.hold,slots.hold,G.used?.35:1);slots.next.forEach((s,i)=>G.queue[i]&&mini(G.queue[i],s,1-i*.12));
 }
-return{on,draw,fit,at,get q(){return q},set q(v){q=v},reset(){trail=[];boost=bos=0},N,LEN,hdr}}
+return{on,draw,fit,at,get q(){return q},set q(v){q=v},reset(){trail=[];boost=bos=par=cak=0},N,LEN,hdr}}

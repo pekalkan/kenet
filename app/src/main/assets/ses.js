@@ -6,8 +6,8 @@ const PARCA={
     kat:[['muzik/d1.mp4',[1.2,1.35,0,0,0]],['muzik/d2.mp4',[0,0,.72,.8,0]],['muzik/d3.mp4',[0,0,0,0,.88]]]},
   derin:{ad:'Kenet Derin',bpm:109.994,beats:168,olcu:4,adim:1/4,nota:[70,73,75,77,80],kok:58.3,f:[3500,7000,14000,14000,20000],
     kat:[['muzik/ezgi.mp4',[.9,.9,.9,.9,1]],['muzik/bas.mp4',[.6,.8,.9,.9,1]],['muzik/davul.mp4',[0,.25,.6,.75,.95]]]}};
-// Giriş ekranının müziği (Kenet Giris, 120 BPM): 'Başla'da kesilir, start ışıkları sessizlikte yanar.
-const GIRIS={dosya:'muzik/giris.mp4',bpm:120,sure:56,guc:.95};
+// Giriş ekranının müziği (Kenet Giris, 120 BPM), doruktan başlar: 'Başla'da kesilir, start ışıkları sessizlikte yanar.
+const GIRIS={dosya:'muzik/giris.mp4',bpm:120,sure:36,guc:1.1};
 const PRE=.5;
 function Ses(ctx){
   const T=()=>ctx.currentTime;
@@ -28,14 +28,15 @@ function Ses(ctx){
     if(cal.k===pk&&cal.gr===grup())return;
     const t=cal.t0+Math.ceil((n+.03-cal.t0)/cal.L)*cal.L;eski=cal;eski.out.gain.setTargetAtTime(0,t-.006,.012);for(const s of eski.src)s.stop(t+.15);cal=calistir(t);duzey(cal.gr>=0?.02:.3,t)}
   // Pist müziğini bırakır; sonraki oyun parçayı baştan başlatır.
-  function dur(){for(const p of[bog.frequency,bogG.gain])p.cancelScheduledValues(0);bog.frequency.value=20000;bogG.gain.value=1;for(const c of[eski,cal])if(c){c.out.gain.cancelScheduledValues(0);c.out.gain.value=0;c.out.disconnect();for(const s of c.src)try{s.stop()}catch{}}cal=eski=null}
+  function dur(){if(yuk){try{yuk.s.stop()}catch{}yuk=null}for(const p of[bog.frequency,bogG.gain])p.cancelScheduledValues(0);bog.frequency.value=20000;bogG.gain.value=1;for(const c of[eski,cal])if(c){c.out.gain.cancelScheduledValues(0);c.out.gain.value=0;c.out.disconnect();for(const s of c.src)try{s.stop()}catch{}}cal=eski=null}
   let gir=null,gbuf=null;
   function giris(ac){if(ac===!!gir||(ac&&(!gbuf||ctx.state!=='running')))return;
     if(ac){dur();const s=ctx.createBufferSource(),g=G(GIRIS.guc,lim),t=T()+.05;s.buffer=gbuf;s.loop=true;s.loopStart=PRE;s.loopEnd=PRE+GIRIS.sure;s.connect(g);s.start(t,PRE);gir={s,g,t}}
     else{const n=T();gir.g.gain.setTargetAtTime(0,n,.07);gir.s.stop(n+.5);gir=null}}
   const cek=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return ctx.decodeAudioData(await r.arrayBuffer())},dene=async f=>{try{await f()}catch(e){console.warn('Müzik dosyası yok',e.message)}};
   const load=()=>ready??=(async()=>{await dene(async()=>{gbuf=await cek(GIRIS.dosya)});for(const k in PARCA)await dene(async()=>{buf[k]=await Promise.all(PARCA[k].kat.map(x=>cek(x[0])))})})();
-  function bogu(ac){const n=T(),c=simdi(),t=ac||!c?n:olcuBasi(n,.15);for(const p of[bog.frequency,bogG.gain])p.cancelScheduledValues(n);bog.frequency.setTargetAtTime(ac?420:20000,t,ac?.12:.03);bogG.gain.setTargetAtTime(ac?.85:1,t,.05)}
+  // Boş vites: müzik derine iner, biriken her satırda biraz açılır; bitince ölçü başında tam güçle döner.
+  function bogu(ac,k=0){const n=T(),c=simdi(),t=ac||!c?n:olcuBasi(n,.15);for(const p of[bog.frequency,bogG.gain])p.cancelScheduledValues(n);bog.frequency.setTargetAtTime(ac?Math.min(3200,300*1.24**k):20000,t,ac?.14:.03);bogG.gain.setTargetAtTime(ac?Math.min(1,.72+k*.03):1,t,.05)}
   // pay: ölçü başı bu kadar az geçtiyse sonrakini bekleme
   const olcuBasi=(n,pay=.02)=>{const c=simdi();return c?c.t0+Math.ceil((n-pay-c.t0)/c.L)*c.L:n};
   const simdi=()=>cal&&T()<cal.t0&&eski?eski:cal;
@@ -45,11 +46,15 @@ function Ses(ctx){
   const dizi=(t,a,v,len)=>a.forEach((i,j)=>vur(t+j*A(),nota(i),v,len));
   // Araba sesleri (motor.js) yalnız start, hız değişimi ve tur sonunda çalar.
   const mot=G(.6,lim),araba=(k,t,a)=>Motor[k](ctx,mot,t,'yumusak',a);
+  let yuk=null;
   const act={isik(t,_,n){araba('gaz',t,n-1)},basla(t){araba('kalkis',t)},gecis(t){araba('gecis',t)},move(t,_,dir){w=Math.max(0,Math.min(7,w+dir));vur(t,nota(w),.13,.13)},rot(t){vur(t,nota(w+2),.15,.17,3)},
     hiz(t,_,y){araba(y>0?'yukari':'asagi',t)},
     // Boş vites: vites düşer, satırlar birikirken nota tırmanır, bitince hepsi birden patlar
-    bosAc(t){araba('asagi',t)},birik(t,_,top){dizi(t,[top,top+2],.2,.35)},
-    bosKapat(t,_,k){araba('yukari',t);if(!k)return;const e=G(0,lim),o=ctx.createOscillator();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(38,t+.35);o.connect(e);e.gain.setValueAtTime(Math.min(.8,.35+k*.05),t);e.gain.exponentialRampToValueAtTime(.001,t+.7);o.start(t);o.stop(t+.72);dizi(t,Array.from({length:Math.min(12,3+k)},(_,i)=>i+2),.19,.6)},
+    bosAc(t){araba('asagi',t);const e=G(0,lim),o=ctx.createOscillator();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(41,t+.9);o.connect(e);e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(.5,t+.04);e.gain.exponentialRampToValueAtTime(.001,t+1.3);o.start(t);o.stop(t+1.35)},
+    birik(t,_,top){dizi(t,[top,top+2,top+4],Math.min(.32,.2+top*.01),.5)},
+    // Bitişe doğru yükselen hava sesi; erken bitirilirse kesilir
+    yuksel(t,_,sn){const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),e=G(0,lim),L=ctx.sampleRate,g=ctx.createBuffer(1,L,L),x=g.getChannelData(0);for(let i=0;i<L;i++)x[i]=Math.random()*2-1;s.buffer=g;s.loop=true;b.type='bandpass';b.Q.value=1.4;b.frequency.setValueAtTime(300,t);b.frequency.exponentialRampToValueAtTime(5200,t+sn);e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(.3,t+sn);s.connect(b).connect(e);s.start(t);s.stop(t+sn+1.6);yuk={s,e}},
+    bosKapat(t,_,k){if(yuk){yuk.e.gain.cancelScheduledValues(t);yuk.e.gain.setTargetAtTime(0,t,.03);yuk.s.stop(t+.3);yuk=null}araba('yukari',t);if(!k)return;const e=G(0,lim),o=ctx.createOscillator();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(38,t+.35);o.connect(e);e.gain.setValueAtTime(Math.min(.95,.45+k*.06),t);e.gain.exponentialRampToValueAtTime(.001,t+.7);o.start(t);o.stop(t+.72);dizi(t,Array.from({length:Math.min(12,3+k)},(_,i)=>i+2),.19,.6)},
     hamle(t,_,s){dizi(t+A()*2,s>1?[5,7,9,10,12]:[5,7,9],.17,.45)},donemez(t){vur(t,nota(-2),.12,.1)},
     drop(t){const e=G(0,fx),o=ctx.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(P().kok,t+.07);o.connect(e);e.gain.setValueAtTime(.42,t);e.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.22)},
     clear(t,_,n=1){for(let i=0;i<2+n;i++)vur(t+i*A(),nota(3+i*(n>3?2:1)),.2,.4)},go(t){[0,5,10].forEach((i,j)=>vur(t+j*A(),nota(i),.2,.5))},
