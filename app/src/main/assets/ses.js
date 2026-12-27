@@ -35,8 +35,9 @@ function Ses(ctx){
     else{const n=T();gir.g.gain.setTargetAtTime(0,n,.07);gir.s.stop(n+.5);gir=null}}
   const cek=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return ctx.decodeAudioData(await r.arrayBuffer())},dene=async f=>{try{await f()}catch(e){console.warn('Müzik dosyası yok',e.message)}};
   const load=()=>ready??=(async()=>{await dene(async()=>{gbuf=await cek(GIRIS.dosya)});for(const k in PARCA)await dene(async()=>{buf[k]=await Promise.all(PARCA[k].kat.map(x=>cek(x[0])))})})();
-  function bogu(ac){const n=T(),c=simdi(),t=ac||!c?n:olcuBasi(n);for(const p of[bog.frequency,bogG.gain])p.cancelScheduledValues(n);bog.frequency.setTargetAtTime(ac?420:20000,t,ac?.12:.03);bogG.gain.setTargetAtTime(ac?.85:1,t,.05)}
-  const olcuBasi=n=>{const c=simdi();return c?c.t0+Math.ceil((n-.02-c.t0)/c.L)*c.L:n};
+  function bogu(ac){const n=T(),c=simdi(),t=ac||!c?n:olcuBasi(n,.15);for(const p of[bog.frequency,bogG.gain])p.cancelScheduledValues(n);bog.frequency.setTargetAtTime(ac?420:20000,t,ac?.12:.03);bogG.gain.setTargetAtTime(ac?.85:1,t,.05)}
+  // pay: ölçü başı bu kadar az geçtiyse sonrakini bekleme
+  const olcuBasi=(n,pay=.02)=>{const c=simdi();return c?c.t0+Math.ceil((n-pay-c.t0)/c.L)*c.L:n};
   const simdi=()=>cal&&T()<cal.t0&&eski?eski:cal;
   const hz=m=>440*2**((m-69)/12),nota=i=>P().nota[((i%5)+5)%5]+12*Math.floor(i/5);
   function vur(t,m,v,len=.22,o=2){const e=G(0,fx),a=ctx.createOscillator(),b=ctx.createOscillator(),h=G(.25,e);a.type='triangle';a.frequency.value=hz(m);b.type='sine';b.frequency.value=hz(m)*o;a.connect(e);b.connect(h);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.003);e.gain.exponentialRampToValueAtTime(.0005,t+len);for(const x of[a,b]){x.start(t);x.stop(t+len+.02)}}

@@ -30,7 +30,7 @@ Five red lights come on, go out, and the pieces start falling. Clear lines to dr
 - **Speed follows the music.** Every track has its own song. Pieces fall in time with its beat, and the pace changes every sector, up or down, together with the music. `›` slow, `››` fast, `›››` very fast.
 - **Every lap is its own track,** with its own pace and its own record. There are two so far.
 - **Live gap** to your record on every line, and an **ideal lap** built from your best sectors.
-- **Neutral gear** ("Boş vites") fills up over 20 lines, once per lap. Pieces hang still and the clock runs at half speed for about 11 seconds. Full lines pile up at the bottom, then all clear at once.
+- **Neutral gear** ("Boş vites") fills up over 20 lines, once per lap. Pieces hang still and the clock runs at half speed for about 11 seconds. Full lines pile up at the bottom, then all clear at once. A sector touched by neutral gear is marked and kept out of sector records and the ideal lap; the lap record still counts.
 - **T-spins, quads, combos, back-to-backs and perfect clears** are called out as you play.
 - **Works offline.** No internet permission, no ads, no accounts, no tracking. The interface is in Turkish.
 
@@ -97,7 +97,7 @@ Beş kırmızı ışık yanar, söner ve taşlar düşmeye başlar. Satır sildi
 - **Hız müziği izler.** Her pistin kendi şarkısı var. Taşlar şarkının vuruşuna göre düşer; hız her sektörde müzikle birlikte artar ya da azalır. `›` yavaş, `››` hızlı, `›››` çok hızlı.
 - **Her tur ayrı bir pisttir;** temposu da rekoru da kendine aittir. Şimdilik iki pist var.
 - Her satırda rekoruna **canlı fark**, en iyi sektörlerinden hesaplanan **ideal tur**.
-- **Boş vites** 20 satırda dolar, turda bir kez kullanılır. Yaklaşık 11 saniye boyunca taşlar asılı kalır, saat yarı hızda akar. Dolan satırlar altta birikir ve hep birden gider.
+- **Boş vites** 20 satırda dolar, turda bir kez kullanılır. Yaklaşık 11 saniye boyunca taşlar asılı kalır, saat yarı hızda akar. Dolan satırlar altta birikir ve hep birden gider. Boş vitesli sektör işaretlenir, sektör rekoruna ve ideal tura girmez; tur rekoru geçerlidir.
 - **T-spin, dörtlü, kombo, arka arkaya zor hamle ve tam temizlik** ekranda yazar.
 - **İnternetsiz çalışır.** İnternet izni, reklam, hesap ve takip yok.
 

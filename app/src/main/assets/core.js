@@ -5,7 +5,7 @@ const WARM=5,SECT=10,LAP=30,DOLU=20;   // DOLU: boş vites kaç satırda dolar
 // Pistler: her tur bir pisttir. hiz = müziğin bir vuruşunda düşen satır, sektör sırasıyla. Rekorlar kimliğe bağlıdır; hız ya da parça değişirse kimlik de değişmeli.
 // vites = boş vitesin süresi (ms): müziğin 8 ve 5 ölçüsü, ikisinde de yaklaşık 11 saniye. Kural değişirse de kimlik değişmeli.
 // ses, ses.js içindeki parçanın adıdır. Pist D 170 BPM'dir, taşlar davulun yarı hızdaki nabzına (85) göre düşer.
-const PIST=[{id:'pistd-124v',ses:'d',bpm:85,hiz:[1,2,4],vites:8*2*6e4/85},{id:'derin-213v',ses:'derin',bpm:109.994,hiz:[2,1,3],vites:5*4*6e4/109.994}];
+const PIST=[{id:'pistd-124b',ses:'d',bpm:85,hiz:[1,2,4],vites:8*2*6e4/85},{id:'derin-213b',ses:'derin',bpm:109.994,hiz:[2,1,3],vites:5*4*6e4/109.994}];
 const stageColors=st=>[null,...[0,1,2,3,4,5,6].map(k=>`hsl(${(st.hue+(k-3)*st.spread+720)%360} 72% 64%)`)];
 const SHAPES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]],
   O:[[1,1],[1,1]],S:[[0,1,1],[1,1,0],[0,0,0]],T:[[0,1,0],[1,1,1],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]]};
@@ -22,7 +22,7 @@ const KIND={I:0,O:1,T:2,S:3,Z:4,J:5,L:6};
 const bugun=()=>({s:[null,null,null],lap:null});
 function Laps(kayit,emit){          // kayit: pist başına kalıcı rekor {s:[ms|null x3],sp:[[..] x3],lap}
   const liste=Array.isArray(kayit)?kayit:[kayit];let all=liste[0];
-  const L={phase:'warm',warm:0,lines:0,t:0,secT:0,lapT:0,cur:[null,null,null],split:[],sesler:liste.map(bugun),p:0,n:0,delta:null,get ses(){return L.sesler[L.p]},get all(){return all}};
+  const L={phase:'warm',warm:0,lines:0,t:0,secT:0,lapT:0,cur:[null,null,null],split:[],sesler:liste.map(bugun),p:0,n:0,delta:null,vites:false,isaret:false,get ses(){return L.sesler[L.p]},get all(){return all}};
   L.hiz=(sek=L.lines/SECT|0,p=L.p)=>L.phase==='warm'?1:PIST[p].hiz[sek];
   L.satir=()=>6e4/PIST[L.p].bpm/L.hiz();   // bir satır düşme süresi, ms
   L.sonraki=()=>{const s=L.lines/SECT|0;return L.phase==='warm'?PIST[L.p].hiz[0]:s<2?L.hiz(s+1):L.hiz(0,(L.p+1)%liste.length)};
@@ -30,6 +30,8 @@ function Laps(kayit,emit){          // kayit: pist başına kalıcı rekor {s:[m
   L.ideal=()=>all.s.every(v=>v!=null)?all.s.reduce((a,b)=>a+b):null;
   L.tick=dt=>{if(L.phase==='fly')L.t+=dt};
   L.lapTime=()=>L.phase==='fly'?L.t-L.lapT:0;
+  // Boş vitesin değdiği sektör işaretlenir: süresi yazılır ama sektör rekoruna, günün iyisine ve ideal tura girmez. Tur rekoru geçerlidir.
+  L.bosVites=ac=>{L.vites=ac;if(ac)L.isaret=true};
   L.add=n=>{
     if(L.phase==='warm'){L.warm+=n;if(L.warm>=WARM){L.phase='fly';L.t=L.secT=L.lapT=0;emit('go')}else emit('warm',WARM-L.warm);return}
     for(let i=0;i<n;i++){
@@ -37,8 +39,8 @@ function Laps(kayit,emit){          // kayit: pist başına kalıcı rekor {s:[m
       L.lines++;const st=L.t-L.secT;L.split.push(st);
       const ref=all.sp[s]?.[L.split.length-1];L.delta=ref==null?null:st-ref;
       if(L.lines%SECT===0){
-        const old=all.s[s],c=rate(st,old,L.ses.s[s]);L.cur[s]={t:st,c,d:old==null?null:st-old};
-        if(c==='mor'){all.s[s]=st;all.sp[s]=L.split}if(L.ses.s[s]==null||st<L.ses.s[s])L.ses.s[s]=st;
+        const old=all.s[s],bos=L.isaret,c=bos?'bos':rate(st,old,L.ses.s[s]);L.cur[s]={t:st,c,d:bos||old==null?null:st-old};L.isaret=L.vites;
+        if(c==='mor'){all.s[s]=st;all.sp[s]=L.split}if(!bos&&(L.ses.s[s]==null||st<L.ses.s[s]))L.ses.s[s]=st;
         L.split=[];L.secT=L.t;emit('sector',{i:s,...L.cur[s]});
         if(L.lines===LAP){const lt=L.t-L.lapT,o=all.lap,lc=rate(lt,o,L.ses.lap);if(lc==='mor')all.lap=lt;if(L.ses.lap==null||lt<L.ses.lap)L.ses.lap=lt;
           L.n++;L.lines=0;L.lapT=L.t;L.last={t:lt,c:lc,d:o==null?null:lt-o,s:[...L.cur]};emit('lap',L.last);if(liste.length>1){L.p=L.n%liste.length;all=liste[L.p];L.cur=[null,null,null];L.delta=null}}
@@ -83,8 +85,8 @@ function Game({rnd=Math.random,all=blank(),emit=()=>{}}={}){
   const say=n=>{const t=laps.n;laps.add(n);if(laps.n!==t)G.v.kul=G.v.on};
   G.vitesHazir=()=>!G.over&&!G.v.on&&!G.v.kul&&G.v.dol>=DOLU&&laps.phase==='fly';
   // ek: süre dolduktan sonra ölçü başını beklemek için tanınan en uzun pay; bu payda saat normal akar
-  G.vitesAc=(ek=0)=>{if(!G.vitesHazir())return false;Object.assign(G.v,{on:true,kul:true,dol:0,n:0,t:0,sure:PIST[laps.p].vites,ek});G.fall=G.lockT=0;emit('vites',{on:true});return true};
-  G.vitesKapat=()=>{const v=G.v;if(!v.on)return;v.on=false;const n=v.n,rows=Array.from({length:n},(_,i)=>ROWS-n+i);v.n=0;G.fall=G.lockT=0;if(G.p)G.iv=laps.satir();if(n)G.clear={rows,t:0,d:CLEAR*1.8,z:true};emit('vites',{on:false,n,rows})};
+  G.vitesAc=(ek=0)=>{if(!G.vitesHazir())return false;Object.assign(G.v,{on:true,kul:true,dol:0,n:0,t:0,sure:PIST[laps.p].vites,ek});G.fall=G.lockT=0;laps.bosVites(true);emit('vites',{on:true});return true};
+  G.vitesKapat=()=>{const v=G.v;if(!v.on)return;v.on=false;laps.bosVites(false);const n=v.n,rows=Array.from({length:n},(_,i)=>ROWS-n+i);v.n=0;G.fall=G.lockT=0;if(G.p)G.iv=laps.satir();if(n)G.clear={rows,t:0,d:CLEAR*1.8,z:true};emit('vites',{on:false,n,rows})};
   function finish(){const rows=G.clear.rows;G.clear=null;for(const y of rows){G.grid[y-1]?.forEach(c=>c&&(c.m&=~4));G.grid[y+1]?.forEach(c=>c&&(c.m&=~8))}
     for(const y of rows){G.grid.splice(y,1);G.grid.unshift(Array(COLS).fill(null));for(let j=1;j<=y;j++)G.grid[j].forEach(c=>c&&(c.o+=1))}emit('cleared',rows);if(G.p){if(!fits(G.p))G.p.y+=rows.length}else spawn()}
   G.update=dt=>{if(G.over)return;while(dt>0&&!G.over){const d=Math.min(dt,8);dt-=d;step(d)}};

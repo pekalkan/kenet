@@ -43,7 +43,7 @@ function emit(e,d){
   else if(e==='birik'){hamle(d.top+' satır');snd('birik',d.top,true);buzz(18)}
   else if(e==='vites'){eng?.bogu(d.on);if(d.on){snd('bosAc');toast('Boş vites','Süre yarı hızda');buzz([15,30,15])}else{snd('bosKapat',d.n,true);if(d.n)hamle(d.n+' satır birden');buzz(d.n?[30,30,70]:15)}}
   else if(e==='go'){toast('Süre başladı');snd('go',0,true);since=0}
-  else if(e==='sector'){toast(`S${d.i+1} ${fmt(d.t)}`,d.d==null?'İlk zaman':`${NAME[d.c]} ${dlt(d.d)}`,d.c);if(d.c==='mor'&&d.d!=null)snd('sector',d.c,true);persist()}
+  else if(e==='sector'){toast(`S${d.i+1} ${fmt(d.t)}`,d.c==='bos'?'Boş vitesli, rekora girmez':d.d==null?'İlk zaman':`${NAME[d.c]} ${dlt(d.d)}`,d.c);if(d.c==='mor'&&d.d!=null)snd('sector',d.c,true);persist()}
   else if(e==='lap'){turSonu=true;snd('gecis');done.push(d);setTimeout(()=>mode==='play'&&toast(`Tur ${fmt(d.t)}`,d.d==null?'İlk tur':`${NAME[d.c]} ${dlt(d.d)}`,d.c),1500);buzz([30,40,60]);persist()}
   else if(e==='hiz'){if(d!==hizSon&&!turSonu)snd('hiz',d-hizSon,true);turSonu=false;hizSon=d}
   else if(e==='over'){audio(false);buzz([40,60,90]);const l=G.laps;$('overT').textContent='Kaza';$('overP').textContent=done.length?`${done.length} tur tamamladın. En hızlısı ${fmt(Math.min(...done.map(d=>d.t)))}.`:l.phase==='warm'?'Isınma turunda yığın tepeye ulaştı.':`Turun ${l.lines}. satırında yığın tepeye ulaştı.`;recs($('overRecs'),l.all,l.p);show('over')}
@@ -54,7 +54,7 @@ function start(){done=[];clearTimeout(toastT);$('toast').classList.remove('on');
 const ISIK=260;function isikAdim(ms){isikT+=ms;const n=Math.min(5,isikT/ISIK|0);if(n!==isikN){isikN=n;isik(n);snd('isik',n);buzz(12)}if(isikT>=isikSon){isik(0);show('play');snd('basla');buzz(30);G.start();if(document.hidden)pause()}}
 // Boş vites: aynı tuş açar ve erken bitirir. Süre dolunca bitiş, müziğin ölçü başını bekler.
 let vitesT=0,vitesK=1e9;
-function vitesSon(){if(!G.v.on||G.v.t<G.v.sure)return;const k=running()?eng.kalan():0;if(k<18||k>vitesK)G.vitesKapat();vitesK=k}
+function vitesSon(){if(!G.v.on||G.v.t<G.v.sure)return;const k=running()?eng.kalan():0;if(k<30||k>vitesK)G.vitesKapat();vitesK=k}
 function vites(){if(mode!=='play'||!G)return;const n=performance.now();if(G.v.on){if(n-vitesT>600)G.vitesKapat()}else if(G.vitesHazir()){vitesT=n;vitesK=1e9;G.vitesAc(3000)}else snd('donemez')}
 const pause=()=>{if(mode==='play'){show('pause');audio(false)}},resume=()=>{show('play');audio(true)};
 const sndUI=()=>{$('snd2').textContent='Ses: '+(save.snd?'açık':'kapalı');$('snd').classList.toggle('kapali',!save.snd);$('snd').setAttribute('aria-label',save.snd?'Sesi kapat':'Sesi aç')};const togSnd=()=>{save.snd=!save.snd;persist();sndUI();if(!save.snd)audio(false);else if(mode==='title'||mode==='help')audio(true)};sndUI();
@@ -88,7 +88,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 const HIZ=['','yavaş','hızlı','çok hızlı'],kad=h=>Math.min(3,h);const put=(el,s)=>{if(el.textContent!==s)el.textContent=s};
 function hud(){const L=G.laps,A=L.all,cur=L.lines/Core.SECT|0,warm=L.phase==='warm',kal=Core.SECT-L.lines%Core.SECT,son=L.sonraki();
   $('sub').classList.toggle('uyari',!warm&&kal<=3&&son!==L.hiz());put($('lap'),warm?'Isınma':fmt(L.lapTime()));put($('sub'),warm?`${Math.max(0,Core.WARM-L.warm)} satır kaldı`:kal<=3&&son!==L.hiz()?`${kal} satır sonra ${HIZ[kad(son)]}`:`Pist ${L.p+1}, ${kal} satır`);
-  secEl.forEach((o,i)=>{const live=!warm&&i===cur,r=!live&&L.cur[i];const cls='sec num'+(live?' now':r?' '+r.c:'');if(o.e.className!==cls)o.e.className=cls;put(o.h,'›'.repeat(kad(Core.PIST[L.p].hiz[i])));put(o.t,live?fmt(L.t-L.secT):r?fmt(r.t):A.s[i]==null?'':fmt(A.s[i]));put(o.d,live?(L.split.length?dlt(L.delta):''):r?dlt(r.d)||'ilk zaman':A.s[i]==null?'':'rekor')});
+  secEl.forEach((o,i)=>{const live=!warm&&i===cur,r=!live&&L.cur[i];const cls='sec num'+(live?' now':r?' '+r.c:'');if(o.e.className!==cls)o.e.className=cls;put(o.h,'›'.repeat(kad(Core.PIST[L.p].hiz[i])));put(o.t,live?fmt(L.t-L.secT):r?fmt(r.t):A.s[i]==null?'':fmt(A.s[i]));put(o.d,live?(L.isaret?'boş vites':L.split.length?dlt(L.delta):''):r?r.c==='bos'?'boş vites':dlt(r.d)||'ilk zaman':A.s[i]==null?'':'rekor')});
   put($('best'),fmt(A.lap));put($('ideal'),fmt(L.ideal()));
   const v=G.v,hz=G.vitesHazir(),b=$('vites');$('dol').style.transform=`scaleX(${v.on?Math.max(0,1-v.t/v.sure):v.dol/Core.DOLU})`;$('dol').classList.toggle('hazir',hz||v.on);$('lap').classList.toggle('yarim',v.on&&v.t<v.sure);
   if(b.hidden===(hz||v.on)){b.hidden=!b.hidden;$('idealK').hidden=!b.hidden;if(hz)hamle('Boş vites hazır')}put(b,v.on?`Bitir ${Math.max(1,Math.ceil((v.sure-v.t)/1000))}`:'Boş vites')}
