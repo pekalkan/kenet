@@ -4,10 +4,13 @@ t('sektör zamanları, taşan satır ve renkler',()=>{const all=C.blank(),ev=[],
   L.add(4);A.equal(L.phase,'warm');L.add(1);A.equal(L.phase,'fly');
   const lap=ms=>{for(let i=0;i<30;i++){L.tick(ms[i/10|0]/10);L.add(1)}};
   lap([1000,2000,3000]);A.deepEqual(all.s.map(Math.round),[1000,2000,3000]);A.equal(Math.round(all.lap),6000);A(ev.filter(e=>e[0]==='sector').every(e=>e[1].c==='mor'&&e[1].d===null));
-  ev.length=0;lap([900,2500,3000.5]);let s=ev.filter(e=>e[0]==='sector').map(e=>e[1]);A.deepEqual(s.map(x=>x.c),['mor','sari','sari']);A.equal(Math.round(s[0].d),-100);A.equal(Math.round(s[1].d),500);
-  A.equal(Math.round(L.ideal()),5900);A.equal(Math.round(all.lap),6000);A.equal(L.last.c,'sari')});
-t('yeni oturumda rekor değil ama günün iyisi yeşil',()=>{const all={s:[500,500,500],sp:[Array(10).fill(1),null,null],lap:1500},ev=[];const L=C.Laps(all,(e,d)=>ev.push([e,d]));L.add(5);L.tick(700);L.add(4);A.equal(Math.round(L.delta),699);L.add(4);L.add(4);
-  A.equal(ev.find(e=>e[0]==='sector')[1].c,'yesil');A.equal(L.lines,12);A.equal(L.split.length,2);A.equal(all.s[0],500)});
+  ev.length=0;lap([900,2500,3000.5]);let s=ev.filter(e=>e[0]==='sector').map(e=>e[1]);A.deepEqual(s.map(x=>x.c),['mor','yavas','yavas']);A.equal(Math.round(s[0].d),-100);A.equal(Math.round(s[1].d),500);
+  A.equal(Math.round(L.ideal()),5900);A.equal(Math.round(all.lap),6000);A.equal(L.last.c,'yavas')});
+t('taşan satır sonraki sektöre yazılır, yavaş sektör rekoru bozmaz',()=>{const all={s:[500,500,500],lap:1500},ev=[];const L=C.Laps(all,(e,d)=>ev.push([e,d]));L.add(5);L.tick(700);L.add(4);L.add(4);L.add(4);
+  A.equal(ev.find(e=>e[0]==='sector')[1].c,'yavas');A.equal(L.lines,12);A.equal(all.s[0],500)});
+t('bölüm 60 satırda biter, süre durur, rekor işlenir',()=>{const rekor={t:null},all=C.PIST.map(C.blank);for(const[ms,c,d]of[[1000,'mor',null],[1100,'yavas',600],[900,'mor',-600]]){const ev=[],G=C.Game({rnd:rng(6),all,tur:C.BOLUM.tur,rekor,emit:(e,x)=>ev.push([e,x])}),L=G.laps;G.start();L.add(5);A.equal(L.kalan(),60);
+  for(let i=0;i<6;i++){L.tick(ms);L.add(i===5?14:10)}A(L.bitti);A.equal(L.kalan(),0);A.equal(L.turlar.length,2);A.equal(L.p,1);const b=ev.filter(e=>e[0]==='bitis');A.equal(b.length,1);A.equal(b[0][1].c,c);A.equal(b[0][1].d,d);const t=L.t;L.tick(500);L.add(3);A.equal(L.t,t);A.equal(t,ms*6)}
+  A.equal(rekor.t,5400)});
 t('T-spin üçlü tekmesi',()=>{const G=C.Game({rnd:rng(3)}),R=C.ROWS,ev=[];const g=G.grid;const X={k:0,m:0,f:0,o:0};
   // klasik TST yuvası: sütun 3 dik kanal, üstte çıkıntı
   for(let y=R-3;y<R;y++)for(let x=0;x<10;x++)if(x!==3)g[y][x]={...X};g[R-2][4]=null;g[R-4][2]=null;g[R-5][2]={...X};g[R-4][3]=null;
@@ -22,7 +25,7 @@ t('hız sektöre ve piste göre değişir, düşen taşı bozmaz',()=>{const ev=
   const ilk=G.p.y;G.update(Math.ceil(B/8)*8);A.equal(G.p.y,ilk+1);L.add(5);A.equal(L.hiz(),1);L.add(8);A.equal(L.sonraki(),2);L.add(2);A.equal(L.hiz(),2);A.equal(G.iv,B);
   G.hard();A.equal(G.iv,B/2);L.add(10);A.equal(L.hiz(),4);A.equal(L.sonraki(),2);L.add(10);A.equal(L.p,1);A.equal(L.hiz(),2);A.equal(L.sonraki(),1);A.deepEqual(L.cur,[null,null,null]);
   A.deepEqual(ev.filter(e=>e[0]==='hiz').map(e=>e[1]),[2,4,2])});
-t('her pistin rekoru ayrı',()=>{const all=C.PIST.map(C.blank),L=C.Laps(all,()=>{});L.add(5);const lap=ms=>{for(let i=0;i<30;i++){L.tick(ms);L.add(1)}};lap(100);lap(200);A.equal(Math.round(all[0].lap),3000);A.equal(Math.round(all[1].lap),6000);A.equal(L.last.c,'mor');A.equal(L.p,0);lap(150);A.equal(L.last.c,'sari');A.equal(Math.round(all[0].lap),3000);A.equal(Math.round(L.sesler[1].lap),6000)});
+t('her pistin rekoru ayrı',()=>{const all=C.PIST.map(C.blank),L=C.Laps(all,()=>{});L.add(5);const lap=ms=>{for(let i=0;i<30;i++){L.tick(ms);L.add(1)}};lap(100);lap(200);A.equal(Math.round(all[0].lap),3000);A.equal(Math.round(all[1].lap),6000);A.equal(L.last.c,'mor');A.equal(L.p,0);lap(150);A.equal(L.last.c,'yavas');A.equal(Math.round(all[0].lap),3000)});
 const dolu=(G,y,bos=[])=>{for(let x=0;x<10;x++)G.grid[y][x]=bos.includes(x)?null:{k:1,m:0,f:0,o:0}},I=(G,x,y=5)=>{G.p={t:'I',r:1,x:x-2,y}};
 const kur=()=>{const ev=[],G=C.Game({rnd:rng(11),all:C.PIST.map(C.blank),emit:(e,d)=>ev.push([e,d])});G.start();G.laps.add(5);G.v.dol=C.DOLU;return{G,ev,R:C.ROWS}};
 t('boş vites: taş asılı kalır, saat yarı hızda akar, süresi dolunca biter',()=>{const{G,ev}=kur(),S=C.PIST[0].vites;A(G.vitesAc(400));A(!G.vitesAc());const y=G.p.y,t0=G.laps.t;G.update(4000);A.equal(G.p.y,y);A(Math.abs(G.laps.t-t0-2000)<9);
@@ -38,8 +41,10 @@ t('boş vites: turda bir hak, ısınmada yok, sınırı geçince yeni tur da har
   G.laps.lines=29;G.vitesAc();A.equal(G.laps.n,1);bir();A.equal(G.laps.n,2);G.vitesKapat();G.update(400);G.v.dol=C.DOLU;A(!G.vitesHazir())});
 t('boş vites: değdiği sektör işaretlenir, sektör rekoruna girmez, tur rekoru geçer, gösterge taşınır',()=>{const all=C.PIST.map(C.blank),ev=[],G=C.Game({rnd:rng(4),all,emit:(e,d)=>ev.push([e,d])}),L=G.laps;G.start();L.add(5);
   const sek=()=>ev.filter(e=>e[0]==='sector').map(e=>e[1].c);G.v.dol=C.DOLU;L.tick(1000);L.add(5);G.vitesAc();L.tick(500);L.add(5);L.add(2);G.vitesKapat();L.tick(1000);L.add(8);L.tick(2000);L.add(10);
-  A.deepEqual(sek(),['bos','bos','mor']);A.deepEqual(all[0].s.map(v=>v&&Math.round(v)),[null,null,2000]);A.equal(L.sesler[0].s[0],null);A.equal(Math.round(all[0].lap),4500);A.equal(L.last.c,'mor');
+  A.deepEqual(sek(),['bos','bos','mor']);A.deepEqual(all[0].s.map(v=>v&&Math.round(v)),[null,null,2000]);A.equal(L.turlar.length,1);A.equal(Math.round(all[0].lap),4500);A.equal(L.last.c,'mor');
   G.v.dol=C.DOLU;L.tick(900);L.add(30);A.equal(L.p,0);A.equal(L.ideal(),null);A.equal(G.v.dol,C.DOLU);for(let i=0;i<3;i++){L.tick(1000);L.add(10)}A.deepEqual(sek().slice(-3),['mor','mor','mor']);A.deepEqual(all[0].s.map(Math.round),[1000,1000,1000])});
+t('bölüm boş viteste biterse satırlar patlar, yeni taş gelmez',()=>{for(const bos of[true,false]){const ev=[],G=C.Game({rnd:rng(8),all:C.PIST.map(C.blank),tur:1,emit:(e,d)=>ev.push(e)}),R=C.ROWS;G.start();G.laps.add(5);G.laps.add(28);G.v.dol=C.DOLU;if(bos)A(G.vitesAc());for(let i=1;i<5;i++)dolu(G,R-i,[9]);I(G,9);G.hard();
+  A(G.laps.bitti);A(!G.v.on);A(G.clear);A.equal(G.p,null);G.update(2000);A.equal(G.clear,null);A.equal(G.p,null);A(!G.over);A(!G.vitesHazir());G.hard();G.rotate(1);G.doHold();G.update(500);A.equal(G.p,null);A(G.grid.every(r=>r.every(c=>!c)))}});
 t('kombo, arka arkaya ve tam temizlik',()=>{const{G,ev,R}=kur();const h=()=>ev.filter(e=>e[0]==='hamle').at(-1)[1];for(let k=0;k<2;k++){for(let i=1;i<5;i++)dolu(G,R-i,[9]);I(G,9);G.hard();A.equal(h().n,4);A.equal(h().kombo,k+1);A.equal(h().b2b,k>0);A(h().tam);G.update(200)}
   dolu(G,R-1,[9]);I(G,9);G.hard();A(!h().b2b);A(!h().tam);A.equal(h().kombo,3);G.update(200);G.p={t:'O',r:0,x:0,y:5};G.hard();A.equal(G.kombo,0)});
 t('180 derece döndürme',()=>{const{G}=kur();for(const k of'IJLSTZ'){G.p={t:k,r:0,x:3,y:8};A(G.rotate(2));A.equal(G.p.r,2);A.equal(G.p.x,3);A(G.rotate(2));A.equal(G.p.r,0)}G.p={t:'O',r:0,x:4,y:8};A(!G.rotate(2))});

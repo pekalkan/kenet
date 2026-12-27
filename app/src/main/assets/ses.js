@@ -53,7 +53,7 @@ function Ses(ctx){
     hamle(t,_,s){dizi(t+A()*2,s>1?[5,7,9,10,12]:[5,7,9],.17,.45)},donemez(t){vur(t,nota(-2),.12,.1)},
     drop(t){const e=G(0,fx),o=ctx.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(P().kok,t+.07);o.connect(e);e.gain.setValueAtTime(.42,t);e.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.22)},
     clear(t,_,n=1){for(let i=0;i<2+n;i++)vur(t+i*A(),nota(3+i*(n>3?2:1)),.2,.4)},go(t){[0,5,10].forEach((i,j)=>vur(t+j*A(),nota(i),.2,.5))},
-    sector(t,_,c){(c==='mor'?[0,2,4,5,7,10]:c==='yesil'?[0,2,5,7]:[2,0]).forEach((i,j)=>vur(t+j*A(),nota(i+3),.2,.55))}};
+    sector(t,_,c){(c==='mor'?[0,2,4,5,7,10]:[0,2,5,7]).forEach((i,j)=>vur(t+j*A(),nota(i+3),.2,.55))}};
   return{ctx,load,act,tik,dur,giris,bogu,kalan(){const n=T();return simdi()?Math.max(0,(olcuBasi(n)-n)*1000):0},cikis:lim,setStage(k,i){if(k!==pk){pk=k;eko()}st=i;if(cal&&cal.k===pk&&cal.gr===grup())duzey(.35)},get muzik(){return simdi()?PARCA[simdi().k].ad:''},get durum(){return{parca:cal?.k,bolum:cal?.gr,st,bekliyor:!!cal&&T()<cal.t0,giris:!!gir,bogu:Math.round(bog.frequency.value),olcu:cal?+(((T()-cal.t0)/cal.L)%1).toFixed(3):null}},
     phase(){if(gir)return Math.max(0,(T()-gir.t)*GIRIS.bpm/60)%1;const c=simdi();return c?Math.max(0,(T()-c.t0)/c.B)%1:null},
     grid(){const n=T()+.004,c=simdi();return c&&n>=c.t0?c.t0+Math.ceil((n-c.t0)/c.A)*c.A:n}}

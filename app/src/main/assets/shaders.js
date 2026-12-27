@@ -3,10 +3,10 @@ const SHOCK=`uniform vec4 uShock[4];uniform float uT;
 vec2 push(vec2 p){vec2 o=vec2(0);for(int i=0;i<4;i++){float age=uT-uShock[i].z;if(age<0.||age>3.)continue;vec2 d=p-uShock[i].xy;float l=length(d)+1e-3,r=age*.95;o+=d/l*exp(-(l-r)*(l-r)*150.)*exp(-age*1.7)*uShock[i].w;}return o;}`;
 const QUAD=H+`out vec2 v;void main(){v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0,1);}`;
 const FS_BG=H+`out vec4 o;void main(){o=vec4(0,0,0,1);}`;
-// pist: tek, düz bir çizgi. aL = yer, normal yönü, ilerleme
+// pist: tek, düz bir çizgi; geçilen yol yeşile döner. aL = yer, normal yönü, ilerleme
 const VS_L=H+`layout(location=0)in vec4 aL;layout(location=1)in float aP;uniform float uAsp,uW;uniform vec4 uV;out float vS,vP;
 void main(){float s=gl_VertexID%2==0?1.:-1.;vec2 q=mat2(uV.x,-uV.y,uV.y,uV.x)*aL.xy*uV.z+vec2(0.,uV.w),n=mat2(uV.x,-uV.y,uV.y,uV.x)*aL.zw;q+=n*s*uW*2.;vS=s*2.;vP=aP;gl_Position=vec4(q.x/uAsp,q.y,0,1);}`;
-const FS_L=H+`in float vS,vP;out vec4 o;uniform float uCar,uFly;void main(){float w=fwidth(vS),a=smoothstep(1.+w*.5,1.-w*.5,abs(vS));o=vec4(vec3(mix(.135,.31,uFly*step(vP,uCar)))*a,a);}`;
+const FS_L=H+`in float vS,vP;out vec4 o;uniform float uCar,uFly;void main(){float w=fwidth(vS),a=smoothstep(1.+w*.5,1.-w*.5,abs(vS));o=vec4(mix(vec3(.135),vec3(.175,.66,.365),uFly*step(vP,uCar))*a,a);}`;
 const VS_D=H+`uniform vec4 uD[4];uniform float uAsp;out float vK;void main(){vec4 d=uD[gl_VertexID];vK=d.w;gl_Position=vec4(d.x/uAsp,d.y,0,1);gl_PointSize=d.z;}`;
 const FS_D=H+`in float vK;out vec4 o;void main(){float d=length(gl_PointCoord*2.-1.),w=fwidth(d),a=smoothstep(1.,1.-w*1.5,d),in_=smoothstep(.64+w,.64-w,d);vec3 c=vK>.5?vec3(.91,.082,.047)*in_:mix(vec3(.42),vec3(0),in_);o=vec4(c*a,a);}`;
 const VS_P=H+`layout(location=0)in vec4 aR;layout(location=1)in float aK;uniform float uAsp,uPx,uBeat,uCell;uniform vec4 uBurst[4];uniform vec2 uCarS,uBy;${SHOCK}

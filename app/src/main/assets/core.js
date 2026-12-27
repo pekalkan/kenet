@@ -6,6 +6,8 @@ const WARM=5,SECT=10,LAP=30,DOLU=20;   // DOLU: boş vites kaç satırda dolar
 // vites = boş vitesin süresi (ms): müziğin 8 ve 5 ölçüsü, ikisinde de yaklaşık 11 saniye. Kural değişirse de kimlik değişmeli.
 // ses, ses.js içindeki parçanın adıdır. Pist D 170 BPM'dir, taşlar davulun yarı hızdaki nabzına (85) göre düşer.
 const PIST=[{id:'pistd-124b',ses:'d',bpm:85,hiz:[1,2,4],vites:8*2*6e4/85},{id:'derin-213b',ses:'derin',bpm:109.994,hiz:[2,1,3],vites:5*4*6e4/109.994}];
+// Bölüm: 2 tur, her tur bir pist ve bir parça. Amaç, 60 satırı en kısa sürede silmek. Tur sayısı ya da pistler değişirse kimlik de değişmeli.
+const BOLUM={id:'b1-60',tur:2};
 const stageColors=st=>[null,...[0,1,2,3,4,5,6].map(k=>`hsl(${(st.hue+(k-3)*st.spread+720)%360} 72% 64%)`)];
 const SHAPES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]],
   O:[[1,1],[1,1]],S:[[0,1,1],[1,1,0],[0,0,0]],T:[[0,1,0],[1,1,1],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]]};
@@ -19,46 +21,48 @@ const KI={'01':[[0,0],[-2,0],[1,0],[-2,-1],[1,2]],'10':[[0,0],[2,0],[-1,0],[2,1]
 // 180 derece: SRS+ tekmeleri
 const K2={'02':[[0,0],[0,1],[1,1],[-1,1],[1,0],[-1,0]],'20':[[0,0],[0,-1],[-1,-1],[1,-1],[-1,0],[1,0]],'13':[[0,0],[1,0],[1,2],[1,1],[0,2],[0,1]],'31':[[0,0],[-1,0],[-1,2],[-1,1],[0,2],[0,1]]};
 const KIND={I:0,O:1,T:2,S:3,Z:4,J:5,L:6};
-const bugun=()=>({s:[null,null,null],lap:null});
-function Laps(kayit,emit){          // kayit: pist başına kalıcı rekor {s:[ms|null x3],sp:[[..] x3],lap}
+function Laps(kayit,emit,tur=Infinity,rekor={t:null}){   // kayit: pist başına kalıcı rekor {s:[ms|null x3],lap}; rekor: bölümün en iyi süresi
   const liste=Array.isArray(kayit)?kayit:[kayit];let all=liste[0];
-  const L={phase:'warm',warm:0,lines:0,t:0,secT:0,lapT:0,cur:[null,null,null],split:[],sesler:liste.map(bugun),p:0,n:0,delta:null,vites:false,isaret:false,get ses(){return L.sesler[L.p]},get all(){return all}};
+  const L={phase:'warm',warm:0,lines:0,t:0,secT:0,lapT:0,cur:[null,null,null],turlar:[],p:0,n:0,bitti:false,vites:false,isaret:false,get all(){return all}};
   L.hiz=(sek=L.lines/SECT|0,p=L.p)=>L.phase==='warm'?1:PIST[p].hiz[sek];
   L.satir=()=>6e4/PIST[L.p].bpm/L.hiz();   // bir satır düşme süresi, ms
   L.sonraki=()=>{const s=L.lines/SECT|0;return L.phase==='warm'?PIST[L.p].hiz[0]:s<2?L.hiz(s+1):L.hiz(0,(L.p+1)%liste.length)};
-  const rate=(t,best,ses)=>best==null||t<best?'mor':ses==null||t<ses?'yesil':'sari';
-  L.ideal=()=>all.s.every(v=>v!=null)?all.s.reduce((a,b)=>a+b):null;
+  const rate=(t,best)=>best==null||t<best?'mor':'yavas';
+  L.ideal=()=>{const s=liste.flatMap(a=>a.s);return s.every(v=>v!=null)?s.reduce((a,b)=>a+b):null};   // bölümün en iyi sektörlerinin toplamı
+  L.toplam=tur*LAP;L.kalan=()=>L.bitti?0:L.toplam-L.n*LAP-L.lines;
   L.tick=dt=>{if(L.phase==='fly')L.t+=dt};
   L.lapTime=()=>L.phase==='fly'?L.t-L.lapT:0;
-  // Boş vitesin değdiği sektör işaretlenir: süresi yazılır ama sektör rekoruna, günün iyisine ve ideal tura girmez. Tur rekoru geçerlidir.
+  // Boş vitesin değdiği sektör işaretlenir: süresi yazılır ama sektör rekoruna ve ideal süreye girmez. Tur rekoru geçerlidir.
   L.bosVites=ac=>{L.vites=ac;if(ac)L.isaret=true};
   L.add=n=>{
     if(L.phase==='warm'){L.warm+=n;if(L.warm>=WARM){L.phase='fly';L.t=L.secT=L.lapT=0;emit('go')}else emit('warm',WARM-L.warm);return}
-    for(let i=0;i<n;i++){
+    for(let i=0;i<n&&!L.bitti;i++){
       const s=L.lines/SECT|0;if(L.lines===0)L.cur=[null,null,null];
-      L.lines++;const st=L.t-L.secT;L.split.push(st);
-      const ref=all.sp[s]?.[L.split.length-1];L.delta=ref==null?null:st-ref;
+      L.lines++;const st=L.t-L.secT;
+
       if(L.lines%SECT===0){
-        const old=all.s[s],bos=L.isaret,c=bos?'bos':rate(st,old,L.ses.s[s]);L.cur[s]={t:st,c,d:bos||old==null?null:st-old};L.isaret=L.vites;
-        if(c==='mor'){all.s[s]=st;all.sp[s]=L.split}if(!bos&&(L.ses.s[s]==null||st<L.ses.s[s]))L.ses.s[s]=st;
-        L.split=[];L.secT=L.t;emit('sector',{i:s,...L.cur[s]});
-        if(L.lines===LAP){const lt=L.t-L.lapT,o=all.lap,lc=rate(lt,o,L.ses.lap);if(lc==='mor')all.lap=lt;if(L.ses.lap==null||lt<L.ses.lap)L.ses.lap=lt;
-          L.n++;L.lines=0;L.lapT=L.t;L.last={t:lt,c:lc,d:o==null?null:lt-o,s:[...L.cur]};emit('lap',L.last);if(liste.length>1){L.p=L.n%liste.length;all=liste[L.p];L.cur=[null,null,null];L.delta=null}}
+        const old=all.s[s],bos=L.isaret,c=bos?'bos':rate(st,old);L.cur[s]={t:st,c,d:bos||old==null?null:st-old};L.isaret=L.vites;
+        if(c==='mor')all.s[s]=st;
+        L.secT=L.t;emit('sector',{i:s,...L.cur[s]});
+        if(L.lines===LAP){const lt=L.t-L.lapT,o=all.lap,lc=rate(lt,o);if(lc==='mor')all.lap=lt;
+          L.n++;L.lines=0;L.lapT=L.t;L.last={t:lt,c:lc,d:o==null?null:lt-o,s:[...L.cur]};L.turlar.push(L.last);
+          if(L.n>=tur){L.bitti=true;L.phase='bitti';const o=rekor.t,c=rate(L.t,o);if(c==='mor')rekor.t=L.t;emit('lap',L.last);emit('bitis',{t:L.t,c,d:o==null?null:L.t-o});return}
+          emit('lap',L.last);if(liste.length>1){L.p=L.n%liste.length;all=liste[L.p];L.cur=[null,null,null]}}
         emit('hiz',L.hiz())
       }else emit('line')
     }};
   return L}
-const blank=()=>({s:[null,null,null],sp:[null,null,null],lap:null});
-function Game({rnd=Math.random,all=blank(),emit=()=>{}}={}){
+const blank=()=>({s:[null,null,null],lap:null});
+function Game({rnd=Math.random,all=blank(),emit=()=>{},tur,rekor}={}){
   const G={grid:Array.from({length:ROWS},()=>Array(COLS).fill(null)),queue:[],bag:[],p:null,hold:null,used:false,over:false,clear:null,held:0,das:0,rep:0,soft:false,fall:0,lockT:0,resets:0,low:0,lastRot:false,kick:0,pre:0,preHold:false,b2b:false,kombo:0,
     v:{dol:0,on:false,kul:false,n:0,t:0,sure:0,ek:0}};   // v: boş vites. n = altta bekleyen satır
-  const laps=G.laps=Laps(all,emit);
+  const laps=G.laps=Laps(all,emit,tur,rekor);
   const next=()=>{while(G.queue.length<6){if(!G.bag.length){const b=Object.keys(SHAPES);for(let i=b.length-1;i>0;i--){const j=rnd()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}G.bag=b}G.queue.push(G.bag.shift())}return G.queue.shift()};
   const cells=G.cells=(p=G.p,r=p.r,x=p.x,y=p.y)=>{const o=[],m=ROT[p.t][r];for(let i=0;i<m.length;i++)for(let j=0;j<m.length;j++)if(m[i][j])o.push([x+j,y+i]);return o};
   const fits=G.fits=(p,r=p.r,x=p.x,y=p.y)=>cells(p,r,x,y).every(([a,b])=>a>=0&&a<COLS&&b<ROWS&&(b<0||!G.grid[b][a]));
   const ground=G.ground=()=>!!G.p&&!fits(G.p,G.p.r,G.p.x,G.p.y+1);
   const die=()=>{G.p=null;if(G.v.on&&G.v.n)return G.vitesKapat();G.over=true;emit('over')};
-  function spawn(t=next()){const p={t,r:0,x:t==='O'?4:3,y:1};G.lastRot=false;if(!fits(p)){p.y=0;if(!fits(p)){G.queue.unshift(t);return die()}}G.p=p;G.iv=laps.satir();G.fall=G.lockT=G.resets=0;G.low=p.y;emit('spawn');
+  function spawn(t){if(laps.bitti)return;t??=next();const p={t,r:0,x:t==='O'?4:3,y:1};G.lastRot=false;if(!fits(p)){p.y=0;if(!fits(p)){G.queue.unshift(t);return die()}}G.p=p;G.iv=laps.satir();G.fall=G.lockT=G.resets=0;G.low=p.y;emit('spawn');
     if(G.preHold){G.preHold=false;G.doHold()}if(G.pre){const d=G.pre;G.pre=0;G.rotate(d)}}
   const moved=()=>{if(G.p.y>G.low){G.low=G.p.y;G.resets=0}if(G.resets<15){G.lockT=0;G.resets++}};
   G.move=(d,auto)=>{const p=G.p;if(!p||!fits(p,p.r,p.x+d))return false;p.x+=d;G.lastRot=false;moved();emit('move',{d,auto});return true};
@@ -82,7 +86,7 @@ function Game({rnd=Math.random,all=blank(),emit=()=>{}}={}){
     const zor=n===4||ts>0,b2b=zor&&G.b2b;G.b2b=zor;G.kombo++;v.dol=Math.min(DOLU,v.dol+n);
     G.clear={rows,t:0,d:CLEAR};emit('clear',{rows,ts,n});emit('hamle',{ts,n,kombo:G.kombo,b2b,tam:G.grid.every((r,y)=>rows.includes(y)||r.every(c=>!c))});say(n)}
   // Turda bir hak: tur sınırını boş viteste geçersen yeni turun hakkı da harcanmış sayılır.
-  const say=n=>{const t=laps.n;laps.add(n);if(laps.n!==t)G.v.kul=G.v.on};
+  const say=n=>{const t=laps.n;laps.add(n);if(laps.bitti)G.vitesKapat();else if(laps.n!==t)G.v.kul=G.v.on};
   G.vitesHazir=()=>!G.over&&!G.v.on&&!G.v.kul&&G.v.dol>=DOLU&&laps.phase==='fly';
   // ek: süre dolduktan sonra ölçü başını beklemek için tanınan en uzun pay; bu payda saat normal akar
   G.vitesAc=(ek=0)=>{if(!G.vitesHazir())return false;Object.assign(G.v,{on:true,kul:true,dol:0,n:0,t:0,sure:PIST[laps.p].vites,ek});G.fall=G.lockT=0;laps.bosVites(true);emit('vites',{on:true});return true};
@@ -97,5 +101,5 @@ function Game({rnd=Math.random,all=blank(),emit=()=>{}}={}){
     const iv=G.soft?Math.min(SOFT,G.iv):G.iv;G.fall+=dt;while(G.fall>=iv){G.fall-=iv;if(!G.down(G.soft)){G.fall=0;break}}
     if(ground()){G.lockT+=dt;if(G.lockT>=LOCK)lock()}else G.lockT=0}
   G.start=()=>spawn();return G}
-return{Game,Laps,blank,bugun,PIST,COLS,ROWS,HID,LOCK,CLEAR,WARM,SECT,LAP,DOLU,ROT,KIND}})();
+return{Game,Laps,blank,PIST,BOLUM,COLS,ROWS,HID,LOCK,CLEAR,WARM,SECT,LAP,DOLU,ROT,KIND}})();
 if(typeof module!=='undefined')module.exports=Core;

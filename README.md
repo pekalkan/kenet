@@ -11,8 +11,8 @@
 
 <p align="center">
   <img src="docs/giris.png" width="230" alt="Giriş ekranı">
-  <img src="docs/yavas.png" width="230" alt="Birinci sektör, yavaş bölüm">
-  <img src="docs/cok-hizli.png" width="230" alt="Üçüncü sektör, çok hızlı bölüm">
+  <img src="docs/oyun.png" width="230" alt="Oyun, geçilen yol yeşil">
+  <img src="docs/bitti.png" width="230" alt="Bitiş ekranı">
 </p>
 
 > **Work in progress / Deneme sürümü.** The game was rewritten from scratch. Oyun baştan yazıldı. The previous version / Önceki sürüm: [1236cf2](https://github.com/pekalkan/kenet/tree/1236cf254768d74028094cdd248eff0f056670b9)
@@ -21,16 +21,16 @@
 
 ## English
 
-Five red lights come on, go out, and the pieces start falling. Clear lines to drive around the track in the background and beat your own sector times.
+Five red lights come on, go out, and the pieces start falling. **The goal: clear 60 lines as fast as you can.** Every line moves you along the track in the background, and the road behind you turns green.
 
 ### How it works
 
-- **1 lap = 30 lines = 3 sectors.** The clock starts after a 5-line warm-up.
-- **Sector colours:** purple is your all-time record, green is your best today, yellow is slower than both.
+- **One stage = 2 laps = 60 lines,** about 3 to 4 minutes. A lap is 30 lines in 3 sectors. The clock starts after a 5-line warm-up. If the stack reaches the top, the stage is left unfinished.
+- **Purple means a record.** It is the only colour you need to learn.
 - **Speed follows the music.** Every track has its own song. Pieces fall in time with its beat, and the pace changes every sector, up or down, together with the music. `›` slow, `››` fast, `›››` very fast.
-- **Every lap is its own track,** with its own pace and its own record. There are two so far.
-- **Live gap** to your record on every line, and an **ideal lap** built from your best sectors.
-- **Neutral gear** ("Boş vites") fills up over 20 lines, once per lap. Pieces hang still and the clock runs at half speed for about 11 seconds. Full lines pile up at the bottom, then all clear at once. A sector touched by neutral gear is marked and kept out of sector records and the ideal lap; the lap record still counts.
+- **Each lap is its own track,** with its own song and pace. There is one stage so far.
+- **The finish screen** shows your total time, the gap to your record and both laps. An **ideal time** built from your best sectors appears when it beats your record.
+- **Neutral gear** ("Boş vites") fills up over 20 lines, once per lap. Pieces hang still and the clock runs at half speed for about 11 seconds. Full lines pile up at the bottom, then all clear at once. A sector touched by neutral gear is marked and kept out of sector records and the ideal time; lap and stage records still count.
 - **T-spins, quads, combos, back-to-backs and perfect clears** are called out as you play.
 - **Works offline.** No internet permission, no ads, no accounts, no tracking. The interface is in Turkish.
 
@@ -88,16 +88,16 @@ Code: [MIT](LICENSE)
 
 ## Türkçe
 
-Beş kırmızı ışık yanar, söner ve taşlar düşmeye başlar. Satır sildikçe arkadaki pistte ilerler, kendi sektör zamanlarını geçmeye çalışırsın.
+Beş kırmızı ışık yanar, söner ve taşlar düşmeye başlar. **Amaç: 60 satırı en kısa sürede silmek.** Her satır seni arkadaki pistte ilerletir, geçtiğin yol yeşile döner.
 
 ### Nasıl işliyor
 
-- **1 tur = 30 satır = 3 sektör.** Süre, 5 satırlık ısınmadan sonra başlar.
-- **Sektör renkleri:** mor tüm zamanların rekoru, yeşil bugünkü en iyin, sarı ikisinden de yavaş.
+- **Bir bölüm = 2 tur = 60 satır,** yaklaşık 3-4 dakika. Bir tur 30 satır ve 3 sektördür. Süre, 5 satırlık ısınmadan sonra başlar. Yığın tepeye ulaşırsa bölüm yarım kalır.
+- **Mor, rekor demektir.** Öğrenmen gereken tek renk bu.
 - **Hız müziği izler.** Her pistin kendi şarkısı var. Taşlar şarkının vuruşuna göre düşer; hız her sektörde müzikle birlikte artar ya da azalır. `›` yavaş, `››` hızlı, `›››` çok hızlı.
-- **Her tur ayrı bir pisttir;** temposu da rekoru da kendine aittir. Şimdilik iki pist var.
-- Her satırda rekoruna **canlı fark**, en iyi sektörlerinden hesaplanan **ideal tur**.
-- **Boş vites** 20 satırda dolar, turda bir kez kullanılır. Yaklaşık 11 saniye boyunca taşlar asılı kalır, saat yarı hızda akar. Dolan satırlar altta birikir ve hep birden gider. Boş vitesli sektör işaretlenir, sektör rekoruna ve ideal tura girmez; tur rekoru geçerlidir.
+- **Her tur ayrı bir pisttir;** şarkısı ve temposu kendine aittir. Şimdilik tek bölüm var.
+- **Bitiş ekranı** toplam süreni, rekorunla farkını ve iki turunu gösterir. En iyi sektörlerinden hesaplanan **ideal süre**, rekorundan iyiyse görünür.
+- **Boş vites** 20 satırda dolar, turda bir kez kullanılır. Yaklaşık 11 saniye boyunca taşlar asılı kalır, saat yarı hızda akar. Dolan satırlar altta birikir ve hep birden gider. Boş vitesli sektör işaretlenir, sektör rekoruna ve ideal süreye girmez; tur ve bölüm rekoru geçerlidir.
 - **T-spin, dörtlü, kombo, arka arkaya zor hamle ve tam temizlik** ekranda yazar.
 - **İnternetsiz çalışır.** İnternet izni, reklam, hesap ve takip yok.
 
