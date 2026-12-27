@@ -37,6 +37,8 @@ button:focus-visible,.pad button.f{outline:0;color:#ff5a50;border-color:var(--ki
 #isik{display:grid;grid-template-columns:repeat(5,1fr);gap:4.5%}#isik i{aspect-ratio:1;border-radius:50%;background:#1d1d1f}#isik i.y{background:var(--kirmizi)}
 #ad{flex:2;display:flex;flex-direction:column;justify-content:center;line-height:1;margin-left:-.02em}
 #ad b{font-size:clamp(64px,13vh,124px);font-weight:700;letter-spacing:.01em}#ad span{font-size:clamp(34px,6.6vh,62px);font-weight:400;letter-spacing:-.03em;margin-top:.1em}
+/* İki nokta: ışıklar gibi yuvarlak, yeşil; harfin tabanına ve ortasına oturur. */
+#ad i{display:inline-block;width:.17em;height:.56em;margin-left:.13em;background:radial-gradient(circle closest-side,var(--yesil) 96%,#0000) 0 0/100% .17em no-repeat,radial-gradient(circle closest-side,var(--yesil) 96%,#0000) 0 100%/100% .17em no-repeat}
 #recs{color:var(--soft);min-height:22px;font-size:14px;margin-bottom:6px}#recs b{color:#fff;font-weight:600}
 #start{text-align:left;font-size:clamp(26px,4.4vh,36px);font-weight:600;letter-spacing:-.02em;min-height:68px;border-bottom:2px solid #fff}
 #alt{display:flex;justify-content:space-between}#alt button{color:var(--soft);font-size:14px;min-height:52px}
@@ -48,7 +50,7 @@ button:focus-visible,.pad button.f{outline:0;color:#ff5a50;border-color:var(--ki
 <div id="toast" role="status"></div>
 <div id="bot" hidden><span>Rekor <b id="best" class="num">yok</b></span><button id="pause">Dur</button><span>İdeal tur <b id="ideal" class="num">yok</b></span></div>
 <div class="ov" id="ovTitle"><div id="ic"><div id="isik" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<h1 id="ad" aria-label="T1: Kenet"><b>T1</b><span>Kenet</span></h1><p id="recs" class="num"></p>
+<h1 id="ad" aria-label="T1: Kenet"><b>T1<i></i></b><span>Kenet</span></h1><p id="recs" class="num"></p>
 <button id="start">Başla</button><div id="alt"><button id="help">Nasıl oynanır</button><button id="snd">Ses: açık</button></div></div></div>
 <div class="ov" id="ovHelp" hidden><div class="box"><h2>Nasıl oynanır</h2><p>10 satır bir sektör, 30 satır bir tur. Beş ışık yanar, sönünce parçalar düşer. Süre 5 satırlık ısınmadan sonra başlar.</p><p><span class="key mor">Mor</span> rekor, <span class="key yesil">yeşil</span> bugünkü en iyin, <span class="key sari">sarı</span> daha yavaş.</p><table>
 <tr><td>Dokunmatik</td><td>Sürükle: taşı. Sağa ya da sola dokun: döndür. Hızla aşağı: bırak. Hızla yukarı: sakla.</td></tr>
