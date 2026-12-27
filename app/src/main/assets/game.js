@@ -65,7 +65,9 @@ function pad(){if(window.Android)return;const gp=[...(navigator.getGamepads?.()|
 window.padKey=(name,down)=>act(name,!!down);
 window.sysBack=()=>{if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='title'){try{window.Android?.exit()}catch{}}else{G=null;show('title')}};
 let tp=null;
-addEventListener('pointerdown',e=>{if(eng&&eng.ctx.state!=='running'&&(mode==='play'||mode==='isik'))audio(true);document.body.classList.remove('pad');if(mode!=='play'||e.target.closest('button')||tp)return;const n=performance.now();tp={id:e.pointerId,x0:e.clientX,y0:e.clientY,ax:e.clientX,ay:e.clientY,ly:e.clientY,lt:n,t0:n,vy:0}});
+// Tarayıcı ses iznini parmak kalkınca verir; bu yüzden dokunuşun sonunda da denenir.
+for(const e of['pointerdown','touchend','click'])addEventListener(e,()=>{if(eng&&eng.ctx.state!=='running'&&(mode==='play'||mode==='isik'))audio(true)});
+addEventListener('pointerdown',e=>{document.body.classList.remove('pad');if(mode!=='play'||e.target.closest('button')||tp)return;const n=performance.now();tp={id:e.pointerId,x0:e.clientX,y0:e.clientY,ax:e.clientX,ay:e.clientY,ly:e.clientY,lt:n,t0:n,vy:0}});
 addEventListener('pointermove',e=>{if(!tp||e.pointerId!==tp.id||tp.done||mode!=='play')return;const n=performance.now(),dt=Math.max(1,n-tp.lt);tp.vy=tp.vy*.4+(e.clientY-tp.ly)/dt*.6;tp.ly=e.clientY;tp.lt=n;const dx=e.clientX-tp.x0,dy=e.clientY-tp.y0,X=Math.abs(dx),Yy=Math.abs(dy);if(X>9||Yy>9)tp.moved=true;
   if(tp.vy>.95&&dy>34&&Yy>X*1.4){tp.done=true;G.hard();return}if(tp.vy<-.8&&dy<-36&&Yy>X*1.4){tp.done=true;G.doHold();return}
   const st=Math.max(18,cell*.85);while(e.clientX-tp.ax>=st){tp.ax+=st;G.move(1)}while(tp.ax-e.clientX>=st){tp.ax-=st;G.move(-1)}
@@ -85,6 +87,6 @@ function step(ms){pad();if(mode==='play')G.update(ms);else if(mode==='isik')isik
   }
 function draw(ms){S.draw(G||demo,ms/1000,{pos,fly,peak,beat:beat(last),dead:mode==='over',menu:!G||mode==='isik'});if(G)hud()}
 function frame(now){const ms=Math.min(50,now-last||16);acc+=now-last;last=now;step(ms);draw(ms);if(++cnt===90){fps=Math.round(90000/acc);if(fps<50&&S.q>.45&&!document.hidden){S.q=Math.max(.45,S.q-.15);layout()}acc=cnt=0}requestAnimationFrame(frame)}
-window.oyun={get G(){return G},get s(){return{fps,q:S.q,mode,pos,cell,N:S.N,hdr:S.hdr,ses:eng?.ctx.state}},step,draw,save,start,act};
+window.oyun={get G(){return G},get s(){return{fps,q:S.q,mode,pos,cell,N:S.N,hdr:S.hdr,ses:eng?.ctx.state,muzik:!!eng?.muzik}},step,draw,save,start,act};
 layout();show('title');requestAnimationFrame(n=>{last=n;frame(n)});
 }}

@@ -8,7 +8,7 @@ function Ses(ctx){
   const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;lp.Q.value=.5;lp.connect(lim);
   const bus={ezgi:G(0,lp),bas:G(0,lp),davul:G(0,lp)},fx=G(.8,lim),d=ctx.createDelay(1),fb=G(.28);d.delayTime.value=B*.75;fx.connect(G(.22,d));d.connect(fb).connect(d);d.connect(lim);
   // aşama: ısınma, S1 başı, S1 sonu, S2, S3
-  const LV=[{ezgi:.8,bas:0,davul:0,f:900},{ezgi:.85,bas:.8,davul:0,f:5000},{ezgi:.85,bas:.85,davul:.55,f:9000},{ezgi:.9,bas:.9,davul:.75,f:14000},{ezgi:1,bas:1,davul:.95,f:20000}];
+  const LV=[{ezgi:.9,bas:.6,davul:0,f:3500},{ezgi:.9,bas:.85,davul:.4,f:9000},{ezgi:.9,bas:.9,davul:.6,f:14000},{ezgi:.9,bas:.9,davul:.75,f:14000},{ezgi:1,bas:1,davul:.95,f:20000}];
   let st=0,t0=null,buf=null,ready=null;
   const set=(tau=.35)=>{const l=LV[st];for(const k in bus)bus[k].gain.setTargetAtTime(l[k],T(),tau);lp.frequency.setTargetAtTime(l.f,T(),tau)};
   function play(){if(!buf||t0!==null)return;t0=T()+.06;for(const k in buf){const s=ctx.createBufferSource();s.buffer=buf[k];s.loop=true;s.loopStart=MUZ.pre;s.loopEnd=MUZ.pre+LEN;s.connect(bus[k]);s.start(t0,MUZ.pre)}set(.5)}
