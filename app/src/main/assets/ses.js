@@ -16,7 +16,7 @@ function Ses(ctx){
   const hz=m=>440*2**((m-69)/12),N=[70,73,75,77,80],nota=i=>N[((i%5)+5)%5]+12*Math.floor(i/5);
   function vur(t,m,v,len=.22,o=2){const e=G(0,fx),a=ctx.createOscillator(),b=ctx.createOscillator(),h=G(.25,e);a.type='triangle';a.frequency.value=hz(m);b.type='sine';b.frequency.value=hz(m)*o;a.connect(e);b.connect(h);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.003);e.gain.exponentialRampToValueAtTime(.0005,t+len);for(const x of[a,b]){x.start(t);x.stop(t+len+.02)}}
   let w=2;
-  const act={move(t,_,dir){w=Math.max(0,Math.min(7,w+dir));vur(t,nota(w),.13,.13)},rot(t){vur(t,nota(w+2),.15,.17,3)},
+  const act={isik(t){vur(t,58,.2,.18)},basla(t){vur(t,70,.24,.6);vur(t,77,.18,.6)},move(t,_,dir){w=Math.max(0,Math.min(7,w+dir));vur(t,nota(w),.13,.13)},rot(t){vur(t,nota(w+2),.15,.17,3)},
     drop(t){const e=G(0,fx),o=ctx.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(58.3,t+.07);o.connect(e);e.gain.setValueAtTime(.42,t);e.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.22)},
     clear(t,_,n=1){for(let i=0;i<2+n;i++)vur(t+i*B/4,nota(3+i*(n>3?2:1)),.2,.4)},go(t){[0,5,10].forEach((i,j)=>vur(t+j*B/4,nota(i),.2,.5))},
     sector(t,_,c){(c==='mor'?[0,2,4,5,7,10]:c==='yesil'?[0,2,5,7]:[2,0]).forEach((i,j)=>vur(t+j*B/4,nota(i+3),.2,.55))}};

@@ -1,10 +1,10 @@
-// Çizim: sahil pisti, cam bloklar, ışıklar. Oyunun kuralını bilmez; Scene.draw(G,view) ile beslenir.
+// Çizim: sahil pisti, yuvarlak bloklar. Oyunun kuralını bilmez; Scene.draw(G,view) ile beslenir.
 function Scene(cv){
 const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,small=Math.min(innerWidth,innerHeight)<500;
 const hdr=!!gl.getExtension('EXT_color_buffer_float')||!!gl.getExtension('EXT_color_buffer_half_float');
 function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n.replace('[0]','')]=gl.getUniformLocation(p,n)}return{p,u}}
-const P={bg:prog(QUAD,FS_BG),line:prog(VS_L,FS_L),dot:prog(VS_D,FS_D),part:prog(VS_P,FS_P),blur:prog(QUAD,FS_BLUR),out:prog(QUAD,FS_OUT),block:prog(VS_B,FS_B)};
+const P={bg:prog(QUAD,FS_BG),line:prog(VS_L,FS_L),dot:prog(VS_D,FS_D),part:prog(VS_P,FS_P),out:prog(QUAD,FS_OUT),block:prog(VS_B,FS_B)};
 // ---- pist: kendi çizimimiz, gerçek bir pist değil
 // Köşeler [sağ, yukarı, yarıçap]; düzlükler ve yuvarlatılmış virajlar. İlk nokta start düzlüğünün üstünde.
 const CP=[[-.15,-.86,0],[1.12,-.86,.16],[1.48,-.42,.14],[.92,-.18,.12],[1.02,.12,.12],[1.46,.30,.16],[1.22,.90,.20],[.62,.84,.14],[.42,.28,.12],[.02,.20,.14],[-.22,.88,.18],[-1.02,.80,.20],[-1.46,.36,.18],[-1.18,.02,.12],[-.52,.04,.14],[-.62,-.34,.13],[-1.34,-.34,.16],[-1.40,-.86,.20]];
@@ -25,11 +25,11 @@ function target(w,h){const t=gl.createTexture(),f=gl.createFramebuffer();gl.bind
   for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}}
 // board: ekrandaki tahta kutusu (css px), slots: tut ve sıradaki parçaların yerleri
 function fit(board,sl){const d=Math.min(devicePixelRatio||1,2)*q;css={w:cv.clientWidth,h:cv.clientHeight};if(!css.w||!css.h)return;W=cv.width=Math.round(css.w*d);Hh=cv.height=Math.round(css.h*d);asp=W/Hh;
-  for(const k in T){gl.deleteTexture(T[k].t);gl.deleteFramebuffer(T[k].f)}const w=n=>Math.max(1,W/n|0),h=n=>Math.max(1,Hh/n|0);T={s:target(W,Hh),a:target(w(4),h(4)),b:target(w(4),h(4)),c:target(w(12),h(12)),d:target(w(12),h(12))};
+  for(const k in T){gl.deleteTexture(T[k].t);gl.deleteFramebuffer(T[k].f)}T={s:target(W,Hh)};
   cs=board.cell*2/css.h;[bx,by]=ndc(board.x+board.cell*5,board.y+board.cell*10);slots=sl}
 const ndc=(x,y)=>[(x*2-css.w)/css.h,1-y*2/css.h];
 // ---- pist haritasının yeri: düz, kuşbakışı; geniş ekranda yan yatar
-let view=[1,0,.5],oy=0,yer=null;const camera=menu=>{if(menu&&yer){const[x,y,w,h]=yer;view=[0,-1,Math.min(w/3.1,h/2.25)*2/css.h];oy=1-(y+h/2)*2/css.h;return}oy=by;view=asp>1?[0,-1,Math.min(asp/1.72,cs*9.6)]:[1,0,Math.min(asp/1.14,cs*5.5)]};
+let view=[1,0,.5],oy=0;const camera=()=>{oy=by;view=asp>1?[0,-1,Math.min(asp/1.72,cs*9.6)]:[1,0,Math.min(asp/1.14,cs*5.5)]};
 function project(x,y){const[c,s,z]=view;return[(c*x+s*y)*z,(-s*x+c*y)*z+oy]}
 // ---- olaylar
 let t=10,shock=Array.from({length:4},()=>[0,0,-99,0]),si=0,burst=Array.from({length:4},()=>[-99,0,1,0]),bi=0,shake=0,trail=[],vis={x:3,y:0,flash:0,al:1,id:null},boost=0;
@@ -45,7 +45,6 @@ const on={
 const use=(o,tg)=>{gl.useProgram(o.p);gl.bindFramebuffer(gl.FRAMEBUFFER,tg?tg.f:null);gl.viewport(0,0,tg?tg.w:W,tg?tg.h:Hh);return o.u};
 const tex=(l,i,o)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,o.t);gl.uniform1i(l,i)};
 const full=()=>{gl.bindVertexArray(vao0);gl.drawArrays(gl.TRIANGLES,0,3)};
-function blur(src,a,b,r){for(let i=0;i<2;i++){let u=use(P.blur,b);tex(u.uTex,0,i?a:src);gl.uniform2f(u.uD,(1+i)*r/a.w,0);full();u=use(P.blur,a);tex(u.uTex,0,b);gl.uniform2f(u.uD,0,(1+i)*r/a.h);full()}}
 const mask=(c,[x,y])=>{const h=(a,b)=>c.some(p=>p[0]===a&&p[1]===b);return(h(x-1,y)?1:0)|(h(x+1,y)?2:0)|(h(x,y+1)?4:0)|(h(x,y-1)?8:0)};
 let n=0;const add=(x,y,w,h,kind,m,glow,al)=>{if(n<MAX)inst.set([x,y,w,h,kind,m,glow,al],n++*8)};
 function board(G,dead){n=0;
@@ -54,21 +53,20 @@ function board(G,dead){n=0;
   if(G.p){const p=G.p,k=Core.KIND[p.t],now=G.cells(),gy=G.ghost();for(const c of now){const m=mask(now,c);if(gy!==p.y&&Y(c[1]+gy-p.y)<20)add(c[0],Y(c[1]+gy-p.y),1,1,10+k,m,0,1);const yy=Y(c[1])-(vis.y-p.y);if(yy<19.95)add(c[0]+vis.x-p.x,yy,1,1,k,m,.08+vis.flash*.4,vis.al*Math.min(1,(19.95-yy)*2))}}
 }
 function mini(type,s,al){const m=Core.ROT[type][0],c=[];m.forEach((r,i)=>r.forEach((v,j)=>v&&c.push([j,i])));const X=c.map(a=>a[0]),Z=c.map(a=>a[1]),ox=(Math.min(...X)+Math.max(...X)+1)/2,oy=(Math.min(...Z)+Math.max(...Z)+1)/2;n=0;for(const p of c)add(5+p[0]-ox,10+oy-p[1]-1,1,1,Core.KIND[type],mask(c,p),.16,al);flush(...ndc(s.x,s.y),s.u*2/css.h,true)}
-function flush(x,y,z,noHalo){const u=P.block.u;gl.bindBuffer(gl.ARRAY_BUFFER,bufB);gl.bufferSubData(gl.ARRAY_BUFFER,0,inst.subarray(0,n*8));gl.uniform4f(u.uBoard,x,y,z,0);gl.uniform1f(u.uK,.75/(z*Hh));for(const hl of noHalo?[0]:[1,0]){gl.uniform1f(u.uHalo,hl);gl.uniform1f(u.uPad,hl?.8:0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n)}}
-function draw(G,dt,v){ // v: {pos,fly,sec:[[r,g,b,a]x3],beat,peak,dead,menu}
+function flush(x,y,z,noHalo){const u=P.block.u;gl.bindBuffer(gl.ARRAY_BUFFER,bufB);gl.bufferSubData(gl.ARRAY_BUFFER,0,inst.subarray(0,n*8));gl.uniform4f(u.uBoard,x,y,z,0);for(const hl of noHalo?[0]:[1,0]){gl.uniform1f(u.uHalo,hl);gl.uniform1f(u.uPad,hl?.8:0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n)}}
+function draw(G,dt,v){ // v: {pos,fly,beat,peak,dead,menu}
   t+=dt;const k=r=>1-Math.exp(-dt*r);shake*=1-k(9);boost*=1-k(1.6);vis.flash*=1-k(8);vis.al+=(1-vis.al)*k(30);trail=trail.filter(a=>(a.a*=1-k(7))>.02);
   if(G.p){vis.x+=(G.p.x-vis.x)*k(55);vis.y+=(G.p.y-vis.y)*k(38)}
   for(const r of G.grid)for(const c of r)if(c){c.f*=1-k(6);if(!G.clear&&c.o>0)c.o=Math.max(0,c.o-dt*(6+9*c.o))}
-  camera(v.menu);const cS=project(at(v.pos).x,at(v.pos).y),sh=new Float32Array(16),B=v.beat,pr=((v.pos%1)+1)%1,px=2/css.h;sh.fill(-99);gl.disable(gl.BLEND);
+  camera();const cS=project(at(v.pos).x,at(v.pos).y),sh=new Float32Array(16),pr=((v.pos%1)+1)%1,px=2/css.h;sh.fill(-99);gl.disable(gl.BLEND);
   let u=use(P.bg,T.s);full();gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  u=use(P.line,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uW,px*2.4);gl.uniform4f(u.uV,...view,oy);gl.uniform1f(u.uCar,pr);gl.uniform1f(u.uFly,v.fly);gl.uniform4fv(u.uS,v.sec.flat());gl.bindVertexArray(vaoL);gl.drawArrays(gl.TRIANGLE_STRIP,0,(L+1)*2);
+  u=use(P.line,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uW,px*1.5);gl.uniform4f(u.uV,...view,oy);gl.uniform1f(u.uCar,pr);gl.uniform1f(u.uFly,v.fly);gl.bindVertexArray(vaoL);gl.drawArrays(gl.TRIANGLE_STRIP,0,(L+1)*2);
   const D=Hh/css.h,mk=[0,1/3,2/3].map((p,i)=>{const a=at(p);return[...project(a.x,a.y),(i?11:15)*D,0]});mk.push([...cS,(17+boost*5)*D,1]);u=use(P.dot,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform4fv(u.uD,mk.flat());gl.bindVertexArray(vao0);gl.drawArrays(gl.POINTS,0,4);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);u=use(P.part,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uT,t);gl.uniform1f(u.uCell,cs);gl.uniform1f(u.uPx,Hh/260);gl.uniform2f(u.uBy,bx,by);gl.uniform2f(u.uCarS,...cS);gl.uniform4fv(u.uBurst,burst.flat());gl.uniform4fv(u.uShock,sh);gl.bindVertexArray(vaoP);gl.drawArrays(gl.POINTS,0,N);gl.disable(gl.BLEND);
-  blur(T.s,T.a,T.b,1);blur(T.a,T.c,T.d,1);
   const X=bx+(calm?0:Math.sin(t*70)*shake*.0015),Yb=by-(calm?0:shake*.006),z=v.menu?1e-4:cs;
-  u=use(P.out,null);tex(u.uTex,0,T.s);tex(u.uB1,1,T.a);tex(u.uB2,2,T.c);gl.uniform1f(u.uT,t);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uDim,.62);gl.uniform4f(u.uBoard,v.menu?99:X,Yb,z,0);full();
+  u=use(P.out,null);tex(u.uTex,0,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform4f(u.uBoard,v.menu?99:X,Yb,z,0);full();
   if(v.menu)return;
-  u=use(P.block,null);tex(u.uTex,0,T.s);tex(u.uB1,1,T.a);gl.uniform1f(u.uBeat,B);gl.uniform1f(u.uAsp,asp);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vaoB);
+  u=use(P.block,null);gl.uniform1f(u.uAsp,asp);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vaoB);
   board(G,v.dead);flush(X,Yb,cs);if(G.hold)mini(G.hold,slots.hold,G.used?.35:1);slots.next.forEach((s,i)=>G.queue[i]&&mini(G.queue[i],s,1-i*.12));
 }
-return{on,draw,fit,at,get q(){return q},set q(v){q=v},set harita(r){yer=r},reset(){trail=[];boost=0},N,LEN,hdr}}
+return{on,draw,fit,at,get q(){return q},set q(v){q=v},reset(){trail=[];boost=0},N,LEN,hdr}}
