@@ -13,7 +13,18 @@ const Motor=(()=>{
     yol(lp.frequency,g?7:4.5);if(!g)kaz*=1.9;on.connect(sh).connect(lp).connect(top).connect(out);
     ses.forEach(([s,v],i)=>i?top.gain.linearRampToValueAtTime(v*kaz,t+s):top.gain.setValueAtTime(v*kaz,t));return son}
   const tik=(c,out,t,v)=>{const n=c.createBufferSource(),b=c.createBiquadFilter(),a=c.createGain();n.buffer=nb(c);b.type='bandpass';b.frequency.value=2200;b.Q.value=1.2;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+.05);n.connect(b).connect(a).connect(out);n.start(t);n.stop(t+.06)};
+  // Marş motoru: dişli inlemesi yükselir, motorun sıkıştırması onu saniyede 13-20 kez kısar
+  function mars(c,out,t,sn){const e=c.createGain(),bp=c.createBiquadFilter(),am=c.createGain(),l=c.createOscillator(),lg=c.createGain();bp.type='bandpass';bp.Q.value=1.1;bp.frequency.setValueAtTime(700,t);bp.frequency.exponentialRampToValueAtTime(1700,t+sn);
+    am.gain.value=.6;l.frequency.setValueAtTime(13,t);l.frequency.linearRampToValueAtTime(20,t+sn);lg.gain.value=.4;l.connect(lg).connect(am.gain);
+    for(const[f,v]of[[210,.5],[423,.4],[846,.22]]){const o=c.createOscillator(),a=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*.6,t);o.frequency.exponentialRampToValueAtTime(f*1.25,t+sn);a.gain.value=v;o.connect(a).connect(bp);o.start(t);o.stop(t+sn+.1)}
+    const n=c.createBufferSource(),a=c.createGain();n.buffer=nb(c);n.loop=true;a.gain.value=.25;n.connect(a).connect(bp);n.start(t);n.stop(t+sn+.1);bp.connect(am).connect(e).connect(out);
+    e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(3,t+.05);e.gain.setValueAtTime(3,t+sn-.03);e.gain.linearRampToValueAtTime(0,t+sn+.06);l.start(t);l.stop(t+sn+.1)}
   return{
+    // 'Başla': marş basar (tam), motor tutar, devir fırlar, bir gaz daha, sonra ışıklar sönene kadar rölantide bekler. Rölantiyi söndüren kazancı döndürür.
+    kontak(c,o,t,z,tam){const g=c.createGain(),sn=tam?.62:.04,u=t+sn;g.connect(o);if(tam)mars(c,g,t+.05,sn-.05);
+      const d=[[0,62],[.1,300],[.2,330],[.5,135],[.62,130],[.74,270],[1.05,100],[5,96]],s=[[0,0],[.03,1],[.22,.95],[.5,.5],[.62,.5],[.72,.85],[1.05,.34],[1.5,.2],[4.6,.18],[5,0]];
+      motor(c,g,u,'yumusak',d,s);motor(c,g,u,'gercek',d,s.map(([a,b])=>[a,b*.5]));
+      const n=c.createBufferSource(),b=c.createBiquadFilter(),a=c.createGain();n.buffer=nb(c);b.type='lowpass';b.frequency.setValueAtTime(5000,u);b.frequency.exponentialRampToValueAtTime(300,u+.35);a.gain.setValueAtTime(.7,u);a.gain.exponentialRampToValueAtTime(.001,u+.4);n.connect(b).connect(a).connect(g);n.start(u);n.stop(u+.42);return g},
     // Bir ışık yanınca: kısa gaz
     gaz(c,o,t,z,i=0){const f=95+i*14;motor(c,o,t,z,[[0,f],[.07,f*1.7],[.2,f]],[[0,0],[.02,.5],[.08,.55],[.2,0]],.8)},
     // Işıklar sönünce: iki vitesli kalkış

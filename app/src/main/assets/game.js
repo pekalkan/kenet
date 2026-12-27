@@ -56,9 +56,10 @@ const tablo=r=>{$('overRecs').innerHTML=r.filter(a=>a[1]!=null).map(([k,v])=>`<t
 function sonuc(){const L=G.laps,d=son;audio(false);$('overT').textContent='Bitti';$('overS').hidden=false;$('overS').textContent=fmt(d.t);$('overP').className=d.c==='mor'?'key mor':'';$('overP').textContent=d.d==null?'İlk süren, artık rekorun bu.':d.c==='mor'?`Yeni rekor, ${dlt(d.d)}`:`Rekora fark ${dlt(d.d)}`;
   tablo([...L.turlar.map((t,i)=>[`Tur ${i+1}`,t.t]),['Rekor',rekor.t],['İdeal süre',L.ideal()<rekor.t?L.ideal():null]]);$('retry').textContent='Tekrar oyna';show('over')}
 let hizSon=1,turSonu=false;
-function start(){son=null;yazT=0;hazirT=-1;G=Core.Game({all:kayit,emit,tur:Core.BOLUM.tur,rekor});hizSon=1;turSonu=false;S.reset();pos=-Core.WARM/Core.LAP;fly=peak=since=lastN=0;mstage=-1;eng?.dur();isikT=isikN=0;isikSon=5*ISIK+350+Math.random()*550;isik(0);show('isik');audio(true)}
+function start(tam){tam=tam===true;kontak=tam?2:1;son=null;yazT=0;hazirT=-1;G=Core.Game({all:kayit,emit,tur:Core.BOLUM.tur,rekor});hizSon=1;turSonu=false;S.reset();pos=-Core.WARM/Core.LAP;fly=peak=since=lastN=0;mstage=-1;eng?.dur();isikN=0;isikT=tam?-1300:-350;isikSon=5*ISIK+350+Math.random()*550;isik(0);show('isik');audio(true)}
 // Start ışıkları: beşi sırayla yanar, kısa ve belirsiz bir bekleyişten sonra hepsi söner ve oyun başlar.
-const ISIK=260;function isikAdim(ms){isikT+=ms;const n=Math.min(5,isikT/ISIK|0);if(n!==isikN){isikN=n;isik(n);snd('isik',n);buzz(12)}if(isikT>=isikSon){isik(0);show('play');snd('basla');buzz(30);G.start();if(document.hidden)pause()}}
+// 'Başla'da önce motor çalışır, sonra ışıklar yanar; bölüm sonundaki tekrarda marş kısadır.
+const ISIK=260;let kontak=0;function isikAdim(ms){if(kontak&&running()){snd('kontak',kontak>1);buzz([20,40,90]);kontak=0}isikT+=ms;const n=Math.max(0,Math.min(5,isikT/ISIK|0));if(n!==isikN){isikN=n;isik(n);snd('isik',n);buzz(12)}if(isikT>=isikSon){isik(0);show('play');snd('basla');buzz(30);G.start();if(document.hidden)pause()}}
 // Boş vites: aynı tuş açar ve erken bitirir. Süre dolunca bitiş, müziğin ölçü başını bekler.
 let vitesT=0,vitesK=1e9;
 function vitesSon(){if(!G.v.on||G.v.t<G.v.sure)return;const k=running()?eng.kalan():0;if(k<30||k>vitesK)G.vitesKapat();vitesK=k}
@@ -72,7 +73,7 @@ function vitesYuksel(){const v=G.v;if(v.on&&!yukT&&v.sure-v.t<1500){yukT=true;sn
 function vites(){if(mode!=='play'||!G)return;const n=performance.now();if(G.v.on){if(n-vitesT>600)G.vitesKapat()}else if(G.vitesHazir()){vitesT=n;vitesK=1e9;G.vitesAc(3000)}else snd('donemez')}
 const pause=()=>{if(mode==='play'){show('pause');audio(false)}},resume=()=>{show('play');audio(true)};
 const sndUI=()=>{$('snd2').textContent='Ses: '+(save.snd?'açık':'kapalı');$('snd').classList.toggle('kapali',!save.snd);$('snd').setAttribute('aria-label',save.snd?'Sesi kapat':'Sesi aç')};const togSnd=()=>{save.snd=!save.snd;persist();sndUI();if(!save.snd)audio(false);else if(mode==='title'||mode==='help')audio(true)};sndUI();
-$('start').onclick=$('again').onclick=$('retry').onclick=start;$('resume').onclick=resume;$('pause').onclick=pause;$('vites').onclick=vites;$('home').onclick=()=>{G=null;show('title')};$('help').onclick=()=>show('help');$('helpOk').onclick=()=>show('title');$('snd').onclick=$('snd2').onclick=togSnd;
+$('start').onclick=()=>start(true);$('again').onclick=$('retry').onclick=()=>start();$('resume').onclick=resume;$('pause').onclick=pause;$('vites').onclick=vites;$('home').onclick=()=>{G=null;show('title')};$('help').onclick=()=>show('help');$('helpOk').onclick=()=>show('title');$('snd').onclick=$('snd2').onclick=togSnd;
 document.addEventListener('visibilitychange',()=>{if(mode==='play'){if(document.hidden)pause()}else if(mode!=='pause'&&mode!=='over')audio(!document.hidden)});
 // ---- kontroller: klavye, gamepad ve dokunmatik aynı kapıdan geçer
 function act(k,down){

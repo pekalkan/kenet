@@ -35,7 +35,7 @@ function Ses(ctx){
     act.yuksel(n,0,sn);const y=yuk;yuk=null;y.e.gain.cancelScheduledValues(t);y.e.gain.setTargetAtTime(0,t,.05);y.s.stop(t+.4);kopY=y.s;act.gum(t,0,.9);
     cal=calistir(t,P().gir??0);duzey(.02,t)}
   // Pist müziğini bırakır; sonraki oyun parçayı baştan başlatır.
-  function dur(){if(kopY){try{kopY.stop()}catch{}kopY=null}if(yuk){try{yuk.s.stop()}catch{}yuk=null}for(const p of[bog.frequency,bogG.gain])p.cancelScheduledValues(0);bog.frequency.value=20000;bogG.gain.value=1;for(const c of[eski,cal])if(c){c.out.gain.cancelScheduledValues(0);c.out.gain.value=0;c.out.disconnect();for(const s of c.src)try{s.stop()}catch{}}cal=eski=null}
+  function dur(){rolanti?.disconnect();rolanti=null;if(kopY){try{kopY.stop()}catch{}kopY=null}if(yuk){try{yuk.s.stop()}catch{}yuk=null}for(const p of[bog.frequency,bogG.gain])p.cancelScheduledValues(0);bog.frequency.value=20000;bogG.gain.value=1;for(const c of[eski,cal])if(c){c.out.gain.cancelScheduledValues(0);c.out.gain.value=0;c.out.disconnect();for(const s of c.src)try{s.stop()}catch{}}cal=eski=null}
   let gir=null,gbuf=null;
   function giris(ac){if(ac===!!gir||(ac&&(!gbuf||ctx.state!=='running')))return;
     if(ac){dur();const s=ctx.createBufferSource(),g=G(GIRIS.guc,lim),t=T()+.05;s.buffer=gbuf;s.loop=true;s.loopStart=PRE;s.loopEnd=PRE+GIRIS.sure;s.connect(g);s.start(t,PRE);gir={s,g,t}}
@@ -53,8 +53,8 @@ function Ses(ctx){
   const dizi=(t,a,v,len)=>a.forEach((i,j)=>vur(t+j*A(),nota(i),v,len));
   // Araba sesleri (motor.js) yalnız start, hız değişimi ve tur sonunda çalar.
   const mot=G(.6,lim),araba=(k,t,a)=>Motor[k](ctx,mot,t,'yumusak',a);
-  let yuk=null,kopY=null;
-  const act={isik(t,_,n){araba('gaz',t,n-1)},basla(t){araba('kalkis',t)},gecis(t){araba('gecis',t)},move(t,_,dir){w=Math.max(0,Math.min(7,w+dir));vur(t,nota(w),.13,.13)},rot(t){vur(t,nota(w+2),.15,.17,3)},
+  let yuk=null,kopY=null,rolanti=null;
+  const act={isik(t,_,n){araba('gaz',t,n-1)},kontak(t,_,tam){rolanti?.disconnect();rolanti=araba('kontak',t,tam);act.gum(t,0,.85);if(tam)vur(t,nota(5),.2,.5);act.gum(t+(tam?.62:.04),0,.6)},basla(t){if(rolanti){const r=rolanti;rolanti=null;r.gain.setTargetAtTime(0,t,.05);setTimeout(()=>r.disconnect(),600)}araba('kalkis',t)},gecis(t){araba('gecis',t)},move(t,_,dir){w=Math.max(0,Math.min(7,w+dir));vur(t,nota(w),.13,.13)},rot(t){vur(t,nota(w+2),.15,.17,3)},
     hiz(t,_,y){araba(y>0?'yukari':'asagi',t)},
     // Boş vites: vites düşer, satırlar birikirken nota tırmanır, bitince hepsi birden patlar
     bosAc(t){araba('asagi',t);const e=G(0,lim),o=ctx.createOscillator();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(41,t+.9);o.connect(e);e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(.5,t+.04);e.gain.exponentialRampToValueAtTime(.001,t+1.3);o.start(t);o.stop(t+1.35)},
