@@ -30,6 +30,8 @@ Five red lights come on, go out, and the pieces start falling. Clear lines to dr
 - **Speed follows the music.** Every track has its own song. Pieces fall in time with its beat, and the pace changes every sector, up or down, together with the music. `›` slow, `››` fast, `›››` very fast.
 - **Every lap is its own track,** with its own pace and its own record. There are two so far.
 - **Live gap** to your record on every line, and an **ideal lap** built from your best sectors.
+- **Neutral gear** ("Boş vites") fills up over 20 lines, once per lap. Pieces hang still and the clock runs at half speed for about 11 seconds. Full lines pile up at the bottom, then all clear at once.
+- **T-spins, quads, combos, back-to-backs and perfect clears** are called out as you play.
 - **Works offline.** No internet permission, no ads, no accounts, no tracking. The interface is in Turkish.
 
 ### Controls
@@ -39,9 +41,11 @@ Five red lights come on, go out, and the pieces start falling. Clear lines to dr
 | Move | Drag left / right | D-pad or stick ← → | ← → |
 | Rotate right | Tap right half | B / Y | ↑ or X |
 | Rotate left | Tap left half | A / X | Z |
+| Rotate 180° |  | LT | A |
 | Soft drop | Drag down slowly | D-pad ↓ | ↓ |
 | Hard drop | Flick down | D-pad ↑ | Space |
-| Hold | Flick up | LB / RB / LT / RT | C |
+| Hold | Flick up | LB / RB | C |
+| Neutral gear | Two fingers, or the button | RT | V |
 | Pause | "Dur" | Start | P |
 
 ### Build
@@ -93,6 +97,8 @@ Beş kırmızı ışık yanar, söner ve taşlar düşmeye başlar. Satır sildi
 - **Hız müziği izler.** Her pistin kendi şarkısı var. Taşlar şarkının vuruşuna göre düşer; hız her sektörde müzikle birlikte artar ya da azalır. `›` yavaş, `››` hızlı, `›››` çok hızlı.
 - **Her tur ayrı bir pisttir;** temposu da rekoru da kendine aittir. Şimdilik iki pist var.
 - Her satırda rekoruna **canlı fark**, en iyi sektörlerinden hesaplanan **ideal tur**.
+- **Boş vites** 20 satırda dolar, turda bir kez kullanılır. Yaklaşık 11 saniye boyunca taşlar asılı kalır, saat yarı hızda akar. Dolan satırlar altta birikir ve hep birden gider.
+- **T-spin, dörtlü, kombo, arka arkaya zor hamle ve tam temizlik** ekranda yazar.
 - **İnternetsiz çalışır.** İnternet izni, reklam, hesap ve takip yok.
 
 ### Kontroller
@@ -102,9 +108,11 @@ Beş kırmızı ışık yanar, söner ve taşlar düşmeye başlar. Satır sildi
 | Taşı | Sağa / sola sürükle | Yön tuşu ya da çubuk ← → | ← → |
 | Sağa döndür | Sağ yarıya dokun | B / Y | ↑ ya da X |
 | Sola döndür | Sol yarıya dokun | A / X | Z |
+| 180° döndür |  | LT | A |
 | Yavaş indir | Yavaşça aşağı çek | Yön tuşu ↓ | ↓ |
 | Hemen bırak | Hızlıca aşağı kaydır | Yön tuşu ↑ | Boşluk |
-| Sakla | Hızlıca yukarı kaydır | LB / RB / LT / RT | C |
+| Sakla | Hızlıca yukarı kaydır | LB / RB | C |
+| Boş vites | İki parmak ya da düğme | RT | V |
 | Durdur | "Dur" | Start | P |
 
 ### Derleme

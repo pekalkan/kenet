@@ -23,4 +23,20 @@ t('hız sektöre ve piste göre değişir, düşen taşı bozmaz',()=>{const ev=
   G.hard();A.equal(G.iv,B/2);L.add(10);A.equal(L.hiz(),4);A.equal(L.sonraki(),2);L.add(10);A.equal(L.p,1);A.equal(L.hiz(),2);A.equal(L.sonraki(),1);A.deepEqual(L.cur,[null,null,null]);
   A.deepEqual(ev.filter(e=>e[0]==='hiz').map(e=>e[1]),[2,4,2])});
 t('her pistin rekoru ayrı',()=>{const all=C.PIST.map(C.blank),L=C.Laps(all,()=>{});L.add(5);const lap=ms=>{for(let i=0;i<30;i++){L.tick(ms);L.add(1)}};lap(100);lap(200);A.equal(Math.round(all[0].lap),3000);A.equal(Math.round(all[1].lap),6000);A.equal(L.last.c,'mor');A.equal(L.p,0);lap(150);A.equal(L.last.c,'sari');A.equal(Math.round(all[0].lap),3000);A.equal(Math.round(L.sesler[1].lap),6000)});
+const dolu=(G,y,bos=[])=>{for(let x=0;x<10;x++)G.grid[y][x]=bos.includes(x)?null:{k:1,m:0,f:0,o:0}},I=(G,x,y=5)=>{G.p={t:'I',r:1,x:x-2,y}};
+const kur=()=>{const ev=[],G=C.Game({rnd:rng(11),all:C.PIST.map(C.blank),emit:(e,d)=>ev.push([e,d])});G.start();G.laps.add(5);G.v.dol=C.DOLU;return{G,ev,R:C.ROWS}};
+t('boş vites: taş asılı kalır, saat yarı hızda akar, süresi dolunca biter',()=>{const{G,ev}=kur(),S=C.PIST[0].vites;A(G.vitesAc(400));A(!G.vitesAc());const y=G.p.y,t0=G.laps.t;G.update(4000);A.equal(G.p.y,y);A(Math.abs(G.laps.t-t0-2000)<9);
+  G.update(S-4000+392);A(G.v.on);A(Math.abs(G.laps.t-t0-(S/2+392))<17);G.update(24);A(!G.v.on);G.update(2000);A(G.p.y>y);A(!G.vitesHazir());A.equal(ev.filter(e=>e[0]==='vites').length,2)});
+t('boş vites: satır hemen sayılır, altta bekler, sonda hep birden gider',()=>{const{G,ev,R}=kur();dolu(G,R-1,[9]);dolu(G,R-2,[9]);dolu(G,R-3,[0,9]);dolu(G,R-4,[9]);G.vitesAc();I(G,9);G.hard();
+  A.equal(G.laps.lines,3);A.equal(G.v.n,3);A.equal(G.clear,null);A(G.p);A(G.grid.slice(R-3).every(r=>r.every(c=>c&&c.z)));A.equal(G.grid[R-4][0],null);A(G.grid[R-4][9]);
+  const p=G.p;G.vitesKapat();A(G.clear.z);G.hard();A.equal(G.p,p);G.update(400);A.equal(G.clear,null);A.equal(G.p,p);A(G.fits(G.p));A.equal(G.laps.lines,3);A.equal(G.grid[R-1][0],null);A(G.grid[R-1][9]);A.equal(G.grid[R-2].filter(Boolean).length,0);A.equal(G.v.dol,0);A.equal(ev.filter(e=>e[0]==='clear').length,0)});
+t('boş vites: bitince taş yığının içinde kalmaz',()=>{const{G,R}=kur();dolu(G,R-1,[9]);dolu(G,R-2,[9]);dolu(G,R-3,[9]);dolu(G,R-4,[9]);dolu(G,R-9,[4,5,9]);G.vitesAc();I(G,9);G.hard();A.equal(G.v.n,4);G.p={t:'O',r:0,x:4,y:R-8};A(G.fits(G.p));G.vitesKapat();G.update(400);A(G.p);A(G.fits(G.p))});
+t('boş vites: taşınca birikmiş satır kurtarır, satır yoksa kaza olur',()=>{let{G,R}=kur();dolu(G,R-1,[9]);dolu(G,R-2,[9]);dolu(G,R-3,[9]);dolu(G,R-4,[9]);G.vitesAc();I(G,9);G.hard();A.equal(G.v.n,4);for(let y=2;y<R-4;y++)dolu(G,y,[0]);G.p={t:'O',r:0,x:4,y:0};G.hard();A(!G.over);A(!G.v.on);G.update(400);A(!G.over);A(G.p);
+  ({G,R}=kur());G.vitesAc();for(let y=2;y<R;y++)dolu(G,y,[0]);G.p={t:'O',r:0,x:4,y:0};G.hard();A(G.over)});
+t('boş vites: turda bir hak, ısınmada yok, sınırı geçince yeni tur da harcanır',()=>{const G=C.Game({rnd:rng(2),all:C.PIST.map(C.blank)});G.start();G.v.dol=C.DOLU;A(!G.vitesHazir());G.laps.add(5);A(G.vitesHazir());G.vitesAc();G.vitesKapat();G.v.dol=C.DOLU;A(!G.vitesHazir());
+  const R=C.ROWS;const bir=()=>{G.p=null;G.grid.forEach(r=>r.fill(null));dolu(G,R-1-G.v.n,[9]);I(G,9);G.hard();G.update(400)};G.laps.lines=29;bir();A.equal(G.laps.n,1);A(G.vitesHazir());
+  G.laps.lines=29;G.vitesAc();A.equal(G.laps.n,1);bir();A.equal(G.laps.n,2);G.vitesKapat();G.update(400);G.v.dol=C.DOLU;A(!G.vitesHazir())});
+t('kombo, arka arkaya ve tam temizlik',()=>{const{G,ev,R}=kur();const h=()=>ev.filter(e=>e[0]==='hamle').at(-1)[1];for(let k=0;k<2;k++){for(let i=1;i<5;i++)dolu(G,R-i,[9]);I(G,9);G.hard();A.equal(h().n,4);A.equal(h().kombo,k+1);A.equal(h().b2b,k>0);A(h().tam);G.update(200)}
+  dolu(G,R-1,[9]);I(G,9);G.hard();A(!h().b2b);A(!h().tam);A.equal(h().kombo,3);G.update(200);G.p={t:'O',r:0,x:0,y:5};G.hard();A.equal(G.kombo,0)});
+t('180 derece döndürme',()=>{const{G}=kur();for(const k of'IJLSTZ'){G.p={t:k,r:0,x:3,y:8};A(G.rotate(2));A.equal(G.p.r,2);A.equal(G.p.x,3);A(G.rotate(2));A.equal(G.p.r,0)}G.p={t:'O',r:0,x:4,y:8};A(!G.rotate(2))});
 console.log(n,'test geçti');

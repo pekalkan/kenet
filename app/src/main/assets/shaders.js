@@ -22,7 +22,7 @@ const FS_P=H+`in vec3 vC;in float vA,vSoft;out vec4 o;void main(){vec2 q=gl_Poin
 const FS_OUT=H+`in vec2 v;out vec4 o;uniform sampler2D uTex;uniform float uAsp;uniform vec4 uBoard;
 float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 void main(){vec3 c=texture(uTex,v).rgb;vec2 p=(v*2.-1.)*vec2(uAsp,1)-uBoard.xy;float d=box(p,vec2(5.,10.)*uBoard.z+.012,.012),w=fwidth(p.y);
- c=max(c,vec3(.040)*step(d,0.));c=mix(c,vec3(.17),smoothstep(w*1.2,w*.4,abs(d)));o=vec4(c,1);}`;
+ c=max(c,vec3(.040)*step(d,0.));c=mix(c,vec3(.17+.45*uBoard.w),smoothstep(w*1.2,w*.4,abs(d)));o=vec4(c,1);}`;
 const VS_B=H+`layout(location=0)in vec4 iA;layout(location=1)in vec4 iB;uniform float uAsp,uPad;uniform vec4 uBoard;out vec2 q,uvS;flat out vec4 B;flat out vec2 S;
 void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);vec2 pad=vec2(uPad);B=iB;S=iA.zw;q=(c*(iA.zw+2.*pad)-pad);vec2 p=(iA.xy+q-vec2(5.,10.))*uBoard.z+uBoard.xy;vec2 n=vec2(p.x/uAsp,p.y);uvS=n*.5+.5;gl_Position=vec4(n,0,1);}`;
 const FS_B=H+`in vec2 q;flat in vec4 B;flat in vec2 S;out vec4 o;uniform float uHalo;
