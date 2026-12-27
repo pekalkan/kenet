@@ -7,6 +7,8 @@
   <i>Sıralama turu gibi oynanan bir blok bulmaca oyunu.</i>
 </p>
 
+<p align="center">🎮 <b>Best played with a gamepad.</b> · <i>Gamepad ile oynanması önerilir.</i></p>
+
 <p align="center"><a href="#english">English</a> · <a href="#türkçe">Türkçe</a></p>
 
 <p align="center">
