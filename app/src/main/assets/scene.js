@@ -52,7 +52,20 @@ const mask=(c,[x,y])=>{const h=(a,b)=>c.some(p=>p[0]===a&&p[1]===b);return(h(x-1
 let n=0;const add=(x,y,w,h,kind,m,glow,al)=>{if(n<MAX)inst.set([x,y,w,h,kind,m,glow,al],n++*8)};
 // Kazada her taş kendi yönüne fırlar ve aşağı dökülür (s: çarpmadan sonra geçen süre). Az hareket isteyen ekranda yalnız söner.
 const sac=(x,y,s)=>{if(s<=0)return[0,0,1];if(calm)return[0,0,Math.max(0,1-s*2)];const r=(a,b)=>{const v=Math.sin(x*a+y*b)*43758.5453;return v-Math.floor(v)},c=Math.max(0,s-r(7.1,3.7)*.12);return[((x-4.5)*.9+(r(12.9,78.2)-.5)*9)*c,(3+r(39.3,11.1)*13)*c-31*c*c,1]};
-function board(G,dead){n=0;if(dead>1.6)return;const s=dead-.3;if(dead>=0){const e=(x,y,k,o,f)=>{const[a,b,al]=sac(x,y,s);if(Y(y)+b>-8)add(x+a,Y(y)+o+b,1,1,k,0,f,al)};G.grid.forEach((r,y)=>r.forEach((c,x)=>c&&e(x,y,c.z?7:c.k,c.o,c.f*.45)));return}
+// DNF: dağılan taşların bir kısmı havada asılı kalır, sonra toplanıp harfleri dizer. Her harf inen bir notada kilitlenir (HARFT, ses.js ile aynı);
+// son notada F'nin kırmızı taşı kopup düşer. m<0: taşın boyu.
+const HARFT=[1.05,1.35,1.65],KOP=2.05,HARF=[['11110','10001','10001','10001','10001','10001','11110'],['10001','10001','11001','10101','10011','10001','10001'],['11111','10000','10000','11110','10000','10000','10000']];
+const HEDEF=HARF.flatMap((h,l)=>h.flatMap((r,i)=>[...r].flatMap((c,j)=>c==='1'?[{l,x:l*6+j-8,y:3-i,kop:l===2&&i===3&&j===3}]:[])));
+const rast=(i,a)=>{const v=Math.sin(i*a+a)*43758.5453;return v-Math.floor(v)};let secim=null,harfN=0;
+function sec(G){const c=[];G.grid.forEach((r,y)=>r.forEach((k,x)=>k&&c.push({x,y,k:k.z?7:k.k,r:rast(x+y*10,12.9)})));c.sort((a,b)=>a.r-b.r);while(c.length<HEDEF.length){const i=c.length;c.push({x:rast(i,3.1)*9,y:Core.ROWS+2+rast(i,7.7)*4,k:i%7,yok:true})}secim=new Map;HEDEF.forEach((h,i)=>{h.i=i;h.c=c[i];if(!c[i].yok)secim.set(c[i].x+c[i].y*10,h)})}
+function dnf(dead,yer){const s=Math.max(0,dead-.3),ox=5+(yer?(yer.x-5)*ke:0),oy=11+(yer?(yer.y-11)*ke:0),bo=.53+(yer?(yer.u-.53)*ke:0);
+  for(const h of HEDEF){const c=h.c,i=h.i,T=HARFT[h.l],var_=T-rast(i,5.3)*.14,u=Math.max(0,Math.min(1,(dead-var_+.55)/.55)),e=u<.5?4*u*u*u:1-(2-2*u)**3/2,kon=dead-T;let hx=ox+h.x*bo-.5,hy=oy+h.y*bo-.5,b=bo,al=1;
+    if(kon>0&&!calm){b*=1+.4*Math.exp(-kon*9);if(dead>3)b*=1+.16*Math.exp(-((((dead-3)%3.4*16-h.x-9)/2.2)**2))}
+    if(h.kop&&!calm){if(kon>0)hx+=Math.sin(kon*42)*.09*Math.min(1,kon*4)*(dead<KOP?1:0);const k=dead-KOP;if(k>0){hx+=k*1.6;hy+=k*2-17*k*k;if(hy<-12)continue}}
+    if(calm){al=Math.max(0,Math.min(1,kon*6));add(hx,hy,1,1,h.kop?2:0,-b,0,al);continue}
+    const y0=Y(c.y),a=rast(i,2.3)*6.283,g=(1.5+3.5*rast(i,9.1))*(1-Math.exp(-3.2*s)),x=c.x+(c.x-4.5)*.35*(1-Math.exp(-3*s))+Math.cos(a)*g,y=y0+(10-y0)*.2*(1-Math.exp(-2*s))+Math.sin(a)*g-1.2*s*s,yay=Math.sin(u*Math.PI)*(rast(i,4.7)-.5)*5;
+    add(x+(hx-x)*e+yay*.7,y+(hy-y)*e+yay,1,1,u<1?(h.kop?2:c.k):h.kop?2:0,-(1+(b-1)*e),0,1)}}
+function board(G,dead,yer){n=0;const s=dead-.3;if(dead>=0){if(!secim)sec(G);if(dead<1.6){const e=(x,y,k,o,f)=>{const[a,b,al]=sac(x,y,s);if(Y(y)+b>-8)add(x+a,Y(y)+o+b,1,1,k,0,f,al)};G.grid.forEach((r,y)=>r.forEach((c,x)=>c&&(calm||!secim.has(x+y*10))&&e(x,y,c.z?7:c.k,c.o,c.f*.45)))}dnf(dead,yer);return}
   for(const a of trail)add(a.x,a.y,1,a.h,20+a.k,0,0,a.a);
   const cl=G.clear;G.grid.forEach((r,y)=>r.forEach((c,x)=>{if(!c)return;let g=c.f*.45,al=1;if(cl?.rows.includes(y)){const u=Math.max(0,Math.min(1,cl.t/cl.d*1.7-Math.abs(x-4.5)*.12));g=u;al=1-u*u*.85}add(x,Y(y)+c.o,1,1,c.z?7:c.k,c.m,g,al)}));
   if(G.p){const p=G.p,k=Core.KIND[p.t],now=G.cells(),gy=G.ghost();for(const c of now){const m=mask(now,c);if(gy!==p.y)add(c[0],Y(c[1]+gy-p.y),1,1,10+k,m,0,1);const yy=Y(c[1])-(vis.y-p.y);if(c[1]>=0)add(c[0]+vis.x-p.x,yy,1,1,k,m,Math.max(.08+vis.flash*.4,(vis.yer||0)*.5),vis.al)}}
@@ -64,16 +77,16 @@ function draw(G,dt,v){ // v: {pos,fly,beat,peak,kaza,ekran,menu}. kaza: kazadan 
   // Taş her karede tam yerindedir: süzülerek çizilirse zeminde buz üstündeymiş gibi hissettiriyor.
   if(G.p){vis.x=G.p.x;vis.y=G.p.y;const yer=G.ground?.()&&!G.v?.on;vis.yer=yer?1-.75*Math.min(1,G.lockT/Core.LOCK):0}
   for(const r of G.grid)for(const c of r)if(c){c.f*=1-k(6);if(!G.clear&&c.o>0)c.o=Math.max(0,c.o-dt*(6+9*c.o));else if(c.o<0)c.o=Math.min(0,c.o+dt*(6-9*c.o))}bos+=((G.v?.on?1:0)-bos)*k(10);
-  kz+=((v.kaza>=0?1:0)-kz)*k(v.kaza>=0?14:30);ke+=((v.ekran?1:0)-ke)*k(5);if(v.kaza>=.3&&!vurdu&&!v.ekran){vurdu=true;shake=3;if(!calm)vuru=1}vuru*=1-k(4);
-  camera();if(asp<1&&ke>.001){oy+=.5*ke;view[2]*=1-.15*ke}const cS=project(at(v.pos).x,at(v.pos).y),sh=new Float32Array(16),pr=((v.pos%1)+1)%1,px=2/css.h;sh.fill(-99);gl.disable(gl.BLEND);
+  kz+=((v.kaza>=0?1:0)-kz)*k(v.kaza>=0?14:30);ke+=((v.ekran?1:0)-ke)*k(5);if(v.kaza>=.3&&!vurdu&&!v.ekran){vurdu=true;shake=3;if(!calm)vuru=1}vuru*=1-k(4);const sol=v.kaza>=0?Math.max(0,Math.min(1,(v.kaza-.6)*3))*(1-ke):0;if(v.kaza>=0)while(harfN<3&&v.kaza>=HARFT[harfN]){harfN++;shake=.9}
+  camera();if(asp<1&&ke>.001&&v.dnf){const ust=1-72/css.h,alt=(v.dnf.y+3.5*v.dnf.u-10)*cs+by+44/css.h,z0=view[2]*.85;oy+=((ust+alt)/2-oy)*ke;view[2]+=(Math.min(z0,Math.max(.05,(ust-alt)/2.84))-view[2])*ke} /* pist, yazının üstünde kalan boşluğa sığar */const cS=project(at(v.pos).x,at(v.pos).y),sh=new Float32Array(16),pr=((v.pos%1)+1)%1,px=2/css.h;sh.fill(-99);gl.disable(gl.BLEND);
   let u=use(P.bg,T.s);full();gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  u=use(P.line,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uW,px*.8);gl.uniform3f(u.uIsik,(1-.65*bos)*(asp<1?1:1-.2*ke),par,0);gl.uniform1f(u.uKz,kz);gl.uniform4f(u.uV,...view,oy);gl.uniform1f(u.uCar,pr);el=(el+(calm?0:dt*(1.6+4*boost)))%1;gl.uniform2f(u.uEl,bos,el);gl.uniform1f(u.uFly,v.fly);gl.bindVertexArray(vaoL);gl.drawArrays(gl.TRIANGLE_STRIP,0,(L+1)*2);
+  u=use(P.line,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uW,px*.8);gl.uniform3f(u.uIsik,(1-.65*bos)*(asp<1?1:1-.6*ke)*(1-.75*sol),par,0);gl.uniform1f(u.uKz,kz);gl.uniform4f(u.uV,...view,oy);gl.uniform1f(u.uCar,pr);el=(el+(calm?0:dt*(1.6+4*boost)))%1;gl.uniform2f(u.uEl,bos,el);gl.uniform1f(u.uFly,v.fly);gl.bindVertexArray(vaoL);gl.drawArrays(gl.TRIANGLE_STRIP,0,(L+1)*2);
   const D=Hh/css.h,mk=[0,1/3,2/3].map((p,i)=>{const a=at(p);return[...project(a.x,a.y),(i?11:15)*D,0]});mk.push([...cS,(17+boost*5+ke*(calm?4:5+4*Math.sin(t*4)))*D,1]);u=use(P.dot,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform4fv(u.uD,mk.flat());gl.bindVertexArray(vao0);gl.drawArrays(gl.POINTS,0,4);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);u=use(P.part,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uT,t);gl.uniform1f(u.uCell,cs);gl.uniform1f(u.uPx,Hh/260);gl.uniform2f(u.uBy,bx,by);gl.uniform2f(u.uCarS,...cS);gl.uniform4fv(u.uBurst,burst.flat());gl.uniform4fv(u.uShock,sh);gl.bindVertexArray(vaoP);gl.drawArrays(gl.POINTS,0,N);gl.disable(gl.BLEND);
   const X=bx+(calm?0:Math.sin(t*70)*shake*.0015),Yb=by-(calm?0:shake*.006),z=v.menu?1e-4:cs;
   u=use(P.out,null);tex(u.uTex,0,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform4f(u.uBoard,v.menu?99:X,Yb,z,bos);gl.uniform3f(u.uSure,v.sure??0,v.menu?0:cak,v.hazir?.35+.65*v.beat:0);gl.uniform3f(u.uKa,kz,ke,vuru);full();
   if(v.menu)return;
   u=use(P.block,null);gl.uniform1f(u.uAsp,asp);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vaoB);
-  board(G,v.kaza);flush(X,Yb,cs);if(v.ekran)return;if(G.hold)mini(G.hold,slots.hold,G.used?.35:1);slots.next.forEach((s,i)=>G.queue[i]&&mini(G.queue[i],s,1-i*.12));
+  board(G,v.kaza,v.dnf);flush(X,Yb,cs);if(v.ekran)return;if(G.hold)mini(G.hold,slots.hold,G.used?.35:1);slots.next.forEach((s,i)=>G.queue[i]&&mini(G.queue[i],s,1-i*.12));
 }
-return{on,draw,fit,at,get q(){return q},set q(v){q=v},reset(){trail=[];boost=bos=par=cak=kz=ke=0;vurdu=false},N,LEN,hdr}}
+return{on,draw,fit,at,get q(){return q},set q(v){q=v},reset(){trail=[];boost=bos=par=cak=kz=ke=0;vurdu=false;secim=null;harfN=0},N,LEN,hdr}}

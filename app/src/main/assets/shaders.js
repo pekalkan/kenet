@@ -31,7 +31,7 @@ void main(){vec3 c=texture(uTex,v).rgb;vec2 p=(v*2.-1.)*vec2(uAsp,1)-uBoard.xy;f
  kal+=1.5*uKa.x;float g=1.-uKa.y;
  c=max(c,vec3(.040*(1.-.6*k))*step(d,0.)*g);c+=(vec3(.16*uSure.y)+vec3(.42,.035,.02)*uKa.z)*step(d,0.);c=mix(c,mix(vec3(mix(mix(.17,.85,uSure.z),.95,dolu)+.6*uSure.y),vec3(.91,.082,.047),uKa.x),g*smoothstep(w*1.2*kal,w*(1.2*kal-.8),abs(d)));o=vec4(c,1);}`;
 const VS_B=H+`layout(location=0)in vec4 iA;layout(location=1)in vec4 iB;uniform float uAsp,uPad;uniform vec4 uBoard;out vec2 q,uvS;flat out vec4 B;flat out vec2 S;
-void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);vec2 pad=vec2(uPad);B=iB;S=iA.zw;q=(c*(iA.zw+2.*pad)-pad);vec2 p=(iA.xy+q-vec2(5.,10.))*uBoard.z+uBoard.xy;vec2 n=vec2(p.x/uAsp,p.y);uvS=n*.5+.5;gl_Position=vec4(n,0,1);}`;
+void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);vec2 pad=vec2(uPad);B=iB;S=iA.zw;q=(c*(iA.zw+2.*pad)-pad);float bo=iB.y<0.?-iB.y:1.;vec2 p=(iA.xy+.5+(q-.5)*bo-vec2(5.,10.))*uBoard.z+uBoard.xy;vec2 n=vec2(p.x/uAsp,p.y);uvS=n*.5+.5;gl_Position=vec4(n,0,1);}`;
 const FS_B=H+`in vec2 q;flat in vec4 B;flat in vec2 S;out vec4 o;uniform float uHalo;
 vec3 pal(int i){return vec3[8](vec3(1),vec3(.545,.545,.565),vec3(.91,.082,.047),vec3(.714,.714,.73),vec3(.40,.40,.42),vec3(.475,.475,.50),vec3(.85,.85,.86),vec3(1))[i];}
 void main(){int kind=int(B.x/10.);vec3 t=pal(int(mod(B.x,10.)));float al=B.w;
