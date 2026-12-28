@@ -32,7 +32,7 @@ const ndc=(x,y)=>[(x*2-css.w)/css.h,1-y*2/css.h];
 let view=[1,0,.5],oy=0;const camera=()=>{oy=by;view=asp>1?[0,-1,Math.min(asp/1.72,cs*9.6)]:[1,0,Math.min(asp/1.14,cs*5.5)]};
 function project(x,y){const[c,s,z]=view;return[(c*x+s*y)*z,(-s*x+c*y)*z+oy]}
 // ---- olaylar
-let t=10,shock=Array.from({length:4},()=>[0,0,-99,0]),si=0,burst=Array.from({length:4},()=>[-99,0,1,0]),bi=0,shake=0,trail=[],vis={x:3,y:0,flash:0,al:1,id:null},boost=0,bos=0,par=0,cak=0;
+let t=10,shock=Array.from({length:4},()=>[0,0,-99,0]),si=0,burst=Array.from({length:4},()=>[-99,0,1,0]),bi=0,shake=0,trail=[],vis={x:3,y:0,flash:0,al:1,id:null},boost=0,bos=0,par=0,cak=0,el=0;
 const wx=x=>(x-5)*cs+bx,wy=y=>(y-10)*cs+by,Y=y=>Core.ROWS-1-y;
 const ring=(x,y,s)=>{shock[si++%4]=[x,y,t,s]};
 const on={
@@ -42,7 +42,7 @@ const on={
   lock(G,{cs:c}){const ys=c.map(p=>Y(p[1])),xs=c.map(p=>p[0]);ring(wx(Math.min(...xs)+1.2),wy(Math.min(...ys)),.6)},
   clear(G,{rows,n}){const m=rows.reduce((a,b)=>a+b)/n;burst[bi++%4]=[t+.04,wy(Y(m)+.5),Math.max(...rows)-Math.min(...rows)+1,0];ring(bx,wy(Y(m)+.5),.9+.35*n);shake=.35+.25*n;boost=Math.min(1,.45+.2*n)},
   lap(){par=1},
-  birik(G,{n}){shake=.2+.1*n},vites(G,{on:a,n,rows}){if(a||!n)return;for(let i=0;i<n;i+=4){const r=rows.slice(i,i+4);burst[bi++%4]=[t+.05+i*.02,wy(Y(r[0])-r.length/2+1),r.length,0]}shake=Math.min(2.4,.6+.2*n);boost=1;if(!calm)cak=Math.min(1,.35+n*.07)},
+  birik(G,{n}){shake=.2+.1*n;boost=Math.min(1,.4+.2*n)},vites(G,{on:a,n,rows}){if(a||!n)return;for(let i=0;i<n;i+=4){const r=rows.slice(i,i+4);burst[bi++%4]=[t+.05+i*.02,wy(Y(r[0])-r.length/2+1),r.length,0]}shake=Math.min(2.4,.6+.2*n);boost=1;if(!calm)cak=Math.min(1,.35+n*.07)},
 };
 // ---- çizim
 const use=(o,tg)=>{gl.useProgram(o.p);gl.bindFramebuffer(gl.FRAMEBUFFER,tg?tg.f:null);gl.viewport(0,0,tg?tg.w:W,tg?tg.h:Hh);return o.u};
@@ -64,7 +64,7 @@ function draw(G,dt,v){ // v: {pos,fly,beat,peak,dead,menu}
   for(const r of G.grid)for(const c of r)if(c){c.f*=1-k(6);if(!G.clear&&c.o>0)c.o=Math.max(0,c.o-dt*(6+9*c.o));else if(c.o<0)c.o=Math.min(0,c.o+dt*(6-9*c.o))}bos+=((G.v?.on?1:0)-bos)*k(10);
   camera();const cS=project(at(v.pos).x,at(v.pos).y),sh=new Float32Array(16),pr=((v.pos%1)+1)%1,px=2/css.h;sh.fill(-99);gl.disable(gl.BLEND);
   let u=use(P.bg,T.s);full();gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  u=use(P.line,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uW,px*.8);gl.uniform3f(u.uIsik,1-.65*bos,par,0);gl.uniform4f(u.uV,...view,oy);gl.uniform1f(u.uCar,pr);gl.uniform1f(u.uFly,v.fly);gl.bindVertexArray(vaoL);gl.drawArrays(gl.TRIANGLE_STRIP,0,(L+1)*2);
+  u=use(P.line,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uW,px*.8);gl.uniform3f(u.uIsik,1-.65*bos,par,0);gl.uniform4f(u.uV,...view,oy);gl.uniform1f(u.uCar,pr);el=(el+(calm?0:dt*(1.6+4*boost)))%1;gl.uniform2f(u.uEl,bos,el);gl.uniform1f(u.uFly,v.fly);gl.bindVertexArray(vaoL);gl.drawArrays(gl.TRIANGLE_STRIP,0,(L+1)*2);
   const D=Hh/css.h,mk=[0,1/3,2/3].map((p,i)=>{const a=at(p);return[...project(a.x,a.y),(i?11:15)*D,0]});mk.push([...cS,(17+boost*5)*D,1]);u=use(P.dot,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform4fv(u.uD,mk.flat());gl.bindVertexArray(vao0);gl.drawArrays(gl.POINTS,0,4);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);u=use(P.part,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uT,t);gl.uniform1f(u.uCell,cs);gl.uniform1f(u.uPx,Hh/260);gl.uniform2f(u.uBy,bx,by);gl.uniform2f(u.uCarS,...cS);gl.uniform4fv(u.uBurst,burst.flat());gl.uniform4fv(u.uShock,sh);gl.bindVertexArray(vaoP);gl.drawArrays(gl.POINTS,0,N);gl.disable(gl.BLEND);
   const X=bx+(calm?0:Math.sin(t*70)*shake*.0015),Yb=by-(calm?0:shake*.006),z=v.menu?1e-4:cs;

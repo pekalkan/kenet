@@ -14,7 +14,7 @@ function Ses(ctx){
   const T=()=>ctx.currentTime;
   const G=(v,to)=>{const n=ctx.createGain();n.gain.value=v;to&&n.connect(to);return n};
   const lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.18;lim.connect(G(.7,ctx.destination));
-  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;lp.Q.value=.5;const bog=ctx.createBiquadFilter(),bogG=G(1,lim);bog.type='lowpass';bog.frequency.value=20000;bog.Q.value=.6;lp.connect(bog).connect(bogG);   // boş viteste müzik boğulur
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;lp.Q.value=.5;const bog=ctx.createBiquadFilter(),bogG=G(1,lim);bog.type='lowpass';bog.frequency.value=20000;bog.Q.value=.6;lp.connect(bog).connect(bogG);   // tam şarjda müzik boğulur
   const fx=G(.8,lim),d=ctx.createDelay(1),fb=G(.28);fx.connect(G(.22,d));d.connect(fb).connect(d);d.connect(lim);
   // istenen parça ve aşama; aşama 0 ve 1 yavaş, 2 ve 3 hızlı, 4 çok hızlı
   let pk='d',st=0,cal=null,eski=null,ready=null;const buf={};
@@ -42,7 +42,7 @@ function Ses(ctx){
     else{const n=T();gir.g.gain.setTargetAtTime(0,n,.07);gir.s.stop(n+.5);gir=null}}
   const cek=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return ctx.decodeAudioData(await r.arrayBuffer())},dene=async f=>{try{await f()}catch(e){console.warn('Müzik dosyası yok',e.message)}};
   const load=()=>ready??=(async()=>{await dene(async()=>{gbuf=await cek(GIRIS.dosya)});for(const k in PARCA)await dene(async()=>{buf[k]=await Promise.all(PARCA[k].kat.map(x=>cek(x[0])))})})();
-  // Boş vites: müzik derine iner, biriken her satırda biraz açılır; bitince ölçü başında tam güçle döner.
+  // Tam şarj: müzik derine iner, biriken her satırda biraz açılır; bitince ölçü başında tam güçle döner.
   function bogu(ac,k=0){const n=T(),c=simdi(),t=ac||!c?n:olcuBasi(n,.15);for(const p of[bog.frequency,bogG.gain])p.cancelScheduledValues(n);bog.frequency.setTargetAtTime(ac?Math.min(3200,300*1.24**k):20000,t,ac?.14:.03);bogG.gain.setTargetAtTime(ac?Math.min(1,.72+k*.03):1,t,.05)}
   // pay: ölçü başı bu kadar az geçtiyse sonrakini bekleme
   const olcuBasi=(n,pay=.02)=>{const c=simdi();return c?c.t0+Math.ceil((n-pay-c.t0)/c.L)*c.L:n};
@@ -56,15 +56,17 @@ function Ses(ctx){
   let yuk=null,kopY=null,rolanti=null;
   const act={isik(t,_,n){araba('gaz',t,n-1)},kontak(t,_,tam){rolanti?.disconnect();rolanti=araba('kontak',t,tam);act.gum(t,0,.85);if(tam)vur(t,nota(5),.2,.5);act.gum(t+(tam?.62:.04),0,.6)},basla(t){if(rolanti){const r=rolanti;rolanti=null;r.gain.setTargetAtTime(0,t,.05);setTimeout(()=>r.disconnect(),600)}araba('kalkis',t)},gecis(t){araba('gecis',t)},move(t,_,dir){w=Math.max(0,Math.min(7,w+dir));vur(t,nota(w),.13,.13)},rot(t){vur(t,nota(w+2),.15,.17,3)},
     hiz(t,_,y){araba(y>0?'yukari':'asagi',t)},
-    // Boş vites: vites düşer, satırlar birikirken nota tırmanır, bitince hepsi birden patlar
-    bosAc(t){araba('asagi',t);const e=G(0,lim),o=ctx.createOscillator();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(41,t+.9);o.connect(e);e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(.5,t+.04);e.gain.exponentialRampToValueAtTime(.001,t+1.3);o.start(t);o.stop(t+1.35)},
+    // Tam şarj: elektrik motoru yükselir, satırlar birikirken nota tırmanır, bitince hepsi birden patlar
+    bosAc(t){act.gum(t,0,.6);Motor.elektrik(ctx,mot,t,hz(nota(5)),.95,.5)},
+    // Akım: silinen satır pili biraz daha doldurur, kısa bir yükseliş duyulur
+    akim(t,_,k){Motor.elektrik(ctx,mot,t,hz(nota(3+k)),.16+k*.05,.16+k*.03)},
     birik(t,_,top){dizi(t,[top,top+2,top+4],Math.min(.32,.2+top*.01),.5)},
     // Bitişe doğru yükselen hava sesi; erken bitirilirse kesilir
     yuksel(t,_,sn){const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),e=G(0,lim),L=ctx.sampleRate,g=ctx.createBuffer(1,L,L),x=g.getChannelData(0);for(let i=0;i<L;i++)x[i]=Math.random()*2-1;s.buffer=g;s.loop=true;b.type='bandpass';b.Q.value=1.4;b.frequency.setValueAtTime(300,t);b.frequency.exponentialRampToValueAtTime(5200,t+sn);e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(.3,t+sn);s.connect(b).connect(e);s.start(t);s.stop(t+sn+3.4);yuk={s,e}},
     yukKes(t){if(!yuk)return;yuk.e.gain.cancelScheduledValues(t);yuk.e.gain.setTargetAtTime(0,t,.08);yuk.s.stop(t+.5);yuk=null},
     bosKapat(t,_,k){if(yuk){yuk.e.gain.cancelScheduledValues(t);yuk.e.gain.setTargetAtTime(0,t,.03);yuk.s.stop(t+.3);yuk=null}araba('yukari',t);if(!k)return;act.gum(t,0,Math.min(.95,.45+k*.06));dizi(t,Array.from({length:Math.min(12,3+k)},(_,i)=>i+2),.19,.6)},
     gum(t,_,g){const e=G(0,lim),o=ctx.createOscillator();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(38,t+.35);o.connect(e);e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.001,t+.7);o.start(t);o.stop(t+.72)},
-    // Boş vites doldu: hiçbir hamleye benzemeyen, iki kez çınlayan parlak bir çağrı. Silme sesinin arkasından gelir. 'son' kısa hatırlatmadır.
+    // Tam şarj doldu: hiçbir hamleye benzemeyen, iki kez çınlayan parlak bir çağrı. Silme sesinin arkasından gelir. 'son' kısa hatırlatmadır.
     hazir(t,_,son){const v=son?.16:.3;t+=son?0:.45;for(const j of son?[0]:[0,.36])for(const[i,m]of[7,9,12].entries()){const s=t+j+i*.075;vur(s,nota(m),v,.7,2.76);vur(s,nota(m-5),v*.6,.5)}},
     hamle(t,_,s){dizi(t+A()*2,s>1?[5,7,9,10,12]:[5,7,9],.17,.45)},donemez(t){vur(t,nota(-2),.12,.1)},
     drop(t){const e=G(0,fx),o=ctx.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(P().kok,t+.07);o.connect(e);e.gain.setValueAtTime(.42,t);e.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.22)},

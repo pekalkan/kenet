@@ -32,7 +32,7 @@ Five red lights come on, go out, and the pieces start falling. **The goal: clear
 - **Speed follows the music.** Every track has its own song. Pieces fall in time with its beat, and the pace changes every sector, up or down, together with the music. `›` slow, `››` fast, `›››` very fast.
 - **Each lap is its own track,** with its own song and pace. There is one stage so far.
 - **The finish screen** shows your total time, the gap to your record and both laps. An **ideal time** built from your best sectors appears when it beats your record.
-- **Neutral gear** ("Boş vites") fills as you clear lines, and bigger clears fill it faster: 1, 3, 5 and 8 units for a single, double, triple and quad, twice that for T-spins, 24 to fill. A chime and a pulsing board frame tell you it is ready, and you can use it every time it fills. For about 14 seconds pieces hang still and the clock runs at half speed. Every clear adds a little more time: 0.3, 0.7, 1.2 and 1.8 seconds for a single, double, triple and quad, twice that for T-spins. The music sinks and opens up with every full line, the board frame counts down, and all the lines burst together on the beat. A sector touched by neutral gear is marked and kept out of sector records and the ideal time; lap and stage records still count.
+- **Full Charge** ("Tam Şarj") is a battery that fills as you clear lines, and bigger clears fill it faster: 1, 3, 5 and 8 units for a single, double, triple and quad, twice that for T-spins, 24 to fill. A chime and a pulsing board frame tell you it is ready, and you can use it every time it fills. For about 14 seconds pieces hang still and the clock runs at half speed. Every clear puts a little back into the battery: 0.3, 0.7, 1.2 and 1.8 seconds for a single, double, triple and quad, twice that for T-spins. Electricity runs along the track behind the car, the music sinks and opens up with every full line, the board frame counts down, and all the lines burst together on the beat. A sector touched by Full Charge is marked and kept out of sector records and the ideal time; lap and stage records still count.
 - **T-spins, quads, combos, back-to-backs and perfect clears** are shown for a moment in the top bar, never over the board.
 - **Works offline.** No internet permission, no ads, no accounts, no tracking. The interface is in Turkish.
 
@@ -47,7 +47,7 @@ Five red lights come on, go out, and the pieces start falling. **The goal: clear
 | Soft drop | Drag down slowly | D-pad ↓ | ↓ |
 | Hard drop | Flick down | D-pad ↑ | Space |
 | Hold | Flick up | LB / RB | C |
-| Neutral gear | Two fingers, or the button | RT | V |
+| Full Charge | Two fingers, or the button | RT | V |
 | Pause | "Dur" | Start | P |
 
 ### Build
@@ -99,7 +99,7 @@ Beş kırmızı ışık yanar, söner ve taşlar düşmeye başlar. **Amaç: 60 
 - **Hız müziği izler.** Her pistin kendi şarkısı var. Taşlar şarkının vuruşuna göre düşer; hız her sektörde müzikle birlikte artar ya da azalır. `›` yavaş, `››` hızlı, `›››` çok hızlı.
 - **Her tur ayrı bir pisttir;** şarkısı ve temposu kendine aittir. Şimdilik tek bölüm var.
 - **Bitiş ekranı** toplam süreni, rekorunla farkını ve iki turunu gösterir. En iyi sektörlerinden hesaplanan **ideal süre**, rekorundan iyiyse görünür.
-- **Boş vites** satır sildikçe dolar, çoklu satır daha hızlı doldurur: tekli 1, ikili 3, üçlü 5, dörtlü 8 birim, T-spin iki katı; 24 birimde dolar. Dolunca bir ses çalar ve tahtanın çerçevesi yanıp söner; her dolduğunda kullanılabilir. Yaklaşık 14 saniye boyunca taşlar asılı kalır, saat yarı hızda akar. Silinen her satır süreyi azıcık uzatır: tekli 0,3, ikili 0,7, üçlü 1,2, dörtlü 1,8 saniye, T-spin iki katı. Müzik derine iner, her dolan satırda biraz açılır; tahtanın çerçevesi geri sayar, sonunda bütün satırlar vuruşla birlikte patlar. Boş vitesli sektör işaretlenir, sektör rekoruna ve ideal süreye girmez; tur ve bölüm rekoru geçerlidir.
+- **Tam Şarj** satır sildikçe dolan bir pildir, çoklu satır daha hızlı doldurur: tekli 1, ikili 3, üçlü 5, dörtlü 8 birim, T-spin iki katı; 24 birimde dolar. Dolunca bir ses çalar ve tahtanın çerçevesi yanıp söner; her dolduğunda kullanılabilir. Yaklaşık 14 saniye boyunca taşlar asılı kalır, saat yarı hızda akar. Silinen her satır pili azıcık doldurup süreyi uzatır: tekli 0,3, ikili 0,7, üçlü 1,2, dörtlü 1,8 saniye, T-spin iki katı. Pistte arabanın arkasından elektrik akar, müzik derine iner, her dolan satırda biraz açılır; tahtanın çerçevesi geri sayar, sonunda bütün satırlar vuruşla birlikte patlar. Tam Şarj'ın değdiği sektör işaretlenir, sektör rekoruna ve ideal süreye girmez; tur ve bölüm rekoru geçerlidir.
 - **T-spin, dörtlü, kombo, arka arkaya zor hamle ve tam temizlik** üst satırda bir an görünür; tahtanın üstüne yazı çıkmaz.
 - **İnternetsiz çalışır.** İnternet izni, reklam, hesap ve takip yok.
 
@@ -114,7 +114,7 @@ Beş kırmızı ışık yanar, söner ve taşlar düşmeye başlar. **Amaç: 60 
 | Yavaş indir | Yavaşça aşağı çek | Yön tuşu ↓ | ↓ |
 | Hemen bırak | Hızlıca aşağı kaydır | Yön tuşu ↑ | Boşluk |
 | Sakla | Hızlıca yukarı kaydır | LB / RB | C |
-| Boş vites | İki parmak ya da düğme | RT | V |
+| Tam Şarj | İki parmak ya da düğme | RT | V |
 | Durdur | "Dur" | Start | P |
 
 ### Derleme

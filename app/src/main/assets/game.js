@@ -13,7 +13,7 @@ let G=null,mode='title',cell=24,pos=0,fly=0,peak=0,since=0,lastN=0,demo=Core.Gam
 $('secs').innerHTML=[1,2,3].map(i=>`<div class="sec num"><b>S${i} <i></i></b><span class="t"></span></div>`).join('');const secEl=[...$('secs').children].map(e=>({e,h:e.querySelector('i'),t:e.children[1]}));
 let bdy={x:0,y:0};
 // Tahtanın üstünde iki sıralık yer ayrılır: yeni taş orada doğar, yığın tepeye yaklaşınca da görünür kalır.
-function layout(){const r=$('safeIn').getBoundingClientRect(),TOP=112,BOT=50,UST=Core.HID;cell=Math.max(8,Math.min((r.height-TOP-BOT-8)/(20+UST),r.width*.95/10));const bw=cell*10,w=Math.min(r.width-14,Math.max(bw,300)),x0=r.left+(r.width-bw)/2,free=Math.max(0,r.height-TOP-BOT-8-cell*(20+UST)),y0=r.top+TOP+cell*UST+free*.45,ub=y0-cell*UST-TOP,lx=r.left+(r.width-w)/2;bdy={x:x0,y:y0};
+function layout(){const r=$('safeIn').getBoundingClientRect(),TOP=112,BOT=60,UST=Core.HID;cell=Math.max(8,Math.min((r.height-TOP-BOT-8)/(20+UST),r.width*.95/10));const bw=cell*10,w=Math.min(r.width-14,Math.max(bw,300)),x0=r.left+(r.width-bw)/2,free=Math.max(0,r.height-TOP-BOT-8-cell*(20+UST)),y0=r.top+TOP+cell*UST+free*.45,ub=y0-cell*UST-TOP,lx=r.left+(r.width-w)/2;bdy={x:x0,y:y0};
   Object.assign($('top').style,{left:lx+'px',width:w+'px',top:ub+4+'px'});Object.assign($('bot').style,{left:lx+'px',width:w+'px',top:y0+cell*20+4+'px',height:BOT-4+'px'});
   const yy=ub+46,u=Math.min(13,w/25);S.fit({x:x0,y:y0,cell},{hold:{x:lx+u*2.1,y:yy,u},next:[{x:lx+w-u*5.6,y:yy,u},{x:lx+w-u*1.3,y:yy-9,u:u*.54},{x:lx+w-u*1.3,y:yy+11,u:u*.54}]})}
 new ResizeObserver(layout).observe(cv);
@@ -41,8 +41,8 @@ function emit(e,d){
   else if(e==='drop'){snd('drop');buzz(10)}
   else if(e==='clear'){snd('clear',d.n,true);buzz(d.n===4?[25,35,45]:22)}
   else if(e==='hamle'){const a=d.tam?'Tam temizlik':d.ts?(d.ts<2?'Mini T-spin':('T-spin '+KAC[d.n]).trim())+(d.b2b?' ×2':''):d.n===4?'Dörtlü'+(d.b2b?' ×2':''):d.kombo>3?'Kombo '+d.kombo:'';if(a)haber(a+arti);if(d.ts||d.n===4||d.tam)snd('hamle',d.tam||d.b2b||d.ts>1?2:1,true)}
-  else if(e==='dolum'){arti=d.kac>4?' +'+d.kac:'';const b=$('dol');b.classList.remove('art');if(d.kac>1){void b.offsetWidth;b.classList.add('art')}}   // çoklu satırın ödülü: boş vites çizgisi parlayarak uzar
-  else if(e==='birik'){if(yukT&&G.v.sure-G.v.t>1500){yukT=false;snd('yukKes')}if(d.uz){const b=$('dol');b.classList.remove('art');void b.offsetWidth;b.classList.add('art')}haber(d.top+' satır birikti',1500);eng?.bogu(true,d.top);snd('birik',d.top,true);buzz(Math.min(70,14+d.top*6))}
+  else if(e==='dolum'){arti=d.kac>4?' +'+d.kac:'';const b=$('dol');b.classList.remove('art');if(d.kac>1){void b.offsetWidth;b.classList.add('art')}}   // çoklu satırın ödülü: tam şarj çizgisi parlayarak uzar
+  else if(e==='birik'){if(yukT&&G.v.sure-G.v.t>1500){yukT=false;snd('yukKes')}if(d.uz){const b=$('dol');b.classList.remove('art');void b.offsetWidth;b.classList.add('art')}haber(d.top+' satır birikti',1500);eng?.bogu(true,d.top);snd('birik',d.top,true);if(d.uz)snd('akim',d.n);buzz(Math.min(70,14+d.top*6))}
   else if(e==='vites'){eng?.bogu(d.on);if(d.on){yukT=false;snd('bosAc');buzz([15,30,15])}else{snd('bosKapat',d.n,true);if(d.n)haber(d.n+' satır birden',1600);buzz(d.n?[40,30,60+Math.min(120,d.n*12)]:15)}}
   else if(e==='go'){snd('go',0,true);since=0}
   else if(e==='sector'){parla(d.i);if(d.c==='mor'&&d.d!=null)snd('sector',d.c,true);persist()}
@@ -61,15 +61,15 @@ function start(tam){tam=tam===true;kontak=tam?2:1;son=null;yazT=0;hazirT=-1;G=Co
 // Start ışıkları: beşi sırayla yanar, kısa ve belirsiz bir bekleyişten sonra hepsi söner ve oyun başlar.
 // 'Başla'da önce motor çalışır, sonra ışıklar yanar; bölüm sonundaki tekrarda marş kısadır.
 const ISIK=260;let kontak=0;function isikAdim(ms){if(kontak&&running()){snd('kontak',kontak>1);buzz([20,40,90]);kontak=0}isikT+=ms;const n=Math.max(0,Math.min(5,isikT/ISIK|0));if(n!==isikN){isikN=n;isik(n);snd('isik',n);buzz(12)}if(isikT>=isikSon){isik(0);show('play');snd('basla');buzz(30);G.start();if(document.hidden)pause()}}
-// Boş vites: aynı tuş açar ve erken bitirir. Süre dolunca bitiş, müziğin ölçü başını bekler.
+// Tam şarj: aynı tuş açar ve erken bitirir. Süre dolunca bitiş, müziğin ölçü başını bekler.
 let vitesT=0,vitesK=1e9;
 function vitesSon(){if(!G.v.on||G.v.t<G.v.sure)return;const k=running()?eng.kalan():0;if(k<30||k>vitesK)G.vitesKapat();vitesK=k}
 // Süre bitmeden önce yükselen ses, tam ölçü başındaki patlamaya bağlanır.
-// Boş vites dolunca: çağrı sesi, üst satırda haber, tahtanın çerçevesinde nabız. Kullanılmazsa 12 saniye sonra bir kez hatırlatır.
+// Tam şarj dolunca: çağrı sesi, üst satırda haber, tahtanın çerçevesinde nabız. Kullanılmazsa 12 saniye sonra bir kez hatırlatır.
 let hazirT=-1,arti='';const HATIR=12000;
 function vitesHaber(ms){if(!G.vitesHazir()){hazirT=G.v.dol>=Core.DOLU?Math.max(0,hazirT):-1;return}
-  if(hazirT<=0){hazirT=1;snd('hazir',0);haber(document.body.classList.contains('pad')?'Boş vites: RT':'Boş vites hazır',2600);buzz([20,60,20])}
-  else if(hazirT<HATIR&&(hazirT+=ms)>=HATIR){snd('hazir',1);haber('Boş vites hazır',1500)}}
+  if(hazirT<=0){hazirT=1;snd('hazir',0);haber(document.body.classList.contains('pad')?'Tam şarj: RT':'Tam şarj hazır',2600);buzz([20,60,20])}
+  else if(hazirT<HATIR&&(hazirT+=ms)>=HATIR){snd('hazir',1);haber('Tam şarj hazır',1500)}}
 function vitesYuksel(){const v=G.v;if(v.on&&!yukT&&v.sure-v.t<1500){yukT=true;snd('yuksel',1.5)}}
 function vites(){if(mode!=='play'||!G)return;const n=performance.now();if(G.v.on){if(n-vitesT>600)G.vitesKapat()}else if(G.vitesHazir()){vitesT=n;vitesK=1e9;G.vitesAc(3000)}else snd('donemez')}
 const pause=()=>{if(mode==='play'){show('pause');audio(false)}},resume=()=>{show('play');audio(true)};
@@ -107,11 +107,11 @@ function hud(){const L=G.laps,A=L.all,cur=L.lines/Core.SECT|0,warm=L.phase==='wa
   secEl.forEach((o,i)=>{const live=fly&&i===cur,r=!live&&L.cur[i];const p=uyari&&cur===2&&i===0?1:0;const cls='sec num'+(live?' now':r?' '+r.c:'')+(uyari&&i===(cur+1)%3?' uyari':'')+(o.e.classList.contains('parla')?' parla':'');if(o.e.className!==cls)o.e.className=cls;const pi=(L.p+p)%Core.PIST.length;put(o.h,'›'.repeat(L.kad(Core.PIST[pi].hiz[i],pi)));put(o.t,live?kisa(L.t-L.secT):r?kisa(r.t):'')});
   put($('best'),fmt(rekor.t));put($('turK'),`Tur ${Math.min(Core.BOLUM.tur,L.n+1)}/${Core.BOLUM.tur}`);$('turK').hidden=!$('vites').hidden;
   const v=G.v,hz=G.vitesHazir(),b=$('vites');$('dol').style.transform=`scaleX(${v.on?G.vitesKalan():v.dol/Core.DOLU})`;$('dol').classList.toggle('hazir',hz||v.on);$('lap').classList.toggle('yarim',v.on&&v.t<v.sure);
-  if(b.hidden===(hz||v.on))b.hidden=!b.hidden;put(b,v.on?`Bitir ${Math.max(1,Math.ceil((v.sure-v.t)/1000))}`:'Boş vites')}
+  if(b.hidden===(hz||v.on))b.hidden=!b.hidden;put(b,v.on?`Bitir ${Math.max(1,Math.ceil((v.sure-v.t)/1000))}`:'Tam şarj')}
 // ---- döngü
 let last=0,cnt=0,acc=0,fps=0;
-function step(ms){pad();eng?.giris(mode==='title'||mode==='help');if(mode==='play'){G.update(ms);vitesSon();vitesYuksel();vitesHaber(ms);yazT=Math.max(0,yazT-ms);if(son&&(bitT+=ms)>=BEKLE)sonuc()}else if(mode==='isik')isikAdim(ms);const g=G;if(g){const L=g.laps,n=L.phase==='warm'?L.warm-Core.WARM:L.n*Core.LAP+L.lines;if(n!==lastN){lastN=n;since=0}else if(mode==='play')since+=ms;
-    const goal=L.bitti?Core.BOLUM.tur-.0005:(n+.85*(1-Math.exp(-since/2600)))/Core.LAP,k=r=>1-Math.exp(-ms/1000*r);pos+=(goal-pos)*k(L.bitti?6:2.4);fly+=((L.phase!=='warm'?1:0)-fly)*k(3);peak+=((L.phase==='fly'&&L.lines>=20?1:0)-peak)*k(.7);music()}
+function step(ms){pad();eng?.giris(mode==='title'||mode==='help');if(mode==='play'){G.update(ms);vitesSon();vitesYuksel();vitesHaber(ms);yazT=Math.max(0,yazT-ms);if(son&&(bitT+=ms)>=BEKLE)sonuc()}else if(mode==='isik')isikAdim(ms);const g=G;if(g){const L=g.laps,n=L.phase==='warm'?L.warm-Core.WARM:L.n*Core.LAP+L.lines;if(n!==lastN){lastN=n;since=0}else if(mode==='play')since+=ms*(g.v.on?2.6:1);
+    const goal=L.bitti?Core.BOLUM.tur-.0005:(n+.85*(1-Math.exp(-since/2600)))/Core.LAP,k=r=>1-Math.exp(-ms/1000*r);pos+=(goal-pos)*k(L.bitti||g.v.on?6:2.4);fly+=((L.phase!=='warm'?1:0)-fly)*k(3);peak+=((L.phase==='fly'&&L.lines>=20?1:0)-peak)*k(.7);music()}
   }
 let kalG=0;   // çerçevedeki geri sayım: süre uzayınca sıçramaz, akarak yükselir
 function draw(ms){const kal=G?G.vitesKalan():0;kalG=kal>kalG&&kal<.999?kalG+(kal-kalG)*(1-Math.exp(-ms/90)):kal;S.draw(G||demo,ms/1000,{pos,fly,peak,beat:beat(last),dead:mode==='over'&&!son,sure:kalG,hazir:mode==='play'&&!!G?.vitesHazir(),menu:!G||mode==='isik'});if(G)hud()}

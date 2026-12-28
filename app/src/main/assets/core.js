@@ -1,11 +1,11 @@
 // Kenet çekirdeği: kurallar, döndürme, tur ve sektör zamanları. Ekrandan bağımsızdır (node core.test.js).
 const Core=(()=>{
 const COLS=10,ROWS=22,HID=2,LOCK=500,CLEAR=170,DAS=167,ARR=33,SOFT=33,TUT=90;   // DAS: tuş bu kadar basılı kalınca taş kendiliğinden kayar (resmî öneri 10 kare). TUT: basılı tuşla gelen yeni taş kaymadan önce bekler
-const WARM=5,SECT=10,LAP=30,DOLU=24,DOLUM=[0,1,3,5,8],UZAT=[0,300,700,1200,1800];   // Boş vites 24 birimde dolar. DOLUM: tekli, ikili, üçlü, dörtlü kaç birim doldurur (T-spin iki katı); üç dörtlü bir boş vitestir
-// UZAT: boş viteste silinen tekli, ikili, üçlü, dörtlü süreyi kaç ms uzatır (T-spin iki katı). Süre dolup ölçü başı beklenirken uzamaz
+const WARM=5,SECT=10,LAP=30,DOLU=24,DOLUM=[0,1,3,5,8],UZAT=[0,300,700,1200,1800];   // Tam şarj 24 birimde dolar. DOLUM: tekli, ikili, üçlü, dörtlü kaç birim doldurur (T-spin iki katı); üç dörtlü bir tam şarjdır
+// UZAT: tam şarjda silinen tekli, ikili, üçlü, dörtlü süreyi kaç ms uzatır (T-spin iki katı). Süre dolup ölçü başı beklenirken uzamaz
 // Pistler: her tur bir pisttir. hiz = müziğin bir vuruşunda düşen satır, sektör sırasıyla. Rekorlar kimliğe bağlıdır; hız ya da parça değişirse kimlik de değişmeli.
 // İlk bölüm: saniyede yaklaşık 2,8 / 5,7 / 8,5 satır, ikinci pistte 7,3 / 3,7 / 11 (Tetris'in 5-9. seviyeleri). Daha hızlısı sonraki bölümlerin işi.
-// vites = boş vitesin süresi (ms): müziğin 10 ve 6 ölçüsü, yaklaşık 14 ve 13 saniye. Kural değişirse de kimlik değişmeli.
+// vites = tam şarjın süresi (ms): müziğin 10 ve 6 ölçüsü, yaklaşık 14 ve 13 saniye. Kural değişirse de kimlik değişmeli.
 // ses, ses.js içindeki parçanın adıdır. Pist D 170 BPM'dir, taşlar davulun yarı hızdaki nabzına (85) göre düşer.
 const PIST=[{id:'pistd-246c',ses:'d',bpm:85,hiz:[2,4,6],vites:10*2*6e4/85},{id:'derin-426c',ses:'derin',bpm:109.994,hiz:[4,2,6],vites:6*4*6e4/109.994}];
 // Bölüm: 2 tur, her tur bir pist ve bir parça. Amaç, 60 satırı en kısa sürede silmek. Tur sayısı ya da pistler değişirse kimlik de değişmeli.
@@ -36,7 +36,7 @@ function Laps(kayit,emit,tur=Infinity,rekor={t:null}){   // kayit: pist başına
   L.toplam=tur*LAP;L.kalan=()=>L.bitti?0:L.toplam-L.n*LAP-L.lines;
   L.tick=dt=>{if(L.phase==='fly')L.t+=dt};
   L.lapTime=()=>L.phase==='fly'?L.t-L.lapT:0;
-  // Boş vitesin değdiği sektör işaretlenir: süresi yazılır ama sektör rekoruna ve ideal süreye girmez. Tur rekoru geçerlidir.
+  // Tam şarjın değdiği sektör işaretlenir: süresi yazılır ama sektör rekoruna ve ideal süreye girmez. Tur rekoru geçerlidir.
   L.bosVites=ac=>{L.vites=ac;if(ac)L.isaret=true};
   L.add=n=>{
     if(L.phase==='warm'){L.warm+=n;if(L.warm>=WARM){L.phase='fly';L.t=L.secT=L.lapT=0;emit('go')}else emit('warm',WARM-L.warm);return}
@@ -59,7 +59,7 @@ function Laps(kayit,emit,tur=Infinity,rekor={t:null}){   // kayit: pist başına
 const blank=()=>({s:[null,null,null],lap:null});
 function Game({rnd=Math.random,all=blank(),emit=()=>{},tur,rekor}={}){
   const G={grid:Array.from({length:ROWS},()=>Array(COLS).fill(null)),queue:[],bag:[],p:null,hold:null,used:false,over:false,clear:null,held:0,das:0,rep:0,soft:false,fall:0,lockT:0,resets:0,low:0,lastRot:false,kick:0,pre:0,preHold:false,b2b:false,kombo:0,
-    v:{dol:0,on:false,n:0,t:0,sure:0,ilk:0,ek:0}};   // v: boş vites. n = altta bekleyen satır, ilk = uzamadan önceki süre
+    v:{dol:0,on:false,n:0,t:0,sure:0,ilk:0,ek:0}};   // v: tam şarj. n = altta bekleyen satır, ilk = uzamadan önceki süre
   const laps=G.laps=Laps(all,emit,tur,rekor);
   const next=()=>{while(G.queue.length<6){if(!G.bag.length){const b=Object.keys(SHAPES);for(let i=b.length-1;i>0;i--){const j=rnd()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}G.bag=b}G.queue.push(G.bag.shift())}return G.queue.shift()};
   const cells=G.cells=(p=G.p,r=p.r,x=p.x,y=p.y)=>{const o=[],m=ROT[p.t][r];for(let i=0;i<m.length;i++)for(let j=0;j<m.length;j++)if(m[i][j])o.push([x+j,y+i]);return o};
@@ -83,7 +83,7 @@ function Game({rnd=Math.random,all=blank(),emit=()=>{},tur,rekor}={}){
     for(const[x,y]of cs)if(y>=0)G.grid[y][x]={k:KIND[p.t],m:(has(x-1,y)?1:0)|(has(x+1,y)?2:0)|(has(x,y+1)?4:0)|(has(x,y-1)?8:0),f:1,o:0};
     G.p=null;G.used=false;emit('lock',{cs});if(cs.every(c=>c[1]<HID))return die();
     const v=G.v,rows=[];for(let y=0;y<ROWS-v.n;y++)if(G.grid[y].every(v=>v))rows.push(y);const n=rows.length;
-    if(v.on){if(n){   // satır hemen sayılır ama silinmez, en alta iner ve boş vites bitene kadar bekler
+    if(v.on){if(n){   // satır hemen sayılır ama silinmez, en alta iner ve tam şarj bitene kadar bekler
         rows.forEach((y,i)=>{const r=G.grid.splice(y-i,1)[0];for(let j=y-i;j<ROWS-1;j++)G.grid[j].forEach(c=>c&&(c.o-=1));for(const c of r){c.z=1;c.f=1;c.o=0}G.grid.push(r)});v.n+=n;const uz=v.t<v.sure?UZAT[n]*(ts?2:1):0;v.sure+=uz;emit('birik',{n,top:v.n,uz});say(n)}
       return spawn()}
     if(!n){G.kombo=0;if(ts)emit('hamle',{ts,n:0,kombo:0,b2b:false,tam:false});return spawn()}

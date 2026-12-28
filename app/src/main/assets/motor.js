@@ -33,6 +33,11 @@ const Motor=(()=>{
     yukari(c,o,t,z){motor(c,o,t,z,[[0,260],[.17,400],[.2,270],[.55,430]],[[0,0],[.02,.7],[.165,.75],[.185,.08],[.21,.7],[.35,.5],[.55,0]]);tik(c,o,t+.175,.25)},
     // Sektör yavaşlıyor: iki vites aşağı
     asagi(c,o,t,z){motor(c,o,t,z,[[0,400],[.12,300],[.15,390],[.28,240],[.31,300],[.55,150]],[[0,0],[.02,.6],[.12,.4],[.15,.65],[.28,.35],[.31,.55],[.55,0]]);tik(c,o,t+.13,.2);tik(c,o,t+.29,.2)},
+    // Elektrik motoru: ince bir inleme f notasına tırmanır, başta hızlı titrer, tepede söner
+    elektrik(c,o,t,f,sn,v){const e=c.createGain(),lp=c.createBiquadFilter(),am=c.createGain(),l=c.createOscillator(),lg=c.createGain(),son=t+sn+.32;lp.type='lowpass';lp.frequency.setValueAtTime(f*1.5,t);lp.frequency.exponentialRampToValueAtTime(f*5,t+sn);
+      am.gain.value=.75;l.frequency.setValueAtTime(24,t);l.frequency.exponentialRampToValueAtTime(70,t+sn);lg.gain.setValueAtTime(.25,t);lg.gain.linearRampToValueAtTime(0,t+sn);l.connect(lg).connect(am.gain);l.start(t);l.stop(son);
+      for(const[m,tip,a]of[[1,'triangle',.7],[1.006,'sawtooth',.16],[2,'sine',.3],[3,'sine',.12]]){const s=c.createOscillator(),g=c.createGain();s.type=tip;s.frequency.setValueAtTime(f*m*.25,t);s.frequency.exponentialRampToValueAtTime(f*m,t+sn);g.gain.value=a;s.connect(g).connect(am);s.start(t);s.stop(son)}
+      am.connect(lp).connect(e).connect(o);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+Math.min(.05,sn*.3));e.gain.setValueAtTime(v,t+sn*.8);e.gain.exponentialRampToValueAtTime(.001,son)},
     // Tur bitti: araba soldan sağa geçer
     gecis(c,o,t,z){const p=c.createStereoPanner();p.pan.setValueAtTime(-.9,t);p.pan.linearRampToValueAtTime(-.4,t+.5);p.pan.linearRampToValueAtTime(.5,t+.75);p.pan.linearRampToValueAtTime(.95,t+1.4);p.connect(o);motor(c,p,t,z,[[0,440],[.5,430],[.75,310],[1.4,290]],[[0,0],[.35,.3],[.6,.95],[.8,.6],[1.4,0]])}
   }})();

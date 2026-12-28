@@ -6,7 +6,9 @@ const FS_BG=H+`out vec4 o;void main(){o=vec4(0,0,0,1);}`;
 // pist: tek, düz bir çizgi; geçilen yol koyu yeşile döner, tur bitince bir an parlar. aL = yer, normal yönü, ilerleme
 const VS_L=H+`layout(location=0)in vec4 aL;layout(location=1)in float aP;uniform float uAsp,uW;uniform vec4 uV;out float vS,vP;
 void main(){float s=gl_VertexID%2==0?1.:-1.;vec2 q=mat2(uV.x,-uV.y,uV.y,uV.x)*aL.xy*uV.z+vec2(0.,uV.w),n=mat2(uV.x,-uV.y,uV.y,uV.x)*aL.zw;q+=n*s*uW*2.;vS=s*2.;vP=aP;gl_Position=vec4(q.x/uAsp,q.y,0,1);}`;
-const FS_L=H+`in float vS,vP;out vec4 o;uniform float uCar,uFly;uniform vec3 uIsik;void main(){float w=fwidth(vS),a=smoothstep(1.+w*.5,1.-w*.5,abs(vS));vec3 c=mix(vec3(.15),vec3(.09,.40,.21),uFly*step(vP,uCar));c=mix(c,vec3(.21,.79,.435),uIsik.y)*uIsik.x;o=vec4(c*a,a);}`;
+const FS_L=H+`in float vS,vP;out vec4 o;uniform float uCar,uFly;uniform vec3 uIsik;uniform vec2 uEl;void main(){float w=fwidth(vS),a=smoothstep(1.+w*.5,1.-w*.5,abs(vS));vec3 c=mix(vec3(.15),vec3(.09,.40,.21),uFly*step(vP,uCar));c=mix(c,vec3(.21,.79,.435),uIsik.y)*uIsik.x;
+ // Tam şarj: pistte ileri doğru akan altı ışık ve arabanın arkasında parlak bir iz
+ float ak=.55*pow(fract(vP*6.-uEl.y),7.)+exp(-fract(uCar-vP)*20.);c=mix(c,vec3(.62,1.,.78),min(1.,ak)*uEl.x);o=vec4(c*a,a);}`;
 const VS_D=H+`uniform vec4 uD[4];uniform float uAsp;out float vK;void main(){vec4 d=uD[gl_VertexID];vK=d.w;gl_Position=vec4(d.x/uAsp,d.y,0,1);gl_PointSize=d.z;}`;
 const FS_D=H+`in float vK;out vec4 o;void main(){float d=length(gl_PointCoord*2.-1.),w=fwidth(d),a=smoothstep(1.,1.-w*1.5,d),in_=smoothstep(.64+w,.64-w,d);vec3 c=vK>.5?vec3(.91,.082,.047)*in_:mix(vec3(.42),vec3(0),in_);o=vec4(c*a,a);}`;
 const VS_P=H+`layout(location=0)in vec4 aR;layout(location=1)in float aK;uniform float uAsp,uPx,uBeat,uCell;uniform vec4 uBurst[4];uniform vec2 uCarS,uBy;${SHOCK}
@@ -23,7 +25,7 @@ const FS_OUT=H+`in vec2 v;out vec4 o;uniform sampler2D uTex;uniform float uAsp;u
 float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 void main(){vec3 c=texture(uTex,v).rgb;vec2 p=(v*2.-1.)*vec2(uAsp,1)-uBoard.xy;float d=box(p,vec2(5.,10.)*uBoard.z+.012,.012),w=fwidth(p.y);
  
- // Boş viteste çerçeve geri sayımdır: ışık yukarıdan aşağı söner. uSure = kalan süre, patlama parıltısı
+ // Tam şarjda çerçeve geri sayımdır: ışık yukarıdan aşağı söner. uSure = kalan süre, patlama parıltısı
  float k=uBoard.w,yan=(p.y/(10.*uBoard.z)+1.)*.5,dolu=k*step(yan,uSure.x*1.02),kal=1.+2.*dolu;
  c=max(c,vec3(.040*(1.-.6*k))*step(d,0.));c+=vec3(.16*uSure.y)*step(d,0.);c=mix(c,vec3(mix(mix(.17,.85,uSure.z),.95,dolu)+.6*uSure.y),smoothstep(w*1.2*kal,w*(1.2*kal-.8),abs(d)));o=vec4(c,1);}`;
 const VS_B=H+`layout(location=0)in vec4 iA;layout(location=1)in vec4 iB;uniform float uAsp,uPad;uniform vec4 uBoard;out vec2 q,uvS;flat out vec4 B;flat out vec2 S;
