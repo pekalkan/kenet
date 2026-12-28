@@ -4,12 +4,12 @@ const COLS=10,ROWS=22,HID=2,LOCK=500,CLEAR=170,DAS=167,ARR=33,SOFT=33,TUT=90;   
 const WARM=5,SECT=10,LAP=30,DOLU=24,DOLUM=[0,1,3,5,8],UZAT=[0,300,700,1200,1800];   // Boş vites 24 birimde dolar. DOLUM: tekli, ikili, üçlü, dörtlü kaç birim doldurur (T-spin iki katı); üç dörtlü bir boş vitestir
 // UZAT: boş viteste silinen tekli, ikili, üçlü, dörtlü süreyi kaç ms uzatır (T-spin iki katı). Süre dolup ölçü başı beklenirken uzamaz
 // Pistler: her tur bir pisttir. hiz = müziğin bir vuruşunda düşen satır, sektör sırasıyla. Rekorlar kimliğe bağlıdır; hız ya da parça değişirse kimlik de değişmeli.
-// Saniyede yaklaşık 2,8 / 5,7 / 14 satır, ikinci pistte 11 / 3,7 / 22.
+// İlk bölüm: saniyede yaklaşık 2,8 / 5,7 / 8,5 satır, ikinci pistte 7,3 / 3,7 / 11 (Tetris'in 5-9. seviyeleri). Daha hızlısı sonraki bölümlerin işi.
 // vites = boş vitesin süresi (ms): müziğin 10 ve 6 ölçüsü, yaklaşık 14 ve 13 saniye. Kural değişirse de kimlik değişmeli.
 // ses, ses.js içindeki parçanın adıdır. Pist D 170 BPM'dir, taşlar davulun yarı hızdaki nabzına (85) göre düşer.
-const PIST=[{id:'pistd-2410c',ses:'d',bpm:85,hiz:[2,4,10],vites:10*2*6e4/85},{id:'derin-6212c',ses:'derin',bpm:109.994,hiz:[6,2,12],vites:6*4*6e4/109.994}];
+const PIST=[{id:'pistd-246c',ses:'d',bpm:85,hiz:[2,4,6],vites:10*2*6e4/85},{id:'derin-426c',ses:'derin',bpm:109.994,hiz:[4,2,6],vites:6*4*6e4/109.994}];
 // Bölüm: 2 tur, her tur bir pist ve bir parça. Amaç, 60 satırı en kısa sürede silmek. Tur sayısı ya da pistler değişirse kimlik de değişmeli.
-const BOLUM={id:'b1-60-4',tur:2};
+const BOLUM={id:'b1-60-5',tur:2};
 const stageColors=st=>[null,...[0,1,2,3,4,5,6].map(k=>`hsl(${(st.hue+(k-3)*st.spread+720)%360} 72% 64%)`)];
 const SHAPES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]],
   O:[[1,1],[1,1]],S:[[0,1,1],[1,1,0],[0,0,0]],T:[[0,1,0],[1,1,1],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]]};
@@ -28,7 +28,7 @@ function Laps(kayit,emit,tur=Infinity,rekor={t:null}){   // kayit: pist başına
   const L={phase:'warm',warm:0,lines:0,t:0,secT:0,lapT:0,cur:[null,null,null],turlar:[],p:0,n:0,bitti:false,vites:false,isaret:false,get all(){return all}};
   L.hiz=(sek=L.lines/SECT|0,p=L.p)=>L.phase==='warm'?1:PIST[p].hiz[sek];
   // Hız basamağı: 1 yavaş, 2 hızlı, 3 çok hızlı (saniyedeki satıra göre)
-  L.kad=(h=L.hiz(),p=L.p)=>{const s=h*PIST[p].bpm/60;return s<4.5?1:s<12?2:3};
+  L.kad=(h=L.hiz(),p=L.p)=>{const s=h*PIST[p].bpm/60;return s<4.5?1:s<8?2:3};
   L.satir=()=>6e4/PIST[L.p].bpm/L.hiz();   // bir satır düşme süresi, ms
   L.sonraki=()=>{const s=L.lines/SECT|0;return L.phase==='warm'?PIST[L.p].hiz[0]:s<2?L.hiz(s+1):L.hiz(0,(L.p+1)%liste.length)};
   const rate=(t,best)=>best==null||t<best?'mor':'yavas';

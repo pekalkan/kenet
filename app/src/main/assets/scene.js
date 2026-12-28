@@ -52,8 +52,8 @@ const mask=(c,[x,y])=>{const h=(a,b)=>c.some(p=>p[0]===a&&p[1]===b);return(h(x-1
 let n=0;const add=(x,y,w,h,kind,m,glow,al)=>{if(n<MAX)inst.set([x,y,w,h,kind,m,glow,al],n++*8)};
 function board(G,dead){n=0;
   for(const a of trail)add(a.x,a.y,1,a.h,20+a.k,0,0,a.a);
-  const cl=G.clear;G.grid.forEach((r,y)=>r.forEach((c,x)=>{if(!c||y<Core.HID-1&&!c.o)return;let g=c.f*.45,al=dead?.45:1;if(cl?.rows.includes(y)){const u=Math.max(0,Math.min(1,cl.t/cl.d*1.7-Math.abs(x-4.5)*.12));g=u;al=1-u*u*.85}if(Y(y)<20)add(x,Y(y)+c.o,1,1,c.z?7:c.k,c.m,g,al)}));
-  if(G.p){const p=G.p,k=Core.KIND[p.t],now=G.cells(),gy=G.ghost();for(const c of now){const m=mask(now,c);if(gy!==p.y&&Y(c[1]+gy-p.y)<20)add(c[0],Y(c[1]+gy-p.y),1,1,10+k,m,0,1);const yy=Y(c[1])-(vis.y-p.y);if(yy<19.95)add(c[0]+vis.x-p.x,yy,1,1,k,m,Math.max(.08+vis.flash*.4,(vis.yer||0)*.5),vis.al*Math.min(1,(19.95-yy)*2))}}
+  const cl=G.clear;G.grid.forEach((r,y)=>r.forEach((c,x)=>{if(!c)return;let g=c.f*.45,al=dead?.45:1;if(cl?.rows.includes(y)){const u=Math.max(0,Math.min(1,cl.t/cl.d*1.7-Math.abs(x-4.5)*.12));g=u;al=1-u*u*.85}add(x,Y(y)+c.o,1,1,c.z?7:c.k,c.m,g,al)}));
+  if(G.p){const p=G.p,k=Core.KIND[p.t],now=G.cells(),gy=G.ghost();for(const c of now){const m=mask(now,c);if(gy!==p.y)add(c[0],Y(c[1]+gy-p.y),1,1,10+k,m,0,1);const yy=Y(c[1])-(vis.y-p.y);if(c[1]>=0)add(c[0]+vis.x-p.x,yy,1,1,k,m,Math.max(.08+vis.flash*.4,(vis.yer||0)*.5),vis.al)}}
 }
 function mini(type,s,al){const m=Core.ROT[type][0],c=[];m.forEach((r,i)=>r.forEach((v,j)=>v&&c.push([j,i])));const X=c.map(a=>a[0]),Z=c.map(a=>a[1]),ox=(Math.min(...X)+Math.max(...X)+1)/2,oy=(Math.min(...Z)+Math.max(...Z)+1)/2;n=0;for(const p of c)add(5+p[0]-ox,10+oy-p[1]-1,1,1,Core.KIND[type],mask(c,p),.16,al);flush(...ndc(s.x,s.y),s.u*2/css.h,true)}
 function flush(x,y,z,noHalo){const u=P.block.u;gl.bindBuffer(gl.ARRAY_BUFFER,bufB);gl.bufferSubData(gl.ARRAY_BUFFER,0,inst.subarray(0,n*8));gl.uniform4f(u.uBoard,x,y,z,0);for(const hl of noHalo?[0]:[1,0]){gl.uniform1f(u.uHalo,hl);gl.uniform1f(u.uPad,hl?.8:0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n)}}

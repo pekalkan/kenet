@@ -12,9 +12,10 @@ let G=null,mode='title',cell=24,pos=0,fly=0,peak=0,since=0,lastN=0,demo=Core.Gam
 // ---- yerleşim: oyun hep dikey sütun, tahta oranı sabit; geri kalan alan arka plan
 $('secs').innerHTML=[1,2,3].map(i=>`<div class="sec num"><b>S${i} <i></i></b><span class="t"></span></div>`).join('');const secEl=[...$('secs').children].map(e=>({e,h:e.querySelector('i'),t:e.children[1]}));
 let bdy={x:0,y:0};
-function layout(){const r=$('safeIn').getBoundingClientRect(),TOP=112,BOT=50;cell=Math.max(8,Math.min((r.height-TOP-BOT-8)/20,r.width*.95/10));const bw=cell*10,w=Math.min(r.width-14,Math.max(bw,300)),x0=r.left+(r.width-bw)/2,free=Math.max(0,r.height-TOP-BOT-8-cell*20),y0=r.top+TOP+free*.45,lx=r.left+(r.width-w)/2;bdy={x:x0,y:y0};
-  Object.assign($('top').style,{left:lx+'px',width:w+'px',top:y0-TOP+4+'px'});Object.assign($('bot').style,{left:lx+'px',width:w+'px',top:y0+cell*20+4+'px',height:BOT-4+'px'});
-  const yy=y0-TOP+46,u=Math.min(13,w/25);S.fit({x:x0,y:y0,cell},{hold:{x:lx+u*2.1,y:yy,u},next:[{x:lx+w-u*5.6,y:yy,u},{x:lx+w-u*1.3,y:yy-9,u:u*.54},{x:lx+w-u*1.3,y:yy+11,u:u*.54}]})}
+// Tahtanın üstünde iki sıralık yer ayrılır: yeni taş orada doğar, yığın tepeye yaklaşınca da görünür kalır.
+function layout(){const r=$('safeIn').getBoundingClientRect(),TOP=112,BOT=50,UST=Core.HID;cell=Math.max(8,Math.min((r.height-TOP-BOT-8)/(20+UST),r.width*.95/10));const bw=cell*10,w=Math.min(r.width-14,Math.max(bw,300)),x0=r.left+(r.width-bw)/2,free=Math.max(0,r.height-TOP-BOT-8-cell*(20+UST)),y0=r.top+TOP+cell*UST+free*.45,ub=y0-cell*UST-TOP,lx=r.left+(r.width-w)/2;bdy={x:x0,y:y0};
+  Object.assign($('top').style,{left:lx+'px',width:w+'px',top:ub+4+'px'});Object.assign($('bot').style,{left:lx+'px',width:w+'px',top:y0+cell*20+4+'px',height:BOT-4+'px'});
+  const yy=ub+46,u=Math.min(13,w/25);S.fit({x:x0,y:y0,cell},{hold:{x:lx+u*2.1,y:yy,u},next:[{x:lx+w-u*5.6,y:yy,u},{x:lx+w-u*1.3,y:yy-9,u:u*.54},{x:lx+w-u*1.3,y:yy+11,u:u*.54}]})}
 new ResizeObserver(layout).observe(cv);
 // ---- ses
 let eng=null,mstage=-1,mpist=-1;
