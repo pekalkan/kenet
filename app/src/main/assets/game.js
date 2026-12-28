@@ -41,7 +41,7 @@ function emit(e,d){
   else if(e==='clear'){snd('clear',d.n,true);buzz(d.n===4?[25,35,45]:22)}
   else if(e==='hamle'){const a=d.tam?'Tam temizlik':d.ts?(d.ts<2?'Mini T-spin':('T-spin '+KAC[d.n]).trim())+(d.b2b?' ×2':''):d.n===4?'Dörtlü'+(d.b2b?' ×2':''):d.kombo>3?'Kombo '+d.kombo:'';if(a)haber(a+arti);if(d.ts||d.n===4||d.tam)snd('hamle',d.tam||d.b2b||d.ts>1?2:1,true)}
   else if(e==='dolum'){arti=d.kac>4?' +'+d.kac:'';const b=$('dol');b.classList.remove('art');if(d.kac>1){void b.offsetWidth;b.classList.add('art')}}   // çoklu satırın ödülü: boş vites çizgisi parlayarak uzar
-  else if(e==='birik'){haber(d.top+' satır birikti',1500);eng?.bogu(true,d.top);snd('birik',d.top,true);buzz(Math.min(70,14+d.top*6))}
+  else if(e==='birik'){if(yukT&&G.v.sure-G.v.t>1500){yukT=false;snd('yukKes')}if(d.uz){const b=$('dol');b.classList.remove('art');void b.offsetWidth;b.classList.add('art')}haber(d.top+' satır birikti',1500);eng?.bogu(true,d.top);snd('birik',d.top,true);buzz(Math.min(70,14+d.top*6))}
   else if(e==='vites'){eng?.bogu(d.on);if(d.on){yukT=false;snd('bosAc');buzz([15,30,15])}else{snd('bosKapat',d.n,true);if(d.n)haber(d.n+' satır birden',1600);buzz(d.n?[40,30,60+Math.min(120,d.n*12)]:15)}}
   else if(e==='go'){snd('go',0,true);since=0}
   else if(e==='sector'){parla(d.i);if(d.c==='mor'&&d.d!=null)snd('sector',d.c,true);persist()}
@@ -105,14 +105,15 @@ function hud(){const L=G.laps,A=L.all,cur=L.lines/Core.SECT|0,warm=L.phase==='wa
   put($('lap'),warm?'Isınma':kisa(L.t));put($('sub'),L.bitti?'bitti':yazT>0?yazi:`${warm?Math.max(0,Core.WARM-L.warm):L.kalan()} satır kaldı`);
   secEl.forEach((o,i)=>{const live=fly&&i===cur,r=!live&&L.cur[i];const p=uyari&&cur===2&&i===0?1:0;const cls='sec num'+(live?' now':r?' '+r.c:'')+(uyari&&i===(cur+1)%3?' uyari':'')+(o.e.classList.contains('parla')?' parla':'');if(o.e.className!==cls)o.e.className=cls;const pi=(L.p+p)%Core.PIST.length;put(o.h,'›'.repeat(L.kad(Core.PIST[pi].hiz[i],pi)));put(o.t,live?kisa(L.t-L.secT):r?kisa(r.t):'')});
   put($('best'),fmt(rekor.t));put($('turK'),`Tur ${Math.min(Core.BOLUM.tur,L.n+1)}/${Core.BOLUM.tur}`);$('turK').hidden=!$('vites').hidden;
-  const v=G.v,hz=G.vitesHazir(),b=$('vites');$('dol').style.transform=`scaleX(${v.on?Math.max(0,1-v.t/v.sure):v.dol/Core.DOLU})`;$('dol').classList.toggle('hazir',hz||v.on);$('lap').classList.toggle('yarim',v.on&&v.t<v.sure);
+  const v=G.v,hz=G.vitesHazir(),b=$('vites');$('dol').style.transform=`scaleX(${v.on?G.vitesKalan():v.dol/Core.DOLU})`;$('dol').classList.toggle('hazir',hz||v.on);$('lap').classList.toggle('yarim',v.on&&v.t<v.sure);
   if(b.hidden===(hz||v.on))b.hidden=!b.hidden;put(b,v.on?`Bitir ${Math.max(1,Math.ceil((v.sure-v.t)/1000))}`:'Boş vites')}
 // ---- döngü
 let last=0,cnt=0,acc=0,fps=0;
 function step(ms){pad();eng?.giris(mode==='title'||mode==='help');if(mode==='play'){G.update(ms);vitesSon();vitesYuksel();vitesHaber(ms);yazT=Math.max(0,yazT-ms);if(son&&(bitT+=ms)>=BEKLE)sonuc()}else if(mode==='isik')isikAdim(ms);const g=G;if(g){const L=g.laps,n=L.phase==='warm'?L.warm-Core.WARM:L.n*Core.LAP+L.lines;if(n!==lastN){lastN=n;since=0}else if(mode==='play')since+=ms;
     const goal=L.bitti?Core.BOLUM.tur-.0005:(n+.85*(1-Math.exp(-since/2600)))/Core.LAP,k=r=>1-Math.exp(-ms/1000*r);pos+=(goal-pos)*k(L.bitti?6:2.4);fly+=((L.phase!=='warm'?1:0)-fly)*k(3);peak+=((L.phase==='fly'&&L.lines>=20?1:0)-peak)*k(.7);music()}
   }
-function draw(ms){S.draw(G||demo,ms/1000,{pos,fly,peak,beat:beat(last),dead:mode==='over'&&!son,sure:G?.v.on?Math.max(0,1-G.v.t/G.v.sure):0,hazir:mode==='play'&&!!G?.vitesHazir(),menu:!G||mode==='isik'});if(G)hud()}
+let kalG=0;   // çerçevedeki geri sayım: süre uzayınca sıçramaz, akarak yükselir
+function draw(ms){const kal=G?G.vitesKalan():0;kalG=kal>kalG&&kal<.999?kalG+(kal-kalG)*(1-Math.exp(-ms/90)):kal;S.draw(G||demo,ms/1000,{pos,fly,peak,beat:beat(last),dead:mode==='over'&&!son,sure:kalG,hazir:mode==='play'&&!!G?.vitesHazir(),menu:!G||mode==='isik'});if(G)hud()}
 function frame(now){const ms=Math.min(50,now-last||16);acc+=now-last;last=now;step(ms);draw(ms);if(++cnt===90){fps=Math.round(90000/acc);if(fps<50&&S.q>.45&&!document.hidden){S.q=Math.max(.45,S.q-.15);layout()}acc=cnt=0}requestAnimationFrame(frame)}
 window.oyun={get G(){return G},get s(){return{fps,q:S.q,mode,pos,cell,N:S.N,hdr:S.hdr,ses:eng?.ctx.state,muzik:eng?.muzik||'',mz:eng?.durum}},step,draw,save,start,act,vites};
 $('amac').textContent=AMAC;layout();show('title');requestAnimationFrame(n=>{last=n;frame(n)});
