@@ -32,7 +32,7 @@ const ndc=(x,y)=>[(x*2-css.w)/css.h,1-y*2/css.h];
 let view=[1,0,.5],oy=0;const camera=()=>{oy=by;view=asp>1?[0,-1,Math.min(asp/1.72,cs*9.6)]:[1,0,Math.min(asp/1.14,cs*5.5)]};
 function project(x,y){const[c,s,z]=view;return[(c*x+s*y)*z,(-s*x+c*y)*z+oy]}
 // ---- olaylar
-let t=10,shock=Array.from({length:4},()=>[0,0,-99,0]),si=0,burst=Array.from({length:4},()=>[-99,0,1,0]),bi=0,shake=0,trail=[],vis={x:3,y:0,flash:0,al:1,id:null},boost=0,bos=0,par=0,cak=0,el=0;
+let t=10,shock=Array.from({length:4},()=>[0,0,-99,0]),si=0,burst=Array.from({length:4},()=>[-99,0,1,0]),bi=0,shake=0,vuru=0,trail=[],vis={x:3,y:0,flash:0,al:1,id:null},boost=0,bos=0,par=0,cak=0,el=0,kz=0,ke=0,vurdu=false;
 const wx=x=>(x-5)*cs+bx,wy=y=>(y-10)*cs+by,Y=y=>Core.ROWS-1-y;
 const ring=(x,y,s)=>{shock[si++%4]=[x,y,t,s]};
 const on={
@@ -50,27 +50,30 @@ const tex=(l,i,o)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D
 const full=()=>{gl.bindVertexArray(vao0);gl.drawArrays(gl.TRIANGLES,0,3)};
 const mask=(c,[x,y])=>{const h=(a,b)=>c.some(p=>p[0]===a&&p[1]===b);return(h(x-1,y)?1:0)|(h(x+1,y)?2:0)|(h(x,y+1)?4:0)|(h(x,y-1)?8:0)};
 let n=0;const add=(x,y,w,h,kind,m,glow,al)=>{if(n<MAX)inst.set([x,y,w,h,kind,m,glow,al],n++*8)};
-function board(G,dead){n=0;
+// Kazada her taş kendi yönüne fırlar ve aşağı dökülür (s: çarpmadan sonra geçen süre). Az hareket isteyen ekranda yalnız söner.
+const sac=(x,y,s)=>{if(s<=0)return[0,0,1];if(calm)return[0,0,Math.max(0,1-s*2)];const r=(a,b)=>{const v=Math.sin(x*a+y*b)*43758.5453;return v-Math.floor(v)},c=Math.max(0,s-r(7.1,3.7)*.12);return[((x-4.5)*.9+(r(12.9,78.2)-.5)*9)*c,(3+r(39.3,11.1)*13)*c-31*c*c,1]};
+function board(G,dead){n=0;if(dead>1.6)return;const s=dead-.3;if(dead>=0){const e=(x,y,k,o,f)=>{const[a,b,al]=sac(x,y,s);if(Y(y)+b>-8)add(x+a,Y(y)+o+b,1,1,k,0,f,al)};G.grid.forEach((r,y)=>r.forEach((c,x)=>c&&e(x,y,c.z?7:c.k,c.o,c.f*.45)));return}
   for(const a of trail)add(a.x,a.y,1,a.h,20+a.k,0,0,a.a);
-  const cl=G.clear;G.grid.forEach((r,y)=>r.forEach((c,x)=>{if(!c)return;let g=c.f*.45,al=dead?.45:1;if(cl?.rows.includes(y)){const u=Math.max(0,Math.min(1,cl.t/cl.d*1.7-Math.abs(x-4.5)*.12));g=u;al=1-u*u*.85}add(x,Y(y)+c.o,1,1,c.z?7:c.k,c.m,g,al)}));
+  const cl=G.clear;G.grid.forEach((r,y)=>r.forEach((c,x)=>{if(!c)return;let g=c.f*.45,al=1;if(cl?.rows.includes(y)){const u=Math.max(0,Math.min(1,cl.t/cl.d*1.7-Math.abs(x-4.5)*.12));g=u;al=1-u*u*.85}add(x,Y(y)+c.o,1,1,c.z?7:c.k,c.m,g,al)}));
   if(G.p){const p=G.p,k=Core.KIND[p.t],now=G.cells(),gy=G.ghost();for(const c of now){const m=mask(now,c);if(gy!==p.y)add(c[0],Y(c[1]+gy-p.y),1,1,10+k,m,0,1);const yy=Y(c[1])-(vis.y-p.y);if(c[1]>=0)add(c[0]+vis.x-p.x,yy,1,1,k,m,Math.max(.08+vis.flash*.4,(vis.yer||0)*.5),vis.al)}}
 }
 function mini(type,s,al){const m=Core.ROT[type][0],c=[];m.forEach((r,i)=>r.forEach((v,j)=>v&&c.push([j,i])));const X=c.map(a=>a[0]),Z=c.map(a=>a[1]),ox=(Math.min(...X)+Math.max(...X)+1)/2,oy=(Math.min(...Z)+Math.max(...Z)+1)/2;n=0;for(const p of c)add(5+p[0]-ox,10+oy-p[1]-1,1,1,Core.KIND[type],mask(c,p),.16,al);flush(...ndc(s.x,s.y),s.u*2/css.h,true)}
 function flush(x,y,z,noHalo){const u=P.block.u;gl.bindBuffer(gl.ARRAY_BUFFER,bufB);gl.bufferSubData(gl.ARRAY_BUFFER,0,inst.subarray(0,n*8));gl.uniform4f(u.uBoard,x,y,z,0);for(const hl of noHalo?[0]:[1,0]){gl.uniform1f(u.uHalo,hl);gl.uniform1f(u.uPad,hl?.8:0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n)}}
-function draw(G,dt,v){ // v: {pos,fly,beat,peak,dead,menu}
+function draw(G,dt,v){ // v: {pos,fly,beat,peak,kaza,ekran,menu}. kaza: kazadan beri geçen saniye, yoksa -1
   t+=dt;const k=r=>1-Math.exp(-dt*r);shake*=1-k(9);boost*=1-k(1.6);par*=1-k(1.5);cak*=1-k(5);vis.flash*=1-k(8);vis.al+=(1-vis.al)*k(30);trail=trail.filter(a=>(a.a*=1-k(7))>.02);
   // Taş her karede tam yerindedir: süzülerek çizilirse zeminde buz üstündeymiş gibi hissettiriyor.
   if(G.p){vis.x=G.p.x;vis.y=G.p.y;const yer=G.ground?.()&&!G.v?.on;vis.yer=yer?1-.75*Math.min(1,G.lockT/Core.LOCK):0}
   for(const r of G.grid)for(const c of r)if(c){c.f*=1-k(6);if(!G.clear&&c.o>0)c.o=Math.max(0,c.o-dt*(6+9*c.o));else if(c.o<0)c.o=Math.min(0,c.o+dt*(6-9*c.o))}bos+=((G.v?.on?1:0)-bos)*k(10);
-  camera();const cS=project(at(v.pos).x,at(v.pos).y),sh=new Float32Array(16),pr=((v.pos%1)+1)%1,px=2/css.h;sh.fill(-99);gl.disable(gl.BLEND);
+  kz+=((v.kaza>=0?1:0)-kz)*k(v.kaza>=0?14:30);ke+=((v.ekran?1:0)-ke)*k(5);if(v.kaza>=.3&&!vurdu&&!v.ekran){vurdu=true;shake=3;if(!calm)vuru=1}vuru*=1-k(4);
+  camera();if(asp<1&&ke>.001){oy+=.5*ke;view[2]*=1-.15*ke}const cS=project(at(v.pos).x,at(v.pos).y),sh=new Float32Array(16),pr=((v.pos%1)+1)%1,px=2/css.h;sh.fill(-99);gl.disable(gl.BLEND);
   let u=use(P.bg,T.s);full();gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  u=use(P.line,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uW,px*.8);gl.uniform3f(u.uIsik,1-.65*bos,par,0);gl.uniform4f(u.uV,...view,oy);gl.uniform1f(u.uCar,pr);el=(el+(calm?0:dt*(1.6+4*boost)))%1;gl.uniform2f(u.uEl,bos,el);gl.uniform1f(u.uFly,v.fly);gl.bindVertexArray(vaoL);gl.drawArrays(gl.TRIANGLE_STRIP,0,(L+1)*2);
-  const D=Hh/css.h,mk=[0,1/3,2/3].map((p,i)=>{const a=at(p);return[...project(a.x,a.y),(i?11:15)*D,0]});mk.push([...cS,(17+boost*5)*D,1]);u=use(P.dot,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform4fv(u.uD,mk.flat());gl.bindVertexArray(vao0);gl.drawArrays(gl.POINTS,0,4);
+  u=use(P.line,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uW,px*.8);gl.uniform3f(u.uIsik,(1-.65*bos)*(asp<1?1:1-.2*ke),par,0);gl.uniform1f(u.uKz,kz);gl.uniform4f(u.uV,...view,oy);gl.uniform1f(u.uCar,pr);el=(el+(calm?0:dt*(1.6+4*boost)))%1;gl.uniform2f(u.uEl,bos,el);gl.uniform1f(u.uFly,v.fly);gl.bindVertexArray(vaoL);gl.drawArrays(gl.TRIANGLE_STRIP,0,(L+1)*2);
+  const D=Hh/css.h,mk=[0,1/3,2/3].map((p,i)=>{const a=at(p);return[...project(a.x,a.y),(i?11:15)*D,0]});mk.push([...cS,(17+boost*5+ke*(calm?4:5+4*Math.sin(t*4)))*D,1]);u=use(P.dot,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform4fv(u.uD,mk.flat());gl.bindVertexArray(vao0);gl.drawArrays(gl.POINTS,0,4);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);u=use(P.part,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uT,t);gl.uniform1f(u.uCell,cs);gl.uniform1f(u.uPx,Hh/260);gl.uniform2f(u.uBy,bx,by);gl.uniform2f(u.uCarS,...cS);gl.uniform4fv(u.uBurst,burst.flat());gl.uniform4fv(u.uShock,sh);gl.bindVertexArray(vaoP);gl.drawArrays(gl.POINTS,0,N);gl.disable(gl.BLEND);
   const X=bx+(calm?0:Math.sin(t*70)*shake*.0015),Yb=by-(calm?0:shake*.006),z=v.menu?1e-4:cs;
-  u=use(P.out,null);tex(u.uTex,0,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform4f(u.uBoard,v.menu?99:X,Yb,z,bos);gl.uniform3f(u.uSure,v.sure??0,v.menu?0:cak,v.hazir?.35+.65*v.beat:0);full();
+  u=use(P.out,null);tex(u.uTex,0,T.s);gl.uniform1f(u.uAsp,asp);gl.uniform4f(u.uBoard,v.menu?99:X,Yb,z,bos);gl.uniform3f(u.uSure,v.sure??0,v.menu?0:cak,v.hazir?.35+.65*v.beat:0);gl.uniform3f(u.uKa,kz,ke,vuru);full();
   if(v.menu)return;
   u=use(P.block,null);gl.uniform1f(u.uAsp,asp);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vaoB);
-  board(G,v.dead);flush(X,Yb,cs);if(G.hold)mini(G.hold,slots.hold,G.used?.35:1);slots.next.forEach((s,i)=>G.queue[i]&&mini(G.queue[i],s,1-i*.12));
+  board(G,v.kaza);flush(X,Yb,cs);if(v.ekran)return;if(G.hold)mini(G.hold,slots.hold,G.used?.35:1);slots.next.forEach((s,i)=>G.queue[i]&&mini(G.queue[i],s,1-i*.12));
 }
-return{on,draw,fit,at,get q(){return q},set q(v){q=v},reset(){trail=[];boost=bos=par=cak=0},N,LEN,hdr}}
+return{on,draw,fit,at,get q(){return q},set q(v){q=v},reset(){trail=[];boost=bos=par=cak=kz=ke=0;vurdu=false},N,LEN,hdr}}
