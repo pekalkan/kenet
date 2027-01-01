@@ -22,10 +22,10 @@ new ResizeObserver(layout).observe(cv);
 let eng=null,mstage=-1,mpist=-1;
 const running=()=>eng&&eng.ctx.state==='running'&&save.snd;
 function audio(on){if(!on){eng?.ctx.suspend();return}if(!save.snd)return;
-  try{if(!eng){eng=Ses(new(window.AudioContext||webkitAudioContext)());eng.load()}eng.ctx.resume().catch(()=>{})}catch(e){console.warn('Ses başlatılamadı',e)}}
+  try{if(!eng){eng=Ses(new(window.AudioContext||webkitAudioContext)());eng.yukle(sesler())}eng.ctx.resume().catch(()=>{})}catch(e){console.warn('Ses başlatılamadı',e)}}
 // Hamle sesi beklemeden çalar; satır ve sektör sesleri müziğin adımına oturur.
 function snd(k,arg,grid){if(running())eng.act[k](grid?eng.grid():eng.ctx.currentTime+.003,0,arg)}
-function music(){if(!eng||!G||mode==='isik'||G.over)return;const L=G.laps;if(L.bitti)return eng.tik();const h=L.kad(),yari=L.phase!=='warm'&&L.lines%Core.SECT>=5?1:0,s=h>2?4:h>1?2+yari:yari;if(s!==mstage||L.p!==mpist){mstage=s;mpist=L.p;eng.setStage(Core.PIST[L.p].ses,s)}eng.tik()}
+function music(){if(!eng||!G||mode==='isik'||G.over)return;const L=G.laps;if(L.bitti)return eng.tik();const h=L.sira(),yari=L.phase!=='warm'&&L.lines%Core.SECT>=5?1:0,s=h>2?4:h>1?2+yari:yari;if(s!==mstage||L.p!==mpist){mstage=s;mpist=L.p;eng.setStage(Core.PIST[L.p].ses,s)}eng.tik()}
 const beat=t=>{const p=(running()?eng.phase():null)??t/1000/(60/Core.PIST[G?.laps.p??B.pist[0]].bpm)%1;return Math.exp(-p*3.2)};
 const buzz=p=>{try{if(navigator.userActivation?.hasBeenActive!==false)navigator.vibrate?.(p)}catch{}};
 // ---- ekranlar
@@ -36,9 +36,10 @@ const OV={title:'ovTitle',help:'ovHelp',pause:'ovPause',over:'ovOver'};let foc=0
 const btns=()=>OV[mode]?[...$(OV[mode]).querySelectorAll('button:not(.yan)')].filter(b=>!b.hidden):[],mark=()=>btns().forEach((b,i)=>b.classList.toggle('f',i===foc));
 let kapiT=0,isikT=0,isikN=0,isikSon=0;const isik=n=>[...$('isik').children].forEach((e,i)=>e.classList.toggle('y',i<n));
 function show(m){const T=$('ovTitle'),ac=m==='title'||m==='isik';mode=m;foc=0;for(const k in OV)if(k!=='title')$(OV[k]).hidden=k!==m;clearTimeout(kapiT);T.inert=m!=='title';T.classList.toggle('git',m==='isik'||m==='play');if(ac){T.classList.remove('bit');T.hidden=false;if(m==='title')isik(3)}else if(!T.hidden){T.classList.add('bit');kapiT=setTimeout(()=>{T.hidden=true},m==='play'?180:0)}const kz=m==='over'&&!son;$('ovOver').classList.toggle('kaza',kz);$('ovOver').classList.toggle('bitti',m==='over'&&!!son);$('ileri').hidden=!(m==='over'&&son&&Core.BOLUMLER[Core.BOLUMLER.indexOf(B)+1]);$('retry').classList.toggle('go',$('ileri').hidden);if(m==='over')overT0=performance.now();const hud=!ac&&m!=='help'&&m!=='over';$('top').hidden=$('bot').hidden=!hud;$('pause').hidden=m!=='play';if(G){G.soft=false;G.held=0}tp=null;if(m!=='play'){yazT=0}if(m==='title'){eng?.ortam();audio(true);bolumYaz()}mark()}
+const sesler=()=>B.pist.map(i=>Core.PIST[i].ses);
 // Bölüm seçimi: ana ekrandaki oklar, gamepad ve klavyede sağ sol
 function bolumYaz(){const i=Core.BOLUMLER.indexOf(B),t=S.tema(B.tema),r=document.documentElement.style;r.setProperty('--zemin',t.zemin);r.setProperty('--vurgu',t.vurgu);$('bAd').textContent=B.ad;$('bNo').textContent=`Bölüm ${i+1}/${Core.BOLUMLER.length}`;$('bPist').setAttribute('d',S.harita(B.tema));$('recs').innerHTML=rekor.t==null?AMAC:`<span>Rekor <b>${fmt(rekor.t)}</b></span>`}
-function bolumSec(y){const n=Core.BOLUMLER.length;B=Core.BOLUMLER[(Core.BOLUMLER.indexOf(B)+y+n)%n];save.bolum=B.id;kayitAl();persist();bolumYaz();if(running())eng.act.rot(eng.ctx.currentTime+.003)}
+function bolumSec(y){const n=Core.BOLUMLER.length;B=Core.BOLUMLER[(Core.BOLUMLER.indexOf(B)+y+n)%n];save.bolum=B.id;kayitAl();persist();eng?.yukle(sesler());bolumYaz();if(running())eng.act.rot(eng.ctx.currentTime+.003)}
 function emit(e,d){
   S.on[e]?.(G,d);
   if(e==='move'&&!d.auto)snd('move',d.d);else if(e==='rot')snd('rot');else if(e==='hold')snd('rot');

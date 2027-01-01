@@ -1,7 +1,12 @@
 // Müzik: her pistin kendi parçası var. 'katman' parçalarda bütün kanallar birlikte döner ve oyun ilerledikçe açılır;
 // 'bolum' parçalarda her hız basamağının ayrı bölümü var, geçiş müziğin ölçü başında olur.
 // Hamle sesleri çalan parçanın dizisinden beş notadır, müzikle çatışmaz. kat sırası [düzey x5 aşama].
+const F3=[5000,20000,11000,20000,20000],uc=(ad,a,b,c)=>[['muzik/'+ad+'1.mp4',[...a,0,0,0]],['muzik/'+ad+'2.mp4',[0,0,...b,0]],['muzik/'+ad+'3.mp4',[0,0,0,0,c]]];
 const PARCA={
+  yagA:{ad:'Kenet Yagmur A',bpm:124,beats:64,olcu:4,adim:1/4,nota:[66,68,71,73,75],kok:51.9,bolum:[0,0,1,1,2],f:F3,kat:uc('yagmura',[.9,1.02],[.62,.69],.77)},
+  yagB:{ad:'Kenet Yagmur B',bpm:86,beats:32,olcu:2,adim:1/8,nota:[64,66,69,71,73],kok:46.2,bolum:[0,0,1,1,2],f:F3,kat:uc('yagmurb',[.81,.91],[.7,.78],.88)},
+  colA:{ad:'Kenet Col A',bpm:122,beats:64,uz:[32,64,64],olcu:4,adim:1/4,nota:[64,67,69,71,74],kok:55,bolum:[0,0,1,1,2],f:F3,kat:uc('cola',[1.2,1.35],[.71,.79],.88)},   // uz: bölümlerin vuruş sayısı farklıysa
+  colB:{ad:'Kenet Col B',bpm:140,beats:64,uz:[32,64,64],olcu:4,adim:1/4,nota:[65,67,70,72,74],kok:49,bolum:[0,0,1,1,2],f:F3,kat:uc('colb',[.83,.93],[.7,.78],.88)},
   d:{ad:'Kenet Pist D',bpm:85,beats:64,olcu:2,adim:1/8,nota:[64,67,69,71,74],kok:61.7,bolum:[0,0,1,1,2],f:[5000,20000,11000,20000,20000],
     kat:[['muzik/d1.mp4',[1.2,1.35,0,0,0]],['muzik/d2.mp4',[0,0,.72,.8,0]],['muzik/d3.mp4',[0,0,0,0,.88]]]},
   derin:{ad:'Kenet Derin',gir:80,   // gir: tur geçişinde sakin başından değil, dolu çaldığı 21. ölçüden başlar
@@ -22,7 +27,7 @@ function Ses(ctx){
   const eko=()=>d.delayTime.setTargetAtTime(A()*3,T(),.05);eko();
   function duzey(tau,t=T()){if(!cal)return;const p=PARCA[cal.k];for(const[i,g]of cal.g)g.gain.setTargetAtTime(p.kat[i][1][st],t,tau);lp.frequency.setTargetAtTime(p.f[st],t,tau)}
   function calistir(t,bas=0){const p=P(),b=60/p.bpm,suz=ctx.createBiquadFilter(),out=G(1,suz),c={k:pk,gr:grup(),t0:t,B:b,A:b*p.adim,L:b*p.olcu,out,suz,g:[],src:[]};suz.type='lowpass';suz.frequency.value=20000;suz.Q.value=.6;suz.connect(lp);
-    p.kat.forEach((x,i)=>{if(c.gr>=0&&i!==c.gr)return;const s=ctx.createBufferSource(),g=G(c.gr>=0?x[1][st]:0,out);s.buffer=buf[pk][i];s.loop=true;s.loopStart=PRE;s.loopEnd=PRE+p.beats*b;s.connect(g);s.start(t,PRE+bas*b);c.g.push([i,g]);c.src.push(s)});return c}
+    p.kat.forEach((x,i)=>{if(c.gr>=0&&i!==c.gr)return;const s=ctx.createBufferSource(),g=G(c.gr>=0?x[1][st]:0,out);s.buffer=buf[pk][i];s.loop=true;s.loopStart=PRE;s.loopEnd=PRE+(p.uz?.[i]??p.beats)*b;s.connect(g);s.start(t,PRE+bas*b);c.g.push([i,g]);c.src.push(s)});return c}
   // Her karede çağrılır: istenen parça ya da bölüm değiştiyse çalan müziğin sıradaki ölçü başında geçer.
   function tik(){if(!buf[pk])return;const n=T();if(cal&&n<cal.t0)return;
     if(!cal){cal=calistir(n+.06);duzey(.5);return}
@@ -41,7 +46,9 @@ function Ses(ctx){
     if(ac){dur();const s=ctx.createBufferSource(),g=G(GIRIS.guc,lim),t=T()+.05;s.buffer=gbuf;s.loop=true;s.loopStart=PRE;s.loopEnd=PRE+GIRIS.sure;s.connect(g);s.start(t,PRE);gir={s,g,t}}
     else{const n=T();gir.g.gain.setTargetAtTime(0,n,.07);gir.s.stop(n+.5);gir=null}}
   const cek=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return ctx.decodeAudioData(await r.arrayBuffer())},dene=async f=>{try{await f()}catch(e){console.warn('Müzik dosyası yok',e.message)}};
-  const load=()=>ready??=(async()=>{await dene(async()=>{gbuf=await cek(GIRIS.dosya)});for(const k in PARCA)await dene(async()=>{buf[k]=await Promise.all(PARCA[k].kat.map(x=>cek(x[0])))})})();
+  const load=()=>ready??=dene(async()=>{gbuf=await cek(GIRIS.dosya)});
+  // Yalnız seçili bölümün parçaları bellekte durur: açılmış ses çok yer tutar. Bölüm değişince öncekiler bırakılır.
+  let istek=[];async function yukle(ad){istek=ad;for(const k in buf)if(!ad.includes(k))delete buf[k];await load();for(const k of ad){if(istek!==ad)return;if(!buf[k])await dene(async()=>{const b=await Promise.all(PARCA[k].kat.map(x=>cek(x[0])));if(istek.includes(k))buf[k]=b})}}
   // Tam şarj: müzik derine iner, biriken her satırda biraz açılır; bitince ölçü başında tam güçle döner.
   function bogu(ac,k=0){const n=T(),c=simdi(),t=ac||!c?n:olcuBasi(n,.15);for(const p of[bog.frequency,bogG.gain])p.cancelScheduledValues(n);bog.frequency.setTargetAtTime(ac?Math.min(3200,300*1.24**k):20000,t,ac?.14:.03);bogG.gain.setTargetAtTime(ac?Math.min(1,.72+k*.03):1,t,.05)}
   // pay: ölçü başı bu kadar az geçtiyse sonrakini bekleme
@@ -85,7 +92,7 @@ function Ses(ctx){
     drop(t){const e=G(0,fx),o=ctx.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(P().kok,t+.07);o.connect(e);e.gain.setValueAtTime(.42,t);e.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.22)},
     clear(t,_,n=1){for(let i=0;i<2+n;i++)vur(t+i*A(),nota(3+i*(n>3?2:1)),.2,.4)},go(t){[0,5,10].forEach((i,j)=>vur(t+j*A(),nota(i),.2,.5))},
     sector(t,_,c){(c==='mor'?[0,2,4,5,7,10]:[0,2,5,7]).forEach((i,j)=>vur(t+j*A(),nota(i+3),.2,.55))}};
-  return{ctx,load,act,tik,dur,giris,bogu,ortam,kalan(){const n=T();return simdi()?Math.max(0,(olcuBasi(n)-n)*1000):0},cikis:lim,setStage(k,i){if(k!==pk){pk=k;eko()}st=i;if(cal&&cal.k===pk&&cal.gr===grup())duzey(.35)},get muzik(){return simdi()?PARCA[simdi().k].ad:''},get durum(){return{parca:cal?.k,bolum:cal?.gr,st,bekliyor:!!cal&&T()<cal.t0,giris:!!gir,bogu:Math.round(bog.frequency.value),olcu:cal?+(((T()-cal.t0)/cal.L)%1).toFixed(3):null}},
+  return{ctx,load,yukle,act,tik,dur,giris,bogu,ortam,kalan(){const n=T();return simdi()?Math.max(0,(olcuBasi(n)-n)*1000):0},cikis:lim,setStage(k,i){if(k!==pk){pk=k;eko()}st=i;if(cal&&cal.k===pk&&cal.gr===grup())duzey(.35)},get muzik(){return simdi()?PARCA[simdi().k].ad:''},get durum(){return{parca:cal?.k,bolum:cal?.gr,st,bekliyor:!!cal&&T()<cal.t0,giris:!!gir,bogu:Math.round(bog.frequency.value),olcu:cal?+(((T()-cal.t0)/cal.L)%1).toFixed(3):null}},
     phase(){if(gir)return Math.max(0,(T()-gir.t)*GIRIS.bpm/60)%1;const c=simdi();return c?Math.max(0,(T()-c.t0)/c.B)%1:null},
     grid(){const n=T()+.004,c=simdi();return c&&n>=c.t0?c.t0+Math.ceil((n-c.t0)/c.A)*c.A:n}}
 }

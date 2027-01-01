@@ -8,11 +8,11 @@ const WARM=5,SECT=10,LAP=30,DOLU=24,DOLUM=[0,1,3,5,8],UZAT=[0,300,700,1200,1800]
 // vites = tam şarjın süresi (ms): müziğin 10 ve 6 ölçüsü, yaklaşık 14 ve 13 saniye. Kural değişirse de kimlik değişmeli.
 // ses, ses.js içindeki parçanın adıdır. Pist D 170 BPM'dir, taşlar davulun yarı hızdaki nabzına (85) göre düşer.
 const PIST=[{id:'pistd-246c',ses:'d',bpm:85,hiz:[2,4,6],vites:10*2*6e4/85},{id:'derin-426c',ses:'derin',bpm:109.994,hiz:[4,2,6],vites:6*4*6e4/109.994},
-  // Yağmur: 7,3 / 11 / 7,3 ve 5,7 / 11,3 / 8,5 satır. Çöl: 5,7 / 11,3 / 14,2 ve 11 / 7,3 / 14,7.
-  {id:'yagmur1-464d',ses:'derin',bpm:109.994,hiz:[4,6,4],vites:6*4*6e4/109.994},{id:'yagmur2-486p',ses:'d',bpm:85,hiz:[4,8,6],vites:10*2*6e4/85},
-  {id:'col1-48ap',ses:'d',bpm:85,hiz:[4,8,10],vites:10*2*6e4/85},{id:'col2-648d',ses:'derin',bpm:109.994,hiz:[6,4,8],vites:6*4*6e4/109.994}];
+  // Yağmur: saniyede 6,2 / 12,4 / 8,3 ve 5,7 / 11,5 / 8,6 satır. Çöl: 6,1 / 10,2 / 14,2 ve 11,7 / 7 / 14. Yağmur B 172 BPM'dir, taşlar yarı hızdaki nabzına (86) göre düşer.
+  {id:'yagmura-364',ses:'yagA',bpm:124,hiz:[3,6,4],vites:7*4*6e4/124},{id:'yagmurb-486',ses:'yagB',bpm:86,hiz:[4,8,6],vites:10*2*6e4/86},
+  {id:'cola-357',ses:'colA',bpm:122,hiz:[3,5,7],vites:7*4*6e4/122},{id:'colb-536',ses:'colB',bpm:140,hiz:[5,3,6],vites:8*4*6e4/140}];
 // Bölüm: 2 tur, her tur bir pist ve bir parça. pist: PIST içindeki sıra; tema: scene.js içindeki görünüş; ortam: ses.js içindeki arka ses. Amaç, 60 satırı en kısa sürede silmek. Tur sayısı ya da pistler değişirse kimlik de değişmeli.
-const BOLUMLER=[{id:'b1-60-5',ad:'Sahil',tema:0,pist:[0,1],tur:2},{id:'b2-60-1',ad:'Yağmur',tema:1,ortam:'yagmur',pist:[2,3],tur:2},{id:'b3-60-1',ad:'Çöl',tema:2,ortam:'ruzgar',pist:[4,5],tur:2}],BOLUM=BOLUMLER[0];
+const BOLUMLER=[{id:'b1-60-5',ad:'Sahil',tema:0,pist:[0,1],tur:2},{id:'b2-60-2',ad:'Yağmur',tema:1,ortam:'yagmur',pist:[2,3],tur:2},{id:'b3-60-2',ad:'Çöl',tema:2,ortam:'ruzgar',pist:[4,5],tur:2}],BOLUM=BOLUMLER[0];
 const stageColors=st=>[null,...[0,1,2,3,4,5,6].map(k=>`hsl(${(st.hue+(k-3)*st.spread+720)%360} 72% 64%)`)];
 const SHAPES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]],
   O:[[1,1],[1,1]],S:[[0,1,1],[1,1,0],[0,0,0]],T:[[0,1,0],[1,1,1],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]]};
@@ -32,6 +32,8 @@ function Laps(kayit,emit,tur=Infinity,rekor={t:null},pist){   // kayit: pist ba�
   L.hiz=(sek=L.lines/SECT|0,p=L.p)=>L.phase==='warm'?1:PIST[p].hiz[sek];
   // Hız basamağı: 1 yavaş, 2 hızlı, 3 çok hızlı (saniyedeki satıra göre)
   L.kad=(h=L.hiz(),p=L.p)=>{const s=h*PIST[p].bpm/60;return s<4.5?1:s<8?2:3};
+  // Müziğin basamağı: sektörün hızı pistin kendi sektörleri içinde kaçıncı (1 en yavaş, 3 en hızlı); böylece her parçanın üç bölümü de duyulur
+  L.sira=()=>L.phase==='warm'?1:1+PIST[L.p].hiz.filter(h=>h<L.hiz()).length;
   L.satir=()=>6e4/PIST[L.p].bpm/L.hiz();   // bir satır düşme süresi, ms
   L.sonraki=()=>{const s=L.lines/SECT|0;return L.phase==='warm'?PIST[L.p].hiz[0]:s<2?L.hiz(s+1):L.hiz(0,sira[(L.n+1)%liste.length])};
   const rate=(t,best)=>best==null||t<best?'mor':'yavas';
