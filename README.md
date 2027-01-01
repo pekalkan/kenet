@@ -21,7 +21,7 @@
 
 <p align="center"><i>Trailer / Fragman</i></p>
 
-https://github.com/user-attachments/assets/f08d7751-f70e-4f9f-87c4-9f94575b079a
+https://github.com/user-attachments/assets/35abd7e4-9a76-485e-ae36-69059e5f31d4
 
 > **Work in progress / Deneme sürümü.** The game was rewritten from scratch. Oyun baştan yazıldı. The previous version / Önceki sürüm: [1236cf2](https://github.com/pekalkan/kenet/tree/1236cf254768d74028094cdd248eff0f056670b9)
 
