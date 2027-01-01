@@ -123,5 +123,5 @@ echo  HATA: Android SDK paketleri kurulamadi. %LOCALAPPDATA%\KenetBuild\sdk klas
 pause & exit /b 1
 :fail_build
 echo.
-echo  HATA: Derleme basarisiz. Yukaridaki hata mesajini Claude'a yapistir, birlikte cozelim.
+echo  HATA: Derleme basarisiz. Ayrinti yukaridaki hata mesajinda.
 pause & exit /b 1
