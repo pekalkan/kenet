@@ -19,10 +19,9 @@
 
 <p align="center"><a href="https://github.com/pekalkan/kenet/releases/tag/v2.0-deneme18"><b>⬇ Download the APK / APK'yı indir</b></a></p>
 
-<p align="center">
-  <a href="https://github.com/pekalkan/kenet/releases/download/v2.0-deneme18/T1-Kenet-Fragman.mp4"><img src="docs/fragman.jpg" width="700" alt="Trailer / Fragman"></a><br>
-  <i>▶ Trailer / Fragman</i>
-</p>
+<p align="center"><i>Trailer / Fragman</i></p>
+
+https://github.com/user-attachments/assets/f08d7751-f70e-4f9f-87c4-9f94575b079a
 
 > **Work in progress / Deneme sürümü.** The game was rewritten from scratch. Oyun baştan yazıldı. The previous version / Önceki sürüm: [1236cf2](https://github.com/pekalkan/kenet/tree/1236cf254768d74028094cdd248eff0f056670b9)
 
