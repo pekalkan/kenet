@@ -23,7 +23,7 @@
 
 https://github.com/user-attachments/assets/35abd7e4-9a76-485e-ae36-69059e5f31d4
 
-> **Work in progress / Deneme sürümü.** The game was rewritten from scratch. Oyun baştan yazıldı. The previous version / Önceki sürüm: [1236cf2](https://github.com/pekalkan/kenet/tree/1236cf254768d74028094cdd248eff0f056670b9)
+> **Work in progress / Deneme sürümü.** The game was rewritten from scratch. Oyun baştan yazıldı. The previous version / Önceki sürüm: [e597b88](https://github.com/pekalkan/kenet/tree/e597b88678855fbde34af0d2d736c27c40766dff)
 
 ---
 
