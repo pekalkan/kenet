@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://github.com/pekalkan/kenet/releases/download/v2.0-deneme18/T1-Kenet-Fragman.mp4"><img src="docs/fragman.jpg" width="700" alt="Trailer / Fragman"></a><br>
-  <i>▶ Trailer / Fragman (47 s, 59 MB, AI-generated footage / yapay zekâ ile üretilmiş görüntüler)</i>
+  <i>▶ Trailer / Fragman</i>
 </p>
 
 > **Work in progress / Deneme sürümü.** The game was rewritten from scratch. Oyun baştan yazıldı. The previous version / Önceki sürüm: [1236cf2](https://github.com/pekalkan/kenet/tree/1236cf254768d74028094cdd248eff0f056670b9)
