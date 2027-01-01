@@ -17,6 +17,13 @@
   <img src="docs/bitti.png" width="230" alt="Bitiş ekranı">
 </p>
 
+<p align="center"><a href="https://github.com/pekalkan/kenet/releases/tag/v2.0-deneme18"><b>⬇ Download the APK / APK'yı indir</b></a></p>
+
+<p align="center">
+  <a href="https://github.com/pekalkan/kenet/releases/download/v2.0-deneme18/T1-Kenet-Fragman.mp4"><img src="docs/fragman.jpg" width="700" alt="Trailer / Fragman"></a><br>
+  <i>▶ Trailer / Fragman (60 s, 98 MB, AI-generated footage / yapay zekâ ile üretilmiş görüntüler)</i>
+</p>
+
 > **Work in progress / Deneme sürümü.** The game was rewritten from scratch. Oyun baştan yazıldı. The previous version / Önceki sürüm: [1236cf2](https://github.com/pekalkan/kenet/tree/1236cf254768d74028094cdd248eff0f056670b9)
 
 ---
@@ -61,7 +68,7 @@ Requires Android 7.0 or newer to play. With JDK 17 and the Android SDK (platform
 
 The APK lands in `app/build/outputs/apk/release/`. It is signed with a debug key and installs next to the old Kenet as a separate app. Run the rule tests with `node test/core.test.js`.
 
-**Music is not in this repository,** so a build made from it plays only the move and car sounds.
+The build includes the music.
 
 ### Under the hood
 
@@ -77,7 +84,7 @@ The game is plain JavaScript and WebGL2 in `app/src/main/assets`, wrapped in a t
 
 ### Credits
 
-Designed and developed by **GNS**. AI tools were used as a coding assistant. Typeface: [Sora](https://github.com/sora-xor/sora-font), under the [SIL Open Font License](app/src/main/assets/fonts/OFL.txt).
+Designed and developed by **GNS**. AI tools were used as a coding assistant. The music was generated with Google Flow Music ([details](docs/MUSIC.md)); the trailer uses AI-generated footage made with Google Flow. Typeface: [Sora](https://github.com/sora-xor/sora-font), under the [SIL Open Font License](app/src/main/assets/fonts/OFL.txt).
 
 ### About this project
 
@@ -85,7 +92,7 @@ A non-commercial hobby project. It is an independent work in the falling-block p
 
 ### License
 
-Code: [MIT](LICENSE)
+Code: [MIT](LICENSE). The music and the trailer are not covered by it, see [MUSIC.md](docs/MUSIC.md).
 
 ---
 
@@ -129,7 +136,7 @@ Oynamak için Android 7.0 veya üstü gerekir. JDK 17 ve Android SDK (platform 3
 
 APK `app/build/outputs/apk/release/` klasörüne çıkar. Deneme anahtarıyla imzalanır ve eski Kenet'in yanına ayrı uygulama olarak kurulur. Kural testleri: `node test/core.test.js`
 
-**Müzik bu depoda yok;** buradan derlenen oyunda yalnız hamle ve araba sesleri çalar.
+Derlenen oyun müziği de içerir.
 
 ### Kodun yapısı
 
@@ -145,7 +152,7 @@ Oyun `app/src/main/assets` içinde düz JavaScript ve WebGL2 ile yazıldı; Andr
 
 ### Emeği geçenler
 
-Tasarım ve geliştirme: **GNS**. Kodlamada yapay zekâ araçlarından yardım alındı. Yazı tipi: [Sora](https://github.com/sora-xor/sora-font), [SIL Open Font License](app/src/main/assets/fonts/OFL.txt) ile.
+Tasarım ve geliştirme: **GNS**. Kodlamada yapay zekâ araçlarından yardım alındı. Müzikler Google Flow Music ile üretildi ([ayrıntı](docs/MUSIC.md)); fragmandaki çekimler Google Flow ile üretilmiş yapay zekâ görüntüleridir. Yazı tipi: [Sora](https://github.com/sora-xor/sora-font), [SIL Open Font License](app/src/main/assets/fonts/OFL.txt) ile.
 
 ### Bu proje hakkında
 
@@ -153,4 +160,4 @@ Kâr amacı gütmeyen bir hobi projesi. Düşen blok bulmaca türünde bağıms�
 
 ### Lisans
 
-Kod: [MIT](LICENSE)
+Kod: [MIT](LICENSE). Müzik ve fragman bu lisansa dahil değildir, bkz. [MUSIC.md](docs/MUSIC.md).
