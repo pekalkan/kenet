@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.enes.akis'
     compileSdk 34
-    defaultConfig { applicationId 'com.enes.t1kenet'; minSdk 24; targetSdk 34; versionCode 16; versionName '2.0-deneme14' }
+    defaultConfig { applicationId 'com.enes.t1kenet'; minSdk 24; targetSdk 34; versionCode 20; versionName '2.0-deneme18' }
     // Deneme imzası; mağaza yayını için ayrı bir anahtar gerekir.
     buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debug } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
