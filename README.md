@@ -29,9 +29,10 @@ Five red lights come on, go out, and the pieces start falling. **The goal: clear
 
 - **One stage = 2 laps = 60 lines,** about 3 to 4 minutes. A lap is 30 lines in 3 sectors. The clock starts after a 5-line warm-up. If the stack reaches the top, the stage is left unfinished.
 - **Purple means a record.** It is the only colour you need to learn.
-- **Speed follows the music.** Every track has its own song. Pieces fall in time with its beat, and the pace changes every sector, up or down, together with the music. `›` slow, `››` fast, `›››` very fast.
-- **Each lap is its own track,** with its own song and pace. There is one stage so far.
-- **The finish screen** shows your total time, the gap to your record and both laps. An **ideal time** built from your best sectors appears when it beats your record.
+- **Speed follows the music.** Pieces fall in time with its beat, and the pace changes every sector, up or down, together with the music. `›` slow, `››` fast, `›››` very fast.
+- **Each lap is its own track,** with its own pace.
+- **Three stages, each with its own track, colour and pace:** Sahil (Coast), Yağmur (Rain) and Çöl (Desert). Pick one with the arrows on the title screen. They get harder in that order, and each keeps its own record. Rain and Desert borrow the first stage's two songs for now.
+- **At the finish** the remaining pieces line up into a waving chequered flag and the car drives a victory lap. A record turns the track, the time and the flag purple. The screen shows your total time, the gap to your record and both laps. An **ideal time** built from your best sectors appears when it beats your record.
 - **Full Charge** ("Tam Şarj") is a battery that fills as you clear lines, and bigger clears fill it faster: 1, 3, 5 and 8 units for a single, double, triple and quad, twice that for T-spins, 24 to fill. A chime and a pulsing board frame tell you it is ready, and you can use it every time it fills. For about 14 seconds pieces hang still and the clock runs at half speed. Every clear puts a little back into the battery: 0.3, 0.7, 1.2 and 1.8 seconds for a single, double, triple and quad, twice that for T-spins. Electricity runs along the track behind the car, the music sinks and opens up with every full line, the board frame counts down, and all the lines burst together on the beat. A sector touched by Full Charge is marked and kept out of sector records and the ideal time; lap and stage records still count.
 - **T-spins, quads, combos, back-to-backs and perfect clears** are shown for a moment in the top bar, never over the board.
 - **Works offline.** No internet permission, no ads, no accounts, no tracking. The interface is in Turkish.
@@ -96,9 +97,10 @@ Beş kırmızı ışık yanar, söner ve taşlar düşmeye başlar. **Amaç: 60 
 
 - **Bir bölüm = 2 tur = 60 satır,** yaklaşık 3-4 dakika. Bir tur 30 satır ve 3 sektördür. Süre, 5 satırlık ısınmadan sonra başlar. Yığın tepeye ulaşırsa bölüm yarım kalır.
 - **Mor, rekor demektir.** Öğrenmen gereken tek renk bu.
-- **Hız müziği izler.** Her pistin kendi şarkısı var. Taşlar şarkının vuruşuna göre düşer; hız her sektörde müzikle birlikte artar ya da azalır. `›` yavaş, `››` hızlı, `›››` çok hızlı.
-- **Her tur ayrı bir pisttir;** şarkısı ve temposu kendine aittir. Şimdilik tek bölüm var.
-- **Bitiş ekranı** toplam süreni, rekorunla farkını ve iki turunu gösterir. En iyi sektörlerinden hesaplanan **ideal süre**, rekorundan iyiyse görünür.
+- **Hız müziği izler.** Taşlar şarkının vuruşuna göre düşer; hız her sektörde müzikle birlikte artar ya da azalır. `›` yavaş, `››` hızlı, `›››` çok hızlı.
+- **Her tur ayrı bir pisttir;** temposu kendine aittir.
+- **Üç bölüm var; her birinin pisti, rengi ve temposu ayrı:** Sahil, Yağmur ve Çöl. Ana ekrandaki oklarla seçilir, bu sırayla zorlaşır ve her biri kendi rekorunu tutar. Yağmur ve Çöl şimdilik ilk bölümün iki şarkısını kullanıyor.
+- **Bitişte** kalan taşlar dizilip dalgalanan bir damalı bayrak olur, araba zafer turu atar. Rekorda pist, süre ve bayrak mora döner. Ekran toplam süreni, rekorunla farkını ve iki turunu gösterir. En iyi sektörlerinden hesaplanan **ideal süre**, rekorundan iyiyse görünür.
 - **Tam Şarj** satır sildikçe dolan bir pildir, çoklu satır daha hızlı doldurur: tekli 1, ikili 3, üçlü 5, dörtlü 8 birim, T-spin iki katı; 24 birimde dolar. Dolunca bir ses çalar ve tahtanın çerçevesi yanıp söner; her dolduğunda kullanılabilir. Yaklaşık 14 saniye boyunca taşlar asılı kalır, saat yarı hızda akar. Silinen her satır pili azıcık doldurup süreyi uzatır: tekli 0,3, ikili 0,7, üçlü 1,2, dörtlü 1,8 saniye, T-spin iki katı. Pistte arabanın arkasından elektrik akar, müzik derine iner, her dolan satırda biraz açılır; tahtanın çerçevesi geri sayar, sonunda bütün satırlar vuruşla birlikte patlar. Tam Şarj'ın değdiği sektör işaretlenir, sektör rekoruna ve ideal süreye girmez; tur ve bölüm rekoru geçerlidir.
 - **T-spin, dörtlü, kombo, arka arkaya zor hamle ve tam temizlik** üst satırda bir an görünür; tahtanın üstüne yazı çıkmaz.
 - **İnternetsiz çalışır.** İnternet izni, reklam, hesap ve takip yok.

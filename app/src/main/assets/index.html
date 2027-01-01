@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{color-scheme:dark;--ink:#fff;--soft:#8b8b90;--cizgi:#2a2a2d;--kirmizi:#e8150c;--mor:#b06bff;--yesil:#35c96f}
+:root{color-scheme:dark;--ink:#fff;--soft:#8b8b90;--cizgi:#2a2a2d;--kirmizi:#e8150c;--vurgu:#e8150c;--zemin:#000;--mor:#b06bff;--yesil:#35c96f}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 html,body{height:100%;background:#000;color:var(--ink);font:400 15px/1.45 Sora,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -28,17 +28,17 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #dol{height:100%;border-radius:1.5px;background:#9a9aa0;transform:scaleX(0);transform-origin:left}#dol.hazir{background:var(--yesil)}#dol.art{transition:transform .45s ease-out;animation:art .9s ease-out}@keyframes art{0%,40%{background:#fff}}
 #vites{pointer-events:auto;color:#000;background:#fff;border-radius:99px;font-size:13px;font-weight:700;min-height:34px;padding:0 14px;position:relative}#vites::before{content:"";display:inline-block;width:9px;height:13px;margin-right:6px;vertical-align:-2px;background:#000;clip-path:polygon(62% 0,0 58%,42% 58%,30% 100%,100% 38%,56% 38%)}#vites::after{content:"";position:absolute;inset:-8px}#lap.yarim{color:var(--soft)}
 .ov{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;background:#000000e0;padding:calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));touch-action:pan-y}
-#ovHelp{background:#000}.box{width:min(400px,100%)}
+#ovHelp{background:var(--zemin)}.box{width:min(400px,100%)}
 h2{font-size:32px;font-weight:600;line-height:1.1;letter-spacing:-.02em}.box p{margin-top:12px;color:#c9c9cd}.key{font-weight:600}
 table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}td{padding:9px 0;border-top:1px solid var(--cizgi);vertical-align:top}td:last-child{text-align:right}td:first-child{color:var(--soft)}#ovHelp td:last-child{text-align:left;padding-left:16px}
 .btns{display:grid;margin-top:20px}.btns button{text-align:left;font-size:18px;min-height:56px;border-bottom:1px solid var(--cizgi)}
 /* Ana düğme: dolu beyaz, basınca küçülür */
 #start,.btns .go{display:block;width:100%;text-align:center;font-size:22px;font-weight:700;letter-spacing:-.01em;color:#000;background:#fff;border:0;border-radius:99px;min-height:64px;transition:transform .09s,background .09s}
 #start:active,.btns .go:active{transform:scale(.96);background:#cfcfd3}.btns .go{margin-bottom:10px}
-button:focus-visible,.pad button.f{outline:0;color:#ff5a50;border-color:var(--kirmizi)!important}
-#start:focus-visible,.go:focus-visible,.pad #start.f,.pad .go.f{color:#000!important;outline:3px solid var(--kirmizi);outline-offset:4px}
+button:focus-visible,.pad button.f{outline:0;color:var(--vurgu);border-color:var(--vurgu)!important}
+#start:focus-visible,.go:focus-visible,.pad #start.f,.pad .go.f{color:#000!important;outline:3px solid var(--vurgu);outline-offset:4px}
 /* Giriş: beş start ışığı. "git" ışık sırası çalışırken, "bit" ışıklar sönünce. */
-#ovTitle{background:#000;padding-inline:24px;overflow:hidden;transition:opacity .16s}
+#ovTitle{background:none;padding-inline:24px;overflow:hidden;transition:opacity .16s}
 #ic{height:100%;width:min(100%,46vh);min-width:min(100%,280px);display:flex;flex-direction:column}#ic::before{content:"";flex:1}#ic::after{content:"";flex:.55}
 #isik{display:grid;grid-template-columns:repeat(5,1fr);gap:4.5%}#isik i{aspect-ratio:1;border-radius:50%;background:#1d1d1f}#isik i.y{background:var(--kirmizi)}
 #ad{display:flex;flex-direction:column;line-height:1;margin:clamp(28px,6.5vh,64px) 0 0 -.02em}
@@ -51,10 +51,18 @@ button:focus-visible,.pad button.f{outline:0;color:#ff5a50;border-color:var(--ki
 #ovOver.kaza{place-items:end center;background:none}/* DNF harflerini scene.js taşlardan çizer, başlık yalnız yerini tutar */.kaza #overT{color:transparent;font-size:16px;line-height:1;width:min(64%,236px);aspect-ratio:17/7;overflow:hidden}.kaza #overS{font-size:20px;font-weight:600;margin-top:18px;color:#c9c9cd!important}.kaza #overS b{font-size:44px;line-height:1;color:#fff;letter-spacing:-.03em}.kaza #overP{margin-top:8px;font-size:16px}.kaza #overRecs{display:none}
 .kaza .box>:not(#overT){animation:gel .4s ease-out backwards}.kaza .box>:nth-child(2){animation-delay:.07s}.kaza .box>:nth-child(3){animation-delay:.14s}.kaza .btns{animation-delay:.25s!important}@keyframes gel{from{opacity:0;transform:translateY(16px)}}
 @media(min-aspect-ratio:1/1){#ovOver.kaza{place-items:center}}@media(prefers-reduced-motion:reduce){.kaza .box>*{animation:none}}
-#recs{color:var(--soft);min-height:22px;font-size:14px;margin:clamp(12px,2.4vh,22px) 0 clamp(24px,6vh,60px);display:flex;gap:20px}#recs b{color:#fff;font-weight:600}
+#recs{color:var(--soft);min-height:22px;font-size:14px;margin:clamp(12px,2.4vh,22px) 0 clamp(14px,3vh,28px);display:flex;gap:20px}#recs b{color:#fff;font-weight:600}
+/* Bölüm seçimi: pistin küçük çizgisi, adı ve iki yanda oklar */
+#bol{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;margin-bottom:clamp(14px,3vh,28px)}#bol .yan{height:56px;display:grid;place-items:center;color:#c9c9cd}#bol .yan:active{color:#fff}#bol #onc{justify-items:start}#bol #snr{justify-items:end}
+#bolum{display:flex;align-items:center;justify-content:center;gap:14px}#bolum b{display:block;font-size:22px;font-weight:700;line-height:1.15;letter-spacing:-.01em}#bolum span{font-size:13px;color:var(--soft)}
+/* Bölüm sonu: üstte zafer turu, altta damalı bayrak (scene.js çizer, başlık yerini tutar) ve süre */
+#ovOver.bitti{place-items:end center;background:none}.bitti #overT{color:transparent;font-size:16px;line-height:1;width:min(60%,222px);aspect-ratio:18/10;overflow:hidden}.bitti #overS{font-size:54px;margin-top:22px}#overS.mor{color:#c48dff!important}.bitti #overP{margin-top:4px;font-size:16px}
+.bitti #overRecs{margin-top:16px}.bitti #overRecs tbody{display:flex;gap:10px;justify-content:space-between}.bitti #overRecs tr{display:grid}.bitti #overRecs td{border:0;padding:0;text-align:left;font-size:12px}.bitti #overRecs td:last-child{font-size:15px;font-weight:600}
+.bitti .box>:not(#overT){animation:gel .4s ease-out backwards}.bitti .box>:nth-child(3){animation-delay:.07s}.bitti .box>:nth-child(4){animation-delay:.14s}.bitti .btns{animation-delay:.25s!important;margin-top:16px}.bitti .btns button{min-height:50px}.bitti .btns .go{min-height:60px}
+@media(min-aspect-ratio:1/1){#ovOver.bitti{place-items:center}}@media(prefers-reduced-motion:reduce){.bitti .box>*{animation:none!important}}
 #help{color:#c9c9cd;font-size:15px;min-height:52px;margin-top:8px}
 #snd{position:absolute;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:48px;height:48px;display:grid;place-items:center;color:#c9c9cd;border-radius:50%}#snd:active{background:#1d1d1f}#snd .yok,#snd.kapali .acik{display:none}#snd.kapali .yok{display:inline}
-.git #ad,.git #recs,.git #start,.git #help,.git #snd{visibility:hidden}#ovTitle.bit{opacity:0;pointer-events:none}
+.git #bol,.git #ad,.git #recs,.git #start,.git #help,.git #snd{visibility:hidden}#ovTitle.bit{opacity:0;pointer-events:none}
 </style></head><body>
 <canvas id="c" aria-label="Oyun alanı"></canvas><div id="safe"><i id="safeIn"></i></div>
 <div id="top" hidden><div id="row"><span>Sakla</span><div id="mid"><div id="lap" class="num">0.000</div><div id="sub"></div></div><span>Sıradaki</span></div>
@@ -62,12 +70,13 @@ button:focus-visible,.pad button.f{outline:0;color:#ff5a50;border-color:var(--ki
 <div id="bot" hidden><i id="cz"><i id="dol" style="display:block"></i></i><span>Rekor <b id="best" class="num">yok</b></span><button id="pause">Dur</button><span id="turK" class="num"></span><button id="vites" class="num" hidden>Tam şarj</button></div>
 <div class="ov" id="ovTitle"><div id="ic"><div id="isik" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div id="orta"><h1 id="ad" aria-label="T1: Kenet"><b>T1<i></i></b><span>Kenet</span></h1><p id="amac" aria-live="polite"></p></div><p id="recs" class="num"></p>
+<div id="bol"><button id="onc" class="yan" aria-label="Önceki bölüm"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><div id="bolum" aria-live="polite"><svg viewBox="-2 -2 44 68" width="34" height="52" fill="none" stroke="var(--vurgu)" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path id="bPist"/></svg><div><b id="bAd"></b><span id="bNo"></span></div></div><button id="snr" class="yan" aria-label="Sonraki bölüm"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
 <button id="start">Başla</button><button id="help">Nasıl oynanır</button></div><button id="snd"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="acik" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="yok" d="m16 9.5 5 5m0-5-5 5"/></svg></button></div>
-<div class="ov" id="ovHelp" hidden><div class="box"><h2>Nasıl oynanır</h2><p><b>Amaç:</b> 60 satırı en kısa sürede sil. Her satır seni pistte ilerletir, geçtiğin yol yeşile döner.</p><p>Bölüm 2 tur sürer, bir tur 30 satırdır. Süre 5 satırlık ısınmadan sonra başlar. Yığın tepeye ulaşırsa bölüm yarım kalır.</p><p>Taşların hızı müzikle birlikte değişir: › yavaş, ›› hızlı, ››› çok hızlı. <span class="key mor">Mor</span> renk rekor demektir.</p><p><b>Tam şarj:</b> satır sildikçe pil dolar; ikili, üçlü ve özellikle dörtlü çok daha hızlı doldurur. Dolunca ses çalar, çerçeve yanıp söner. Açınca elektrik yaklaşık 14 saniye sürer: taş kendiliğinden düşmez, süre yarı hızda akar. Dolan satırlar altta birikir ve pili biraz daha doldurur, sonunda hep birden patlar.</p><table>
+<div class="ov" id="ovHelp" hidden><div class="box"><h2>Nasıl oynanır</h2><p><b>Amaç:</b> 60 satırı en kısa sürede sil. Her satır seni pistte ilerletir, geçtiğin yol yeşile döner.</p><p>Üç bölüm var: Sahil, Yağmur ve Çöl. Ana ekrandaki oklarla seçersin, gittikçe zorlaşırlar. Bölüm 2 tur sürer, bir tur 30 satırdır. Süre 5 satırlık ısınmadan sonra başlar. Yığın tepeye ulaşırsa bölüm yarım kalır.</p><p>Taşların hızı müzikle birlikte değişir: › yavaş, ›› hızlı, ››› çok hızlı. <span class="key mor">Mor</span> renk rekor demektir.</p><p><b>Tam şarj:</b> satır sildikçe pil dolar; ikili, üçlü ve özellikle dörtlü çok daha hızlı doldurur. Dolunca ses çalar, çerçeve yanıp söner. Açınca elektrik yaklaşık 14 saniye sürer: taş kendiliğinden düşmez, süre yarı hızda akar. Dolan satırlar altta birikir ve pili biraz daha doldurur, sonunda hep birden patlar.</p><table>
 <tr><td>Dokunmatik</td><td>Sürükle: taşı. Sağa ya da sola dokun: döndür. Hızla aşağı: bırak. Hızla yukarı: sakla. İki parmak: tam şarj.</td></tr>
 <tr><td>Gamepad</td><td>Yön tuşları: taşı. Yukarı: bırak. A ve B: döndür. LT: ters çevir. LB ya da RB: sakla. RT: tam şarj. Start: dur.</td></tr>
 <tr><td>Klavye</td><td>Oklar: taşı ve döndür. Boşluk: bırak. Z: ters döndür. A: ters çevir. C: sakla. V: tam şarj. P: dur.</td></tr></table><div class="btns"><button class="go" id="helpOk">Tamam</button></div></div></div>
 <div class="ov" id="ovPause" hidden><div class="box"><h2>Durdu</h2><div class="btns"><button class="go" id="resume">Devam et</button><button id="again">Baştan başla</button><button id="snd2">Ses: açık</button></div></div></div>
-<div class="ov" id="ovOver" hidden><div class="box"><h2 id="overT">Kaza</h2><p id="overS" class="num"></p><p id="overP"></p><table id="overRecs"></table><div class="btns"><button class="go" id="retry">Yeniden başla</button><button id="home">Ana ekran</button></div></div></div>
+<div class="ov" id="ovOver" hidden><div class="box"><h2 id="overT">Kaza</h2><p id="overS" class="num"></p><p id="overP"></p><table id="overRecs"></table><div class="btns"><button class="go" id="ileri" hidden>Sonraki bölüm</button><button class="go" id="retry">Yeniden başla</button><button id="home">Ana ekran</button></div></div></div>
 <script src="motor.js"></script><script src="ses.js"></script><script src="shaders.js"></script><script src="core.js"></script><script src="scene.js"></script><script src="game.js"></script>
 </body></html>
